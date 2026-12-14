@@ -1,67 +1,97 @@
-import { useState, type FormEvent } from 'react';
-import { Activity, CalendarDays, Clapperboard, LayoutDashboard, LogOut, Menu, Plus, Radio, Settings, Video, X } from 'lucide-react';
+import { useEffect, useState, type FormEvent } from 'react';
+import { Activity, CalendarDays, Clapperboard, LayoutDashboard, LogOut, Menu, Plus, Radio, Settings, Video, X, LockKeyhole } from 'lucide-react';
 
-type Programme = { title: string; category: string; status: 'Published' | 'Draft'; date: string };
-
-const initialProgrammes: Programme[] = [
-  { title: 'The World in Focus', category: 'News', status: 'Published', date: 'Daily · 7:00 PM' },
-  { title: 'The Culture Lounge', category: 'Culture', status: 'Draft', date: 'Friday · 8:30 PM' },
-  { title: 'The Matchday Review', category: 'Sports', status: 'Published', date: 'Weekend · 6:00 PM' },
-];
+type Staff = { email: string; role: 'admin' | 'editor' | 'producer' | 'presenter' };
+type Programme = { _id: string; title: string; category: string; status: 'published' | 'draft'; scheduledAt?: string | null; description?: string };
+const API = (import.meta as ImportMeta & { env?: { VITE_API_URL?: string } }).env?.VITE_API_URL || '';
+async function api(path: string, options: RequestInit = {}) {
+  const response = await fetch(API + path, { ...options, credentials: 'include', headers: { 'Content-Type': 'application/json', ...(options.headers || {}) } });
+  if (response.status === 204) return null;
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(data.error || 'The request could not be completed.');
+  return data;
+}
 
 export default function Admin() {
-  const [items, setItems] = useState(initialProgrammes);
-  const [showForm, setShowForm] = useState(false);
+  const [staff, setStaff] = useState<Staff | null>(null);
+  const [items, setItems] = useState<Programme[]>([]);
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const [title, setTitle] = useState('');
   const [category, setCategory] = useState('News');
+  const [description, setDescription] = useState('');
+  const [status, setStatus] = useState<'draft' | 'published'>('draft');
+  const [showForm, setShowForm] = useState(false);
   const [mobileMenu, setMobileMenu] = useState(false);
+  const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState('');
+  const [error, setError] = useState('');
 
-  function addProgramme(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (!title.trim()) return;
-    setItems(current => [...current, { title: title.trim(), category, status: 'Draft', date: 'Schedule not set' }]);
-    setTitle('');
-    setShowForm(false);
-    setNotice('Programme added to this dashboard preview. It has not been saved to a server.');
+  async function loadProgrammes() {
+    const data = await api('/api/admin/programmes');
+    setItems(data.items || []);
   }
+  useEffect(() => {
+    api('/api/auth/me').then(data => { setStaff(data.user); return loadProgrammes(); }).catch(() => setStaff(null));
+  }, []);
+
+  async function login(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault(); setBusy(true); setError('');
+    try {
+      const data = await api('/api/auth/login', { method: 'POST', body: JSON.stringify({ email, password }) });
+      setStaff(data.user); setPassword(''); await loadProgrammes();
+    } catch (e) { setError(e instanceof Error ? e.message : 'Sign in failed.'); }
+    finally { setBusy(false); }
+  }
+  async function logout() {
+    await api('/api/auth/logout', { method: 'POST' }).catch(() => null);
+    setStaff(null); setItems([]); setNotice('You have signed out.');
+  }
+  async function addProgramme(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault(); setBusy(true); setError('');
+    try {
+      await api('/api/admin/programmes', { method: 'POST', body: JSON.stringify({ title, category, description, status }) });
+      setTitle(''); setDescription(''); setStatus('draft'); setShowForm(false);
+      await loadProgrammes(); setNotice('Programme saved to the CAT CPN TV database.');
+    } catch (e) { setError(e instanceof Error ? e.message : 'Could not save programme.'); }
+    finally { setBusy(false); }
+  }
+  async function changeStatus(item: Programme) {
+    try {
+      await api('/api/admin/programmes/' + item._id, { method: 'PATCH', body: JSON.stringify({ title: item.title, category: item.category, description: item.description || '', status: item.status === 'published' ? 'draft' : 'published' }) });
+      await loadProgrammes(); setNotice('Programme status updated.');
+    } catch (e) { setError(e instanceof Error ? e.message : 'Update failed.'); }
+  }
+  async function removeProgramme(item: Programme) {
+    if (!window.confirm('Permanently delete "' + item.title + '"?')) return;
+    try { await api('/api/admin/programmes/' + item._id, { method: 'DELETE' }); await loadProgrammes(); setNotice('Programme deleted.'); }
+    catch (e) { setError(e instanceof Error ? e.message : 'Delete failed.'); }
+  }
+
+  if (!staff) return <div className="admin-login-shell"><form className="admin-login-card" onSubmit={login}><a className="brand" href="/"><span className="brand-mark">C</span><span>CAT CPN <b>TV</b><small>SECURE STATION ACCESS</small></span></a><div className="admin-login-icon"><LockKeyhole size={24}/></div><span className="muted-label">STAFF PORTAL</span><h1>Sign in to your station.</h1><p>Access is restricted to authorised CAT CPN TV staff.</p>{error && <div className="admin-error">{error}</div>}<label>Email address<input type="email" autoComplete="username" value={email} onChange={e => setEmail(e.target.value)} required/></label><label>Password<input type="password" autoComplete="current-password" value={password} onChange={e => setPassword(e.target.value)} required/></label><button className="admin-add-button" disabled={busy}>{busy ? 'Signing in…' : 'Sign in securely'}</button><a className="admin-back-link" href="/">← Back to CAT CPN TV website</a></form></div>;
 
   return <div className="admin-shell">
     <aside className={mobileMenu ? 'admin-sidebar mobile-visible' : 'admin-sidebar'}>
       <a className="brand admin-brand" href="/"><span className="brand-mark">C</span><span>CAT CPN <b>TV</b><small>STATION CONTROL</small></span></a>
-      <div className="admin-nav-label">WORKSPACE</div>
-      <a className="admin-nav active" href="#overview"><LayoutDashboard size={17}/> Overview</a>
-      <a className="admin-nav" href="#programmes"><Clapperboard size={17}/> Programmes</a>
-      <a className="admin-nav" href="#broadcast"><Radio size={17}/> Live broadcast</a>
-      <a className="admin-nav" href="#schedule"><CalendarDays size={17}/> Schedule</a>
-      <div className="admin-nav-label admin-tools-label">STATION</div>
-      <a className="admin-nav" href="#settings"><Settings size={17}/> Settings</a>
-      <a className="admin-nav" href="/"><LogOut size={17}/> Back to website</a>
-      <div className="admin-sidebar-foot"><span className="admin-avatar">CP</span><span><b>Station workspace</b><small>Preview mode</small></span></div>
+      <div className="admin-nav-label">WORKSPACE</div><a className="admin-nav active" href="#overview"><LayoutDashboard size={17}/> Overview</a><a className="admin-nav" href="#programmes"><Clapperboard size={17}/> Programmes</a><a className="admin-nav" href="#broadcast"><Radio size={17}/> Live broadcast</a><a className="admin-nav" href="#schedule"><CalendarDays size={17}/> Schedule</a><div className="admin-nav-label admin-tools-label">STATION</div><a className="admin-nav" href="/"><Settings size={17}/> Public website</a>
+      <div className="admin-sidebar-foot"><span className="admin-avatar">{staff.role.slice(0,2).toUpperCase()}</span><span><b>{staff.email}</b><small>{staff.role} account</small></span></div>
     </aside>
     {mobileMenu && <button className="admin-scrim" aria-label="Close menu" onClick={() => setMobileMenu(false)} />}
     <main className="admin-main" id="overview">
-      <header className="admin-topbar"><button className="admin-mobile-toggle" onClick={() => setMobileMenu(!mobileMenu)} aria-label="Toggle navigation">{mobileMenu ? <X/> : <Menu/>}</button><div><span className="admin-breadcrumb">CAT CPN TV /</span> Dashboard</div><span className="preview-chip">DEMO WORKSPACE</span></header>
+      <header className="admin-topbar"><button className="admin-mobile-toggle" onClick={() => setMobileMenu(!mobileMenu)} aria-label="Toggle navigation">{mobileMenu ? <X/> : <Menu/>}</button><div><span className="admin-breadcrumb">CAT CPN TV /</span> Dashboard</div><button className="admin-signout" onClick={logout}><LogOut size={14}/> Sign out</button></header>
       <div className="admin-content">
-        <div className="admin-welcome"><div><div className="eyebrow"><span className="eyebrow-line"/> STATION CONTROL CENTRE</div><h1>Good day, <em>team.</em></h1><p>Here’s an overview of your digital television workspace.</p></div><button className="admin-add-button" onClick={() => setShowForm(true)}><Plus size={16}/> Add programme</button></div>
-        <div className="admin-notice"><Activity size={17}/><span><b>Preview environment:</b> changes on this page stay in your browser session. Connect authentication and a database before using this for real station operations.</span></div>
-        {notice && <div className="admin-success">{notice}<button onClick={() => setNotice('')} aria-label="Dismiss notice"><X size={15}/></button></div>}
-        <section className="admin-metrics">
-          <article><span>PROGRAMMES</span><strong>{items.length.toString().padStart(2, '0')}</strong><small><Clapperboard size={14}/> Listed in workspace</small></article>
-          <article><span>PUBLISHED</span><strong>{items.filter(item => item.status === 'Published').length.toString().padStart(2, '0')}</strong><small>Ready for the website</small></article>
-          <article><span>LIVE CHANNEL</span><strong className="offline-value">OFFLINE</strong><small><i className="offline-dot"/> No stream connected</small></article>
+        <div className="admin-welcome"><div><div className="eyebrow"><span className="eyebrow-line"/> STATION CONTROL CENTRE</div><h1>Welcome, <em>{staff.role}.</em></h1><p>Manage your station's programme library and publishing status.</p></div>{['admin','editor'].includes(staff.role) && <button className="admin-add-button" onClick={() => setShowForm(true)}><Plus size={16}/> Add programme</button>}</div>
+        {notice && <div className="admin-success">{notice}<button onClick={() => setNotice('')} aria-label="Dismiss"><X size={15}/></button></div>}
+        {error && <div className="admin-error">{error}<button onClick={() => setError('')} aria-label="Dismiss"><X size={15}/></button></div>}
+        <div className="admin-notice"><Activity size={17}/><span><b>Secure session active.</b> Changes are sent to the CAT CPN TV API. Keep your staff password private and sign out on shared devices.</span></div>
+        <section className="admin-metrics"><article><span>PROGRAMMES</span><strong>{items.length.toString().padStart(2,'0')}</strong><small><Clapperboard size={14}/> Database records</small></article><article><span>PUBLISHED</span><strong>{items.filter(i => i.status === 'published').length.toString().padStart(2,'0')}</strong><small>Visible on public API</small></article><article><span>LIVE CHANNEL</span><strong className="offline-value">OFFLINE</strong><small><i className="offline-dot"/> No stream connected</small></article></section>
+        <section className="admin-panel" id="programmes"><div className="admin-panel-heading"><div><span className="muted-label">CONTENT LIBRARY</span><h2>Programmes</h2></div>{['admin','editor'].includes(staff.role) && <button className="admin-outline-button" onClick={() => setShowForm(true)}><Plus size={15}/> New programme</button>}</div>
+          <div className="admin-table-wrap"><table className="admin-table"><thead><tr><th>PROGRAMME</th><th>CATEGORY</th><th>STATUS</th><th>ACTIONS</th></tr></thead><tbody>{items.map(item => <tr key={item._id}><td><span className="admin-programme-icon"><Video size={16}/></span><b>{item.title}</b></td><td>{item.category}</td><td><span className={item.status === 'published' ? 'admin-status published' : 'admin-status draft'}>{item.status}</span></td><td><div className="admin-row-actions">{['admin','editor'].includes(staff.role) && <button onClick={() => changeStatus(item)}>{item.status === 'published' ? 'Unpublish' : 'Publish'}</button>}{staff.role === 'admin' && <button className="delete-action" onClick={() => removeProgramme(item)}>Delete</button>}</div></td></tr>)}</tbody></table></div>{items.length === 0 && <p className="admin-empty">No programmes yet. Add your first programme.</p>}
         </section>
-        <section className="admin-panel" id="programmes"><div className="admin-panel-heading"><div><span className="muted-label">CONTENT LIBRARY</span><h2>Programmes</h2></div><button className="admin-outline-button" onClick={() => setShowForm(true)}><Plus size={15}/> New programme</button></div>
-          <div className="admin-table-wrap"><table className="admin-table"><thead><tr><th>PROGRAMME</th><th>CATEGORY</th><th>SCHEDULE</th><th>STATUS</th></tr></thead><tbody>{items.map((item, index) => <tr key={item.title + index}><td><span className="admin-programme-icon"><Video size={16}/></span><b>{item.title}</b></td><td>{item.category}</td><td>{item.date}</td><td><span className={item.status === 'Published' ? 'admin-status published' : 'admin-status draft'}>{item.status}</span></td></tr>)}</tbody></table></div>
-          {items.length === 0 && <p className="admin-empty">No programmes yet. Add your first programme to get started.</p>}
-        </section>
-        <div className="admin-lower-grid">
-          <section className="admin-panel" id="broadcast"><span className="muted-label">BROADCAST MONITOR</span><h2>Live channel</h2><div className="broadcast-preview"><Radio size={28}/><b>Channel offline</b><span>Connect a streaming provider to enable live playback.</span></div><p className="admin-help">The live stream is not configured yet. Do not enter stream keys into this dashboard preview.</p></section>
-          <section className="admin-panel" id="schedule"><span className="muted-label">UP NEXT</span><h2>Broadcast schedule</h2><div className="schedule-empty"><CalendarDays size={24}/><b>No confirmed broadcasts</b><span>Programme times will appear here after a schedule is configured.</span></div></section>
-        </div>
-        <footer className="admin-footer">CAT CPN TV · STATION CONTROL <span>Prototype interface · Not for production access</span></footer>
+        <div className="admin-lower-grid"><section className="admin-panel" id="broadcast"><span className="muted-label">BROADCAST MONITOR</span><h2>Live channel</h2><div className="broadcast-preview"><Radio size={28}/><b>Channel offline</b><span>Connect a streaming provider to enable live playback.</span></div></section><section className="admin-panel" id="schedule"><span className="muted-label">UP NEXT</span><h2>Broadcast schedule</h2><div className="schedule-empty"><CalendarDays size={24}/><b>{items.filter(i => i.status === 'published' && i.scheduledAt).length} scheduled programmes</b><span>Published programmes with confirmed times will be listed on the public schedule.</span></div></section></div>
+        <footer className="admin-footer">CAT CPN TV · SECURE STATION CONTROL <span>Signed in as {staff.role}</span></footer>
       </div>
     </main>
-    {showForm && <div className="admin-modal-backdrop" role="presentation"><form className="admin-modal" onSubmit={addProgramme}><div className="admin-modal-head"><div><span className="muted-label">CONTENT LIBRARY</span><h2>Add programme</h2></div><button type="button" onClick={() => setShowForm(false)} aria-label="Close"><X/></button></div><label>Programme title<input autoFocus value={title} onChange={event => setTitle(event.target.value)} placeholder="e.g. The Morning Report" maxLength={100} required/></label><label>Category<select value={category} onChange={event => setCategory(event.target.value)}><option>News</option><option>Culture</option><option>Sports</option><option>Entertainment</option><option>Education</option></select></label><p>This adds a draft to the current preview only. It does not publish a video or save to the database.</p><div className="admin-modal-actions"><button type="button" className="admin-outline-button" onClick={() => setShowForm(false)}>Cancel</button><button className="admin-add-button" type="submit">Add draft</button></div></form></div>}
+    {showForm && <div className="admin-modal-backdrop"><form className="admin-modal" onSubmit={addProgramme}><div className="admin-modal-head"><div><span className="muted-label">CONTENT LIBRARY</span><h2>Add programme</h2></div><button type="button" onClick={() => setShowForm(false)} aria-label="Close"><X/></button></div><label>Programme title<input autoFocus value={title} onChange={e => setTitle(e.target.value)} maxLength={120} required/></label><label>Category<select value={category} onChange={e => setCategory(e.target.value)}>{['News','Culture','Sports','Entertainment','Education','Other'].map(x => <option key={x}>{x}</option>)}</select></label><label>Description<textarea value={description} onChange={e => setDescription(e.target.value)} maxLength={1000}/></label><label>Publishing status<select value={status} onChange={e => setStatus(e.target.value as 'draft' | 'published')}><option value="draft">Save as draft</option><option value="published">Publish</option></select></label><p>Published programmes become visible through the public programmes API.</p><div className="admin-modal-actions"><button type="button" className="admin-outline-button" onClick={() => setShowForm(false)}>Cancel</button><button className="admin-add-button" disabled={busy}>{busy ? 'Saving…' : 'Save programme'}</button></div></form></div>}
   </div>;
 }
