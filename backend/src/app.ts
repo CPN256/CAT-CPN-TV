@@ -7,7 +7,7 @@ import cookieParser from 'cookie-parser';
 import bcrypt from 'bcryptjs';
 import mongoose from 'mongoose';
 import { z } from 'zod';
-import { NewsArticle, Programme, User } from './models.js';
+import { LiveBroadcast, NewsArticle, Programme, User } from './models.js';
 import { clearSessionCookie, issueSession, requireAuth, requireRoles, setSessionCookie, type StaffRole } from './auth.js';
 
 export const app = express();
@@ -30,7 +30,12 @@ app.use('/api', (req, res, next) => {
   next();
 });
 
-const liveSchema = z.object({ status: z.enum(['offline', 'live']).default('offline'), title: z.string().trim().min(1).max(120).default('CAT CPN TV Live'), playbackUrl: z.string().url().optional().or(z.literal('')) });
+const liveSchema = z.object({
+  status: z.enum(['offline', 'live']).default('offline'),
+  title: z.string().trim().min(1).max(120).default('CAT CPN TV Live'),
+  description: z.string().trim().max(1000).default(''),
+  playbackUrl: z.string().url().optional().or(z.literal('')).refine(value => !value || new URL(value).protocol === 'https:', 'Playback URL must use HTTPS.')
+}).refine(value => value.status !== 'live' || Boolean(value.playbackUrl), { message: 'Add a secure HLS playback URL before going live.' });
 const loginSchema = z.object({ email: z.string().email().max(254), password: z.string().min(1).max(200) });
 const staffSchema = z.object({ email: z.string().email().max(254), password: z.string().min(14).max(200), role: z.enum(['editor', 'producer', 'presenter']) });
 const staffUpdateSchema = z.object({ role: z.enum(['admin', 'editor', 'producer', 'presenter']).optional(), active: z.boolean().optional() }).refine(value => Object.keys(value).length > 0);
@@ -65,11 +70,29 @@ app.post('/api/auth/login', async (req, res) => {
 app.post('/api/auth/logout', (_req, res) => { clearSessionCookie(res); res.status(204).end(); });
 app.get('/api/auth/me', requireAuth, (req, res) => res.json({ user: req.staff }));
 
-app.get('/api/live', (_req, res) => {
-  const parsed = liveSchema.safeParse({ status: process.env.LIVE_STATUS || 'offline', title: process.env.LIVE_TITLE || 'CAT CPN TV Live', playbackUrl: process.env.LIVE_PLAYBACK_URL || '' });
-  if (!parsed.success) return res.status(500).json({ error: 'Live channel configuration is invalid.' });
-  const { status, title, playbackUrl } = parsed.data;
-  res.json({ status, title, playbackUrl: status === 'live' ? playbackUrl : '' });
+app.get('/api/live', async (_req, res) => {
+  const broadcast = await LiveBroadcast.findOne().sort({ updatedAt: -1 }).lean();
+  const status = broadcast?.status === 'live' && broadcast.playbackUrl ? 'live' : 'offline';
+  res.json({
+    status,
+    title: broadcast?.title || 'CAT CPN TV Live',
+    description: broadcast?.description || 'Our live channel is preparing for its next broadcast.',
+    playbackUrl: status === 'live' ? broadcast!.playbackUrl : ''
+  });
+});
+app.get('/api/admin/live', requireAuth, requireRoles('admin', 'producer'), async (_req, res) => {
+  const broadcast = await LiveBroadcast.findOne().sort({ updatedAt: -1 }).lean();
+  res.json({ item: broadcast || { title: 'CAT CPN TV Live', description: '', status: 'offline', playbackUrl: '' } });
+});
+app.put('/api/admin/live', requireAuth, requireRoles('admin', 'producer'), async (req, res) => {
+  const parsed = liveSchema.safeParse(req.body);
+  if (!parsed.success) return res.status(400).json({ error: 'Broadcast settings are invalid. A live channel requires a valid HTTPS playback URL.', details: parsed.error.flatten() });
+  const item = await LiveBroadcast.findOneAndUpdate(
+    {},
+    { ...parsed.data, updatedBy: req.staff!.id },
+    { new: true, upsert: true, runValidators: true, setDefaultsOnInsert: true }
+  ).select('-updatedBy');
+  res.json({ item });
 });
 app.get('/api/videos', async (_req, res) => {
   const items = await Programme.find({ status: 'published' }).sort({ scheduledAt: 1, createdAt: -1 }).select('-createdBy');
