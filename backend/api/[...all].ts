@@ -37,6 +37,17 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
       'CAT CPN TV MongoDB connection failed:',
       error instanceof Error ? error.message : 'Unknown connection error'
     );
+    const errorName = error instanceof Error ? error.name : 'UnknownError';
+    const errorMessage = error instanceof Error ? error.message : '';
+    const errorCode = typeof error === 'object' && error !== null && 'code' in error ? String((error as { code?: unknown }).code ?? '') : '';
+    let safeReason = 'MongoDB connection failed. Check Atlas network access and database credentials in Vercel.';
+    if (/authentication failed|bad auth|auth failed/i.test(errorMessage) || errorCode === '8000') {
+      safeReason = 'MongoDB authentication failed. Check the Atlas database username and password in MONGODB_URI.';
+    } else if (/ENOTFOUND|querySrv|DNS|ECONNREFUSED|ETIMEDOUT|server selection/i.test(errorMessage) || errorName === 'MongooseServerSelectionError') {
+      safeReason = 'MongoDB server could not be reached. Check the Atlas cluster hostname, cluster status, and Network Access IP allowlist.';
+    } else if (/Invalid scheme|Invalid connection string|mongodb\+srv/i.test(errorMessage) || errorName === 'MongoParseError') {
+      safeReason = 'MONGODB_URI format is invalid. Copy the Atlas Node.js connection string and check special characters in the password are URL-encoded.';
+    }
     const url = new URL(req.url || '/', 'https://vercel.internal');
     if (url.pathname === '/api/health') {
       res.statusCode = 503;
@@ -45,7 +56,7 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
         ok: false,
         service: 'CAT CPN TV API',
         database: 'disconnected',
-        reason: !process.env.MONGODB_URI ? 'MONGODB_URI is missing from Vercel environment variables.' : 'MongoDB connection failed. Check Atlas network access and database credentials in Vercel.'
+        reason: !process.env.MONGODB_URI ? 'MONGODB_URI is missing from Vercel environment variables.' : safeReason
       }));
       return;
     }
