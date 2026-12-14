@@ -7,7 +7,7 @@ const port = Number(process.env.PORT || 4000);
 async function start() {
   if (!process.env.MONGODB_URI) throw new Error('MONGODB_URI must be configured.');
   await mongoose.connect(process.env.MONGODB_URI);
-  app.listen(port, () => console.log(`CAT CPN TV API listening on port ${port}`));
+  app.listen(port, '0.0.0.0', () => console.log(`CAT CPN TV API listening on port ${port}`));
 }
 
 start().catch((error) => {
