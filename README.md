@@ -36,27 +36,51 @@ npm run build
 npm run preview
 ```
 
-## Run the API
+## MongoDB setup
 
-In a second terminal:
+The API uses Mongoose and expects a MongoDB database before it starts. Two options are supported.
+
+### Option A: local MongoDB with Docker
+
+From the repository root on a computer with Docker installed:
 
 ```bash
+docker compose up -d
 cd backend
 cp .env.example .env
 npm install
 npm run dev
 ```
 
-The API listens on port 4000 by default. Available endpoints:
+The local database is available at `mongodb://127.0.0.1:27017/catcpntv`. Docker stores data in the named `catcpn_tv_mongo_data` volume. Stop the database with `docker compose down`; keep the volume to preserve data. Do not use this local-only address for a deployed API.
 
-- `GET /api/health`
-- `GET /api/live`
-- `GET /api/videos`
-- `GET /api/news`
-- `GET /api/schedule`
+### Option B: MongoDB Atlas (cloud database)
 
-Configure `FRONTEND_ORIGIN`, `LIVE_STATUS`, `LIVE_TITLE` and `LIVE_PLAYBACK_URL` in the backend environment. Never commit real credentials or private stream keys.
+1. With a responsible adult helping manage the service account, create a MongoDB Atlas project and a free/shared cluster if available in your region.
+2. In Atlas, create a dedicated database user with a strong, unique password. This is separate from the Atlas website login.
+3. Configure Network Access to allow only the deployed API host's outbound IP addresses where the host provides stable egress IPs. For local testing, add your current IP temporarily; avoid opening access to everyone.
+4. Choose **Connect → Drivers → Node.js** and copy the connection string.
+5. Replace the username, password and database name in that string. URL-encode special characters in the password.
+6. Put the finished string in the backend environment as `MONGODB_URI`. Do not put it in Vite variables, browser code, GitHub commits, screenshots or public messages.
+7. Keep `MONGODB_URI` private and restart/redeploy the backend. Check `GET /api/health`; its database field should say `connected`.
 
+### API setup and first admin account
+
+For local development, create `backend/.env` from `.env.example`, then set `MONGODB_URI` and a private random `JWT_SECRET` of at least 32 characters. Keep the one-time bootstrap admin credentials private.
+
+```bash
+cd backend
+npm install
+npm run bootstrap-admin
+npm run dev
+```
+
+Run `npm run bootstrap-admin` only once after the database is connected, then remove the bootstrap email and password from the environment. For deployment, configure all environment variables in the backend host's secret/environment settings instead of uploading a `.env` file.
+
+The API listens on port 4000 by default. Available endpoints include `GET /api/health`, `GET /api/live`, `GET /api/videos`, `GET /api/news` and `GET /api/schedule`.
+
+Never commit real database credentials, admin passwords, JWT secrets or private stream keys.
+ 
 ## Streaming and publishing roadmap
 
 The live player and broadcast control room are not connected yet. The next engineering stages are:
