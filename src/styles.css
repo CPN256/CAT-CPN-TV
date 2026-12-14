@@ -31,3 +31,19 @@
 
 /* Public broadcast schedule */
 .schedule-band{align-items:flex-start}.schedule-content{flex:1;min-width:0}.schedule-content>p{margin-top:8px}.public-schedule-list{display:grid;gap:0;margin-top:20px;border-top:1px solid #ffffff18}.public-schedule-item{display:flex;align-items:center;gap:22px;padding:14px 0;border-bottom:1px solid #ffffff18}.public-schedule-date{min-width:155px;color:#91b5ff;font-size:11px;font-weight:700}.public-schedule-item>div:last-child{display:grid;gap:5px}.public-schedule-item b{font:600 13px Manrope;color:#eef3fc}.public-schedule-item span{font-size:10px;color:#8f9db2}.schedule-content .schedule-placeholder{margin-top:16px;color:#9eacc0;font-size:12px}.schedule-note{white-space:nowrap}@media(max-width:600px){.schedule-band{gap:14px}.schedule-icon{width:42px;height:42px;flex-shrink:0}.public-schedule-item{align-items:flex-start;flex-direction:column;gap:6px}.public-schedule-date{min-width:0}.schedule-note{display:none}}
+
+
+/* CAT CPN TV newsroom */
+.news-modal{max-height:90vh;overflow:auto}
+.news-modal .news-body-input{min-height:180px}
+.public-news-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.public-news-card{min-width:0;background:#101a2a;border:1px solid var(--line);border-radius:8px;overflow:hidden;padding:18px}
+.public-news-card>img{display:block;width:calc(100% + 36px);height:170px;object-fit:cover;margin:-18px -18px 17px}
+.public-news-meta{display:flex;justify-content:space-between;gap:12px;color:#8fb0f7;font-size:9px;letter-spacing:.12em;text-transform:uppercase}
+.public-news-meta span{color:#8290a5;letter-spacing:0;text-transform:none}
+.public-news-card h3{font:700 18px/1.35 Manrope;margin:12px 0 8px;color:#f0f4fc}
+.public-news-card>p{font-size:12px;line-height:1.7;color:#9eacc0}
+.public-news-card details{margin-top:15px;border-top:1px solid var(--line);padding-top:12px}
+.public-news-card summary{cursor:pointer;color:#91b5ff;font-size:11px;font-weight:700}
+.public-news-content{white-space:pre-wrap;color:#b5c1d3;font-size:12px;line-height:1.8;padding-top:12px}
+@media(max-width:760px){.public-news-grid{grid-template-columns:1fr}}
