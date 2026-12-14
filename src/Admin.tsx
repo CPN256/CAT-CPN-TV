@@ -4,6 +4,7 @@ import { Activity, CalendarDays, Clapperboard, LayoutDashboard, LogOut, Menu, Pl
 type Staff = { email: string; role: 'admin' | 'editor' | 'producer' | 'presenter' };
 type Programme = { _id: string; title: string; category: string; status: 'published' | 'draft'; scheduledAt?: string | null; description?: string };
 type NewsItem = { _id: string; title: string; category: string; summary: string; content: string; imageUrl?: string; status: 'published' | 'draft' };
+type LiveSettings = { title: string; description: string; status: 'offline' | 'live'; playbackUrl: string };
 const API = (import.meta as ImportMeta & { env?: { VITE_API_URL?: string } }).env?.VITE_API_URL || '';
 async function api(path: string, options: RequestInit = {}) {
   const response = await fetch(API + path, { ...options, credentials: 'include', headers: { 'Content-Type': 'application/json', ...(options.headers || {}) } });
@@ -17,6 +18,7 @@ export default function Admin() {
   const [staff, setStaff] = useState<Staff | null>(null);
   const [items, setItems] = useState<Programme[]>([]);
   const [newsItems, setNewsItems] = useState<NewsItem[]>([]);
+  const [liveSettings, setLiveSettings] = useState<LiveSettings>({ title: 'CAT CPN TV Live', description: '', status: 'offline', playbackUrl: '' });
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [title, setTitle] = useState('');
@@ -47,22 +49,32 @@ export default function Admin() {
     const data = await api('/api/admin/news');
     setNewsItems(data.items || []);
   }
+  async function loadLiveSettings() { const data = await api('/api/admin/live'); if (data.item) setLiveSettings({ title: data.item.title || 'CAT CPN TV Live', description: data.item.description || '', status: data.item.status === 'live' ? 'live' : 'offline', playbackUrl: data.item.playbackUrl || '' }); }
   async function loadDashboard() { await Promise.all([loadProgrammes(), loadNews()]); }
   useEffect(() => {
-    api('/api/auth/me').then(data => { setStaff(data.user); return loadDashboard(); }).catch(() => setStaff(null));
+    api('/api/auth/me').then(async data => { setStaff(data.user); await loadDashboard(); if (['admin','producer'].includes(data.user.role)) await loadLiveSettings(); }).catch(() => setStaff(null));
   }, []);
 
   async function login(event: FormEvent<HTMLFormElement>) {
     event.preventDefault(); setBusy(true); setError('');
     try {
       const data = await api('/api/auth/login', { method: 'POST', body: JSON.stringify({ email, password }) });
-      setStaff(data.user); setPassword(''); await loadDashboard();
+      setStaff(data.user); setPassword(''); await loadDashboard(); if (['admin','producer'].includes(data.user.role)) await loadLiveSettings();
     } catch (e) { setError(e instanceof Error ? e.message : 'Sign in failed.'); }
     finally { setBusy(false); }
   }
   async function logout() {
     await api('/api/auth/logout', { method: 'POST' }).catch(() => null);
     setStaff(null); setItems([]); setNewsItems([]); setNotice('You have signed out.');
+  }
+  async function saveLiveSettings(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault(); setBusy(true); setError('');
+    try {
+      const data = await api('/api/admin/live', { method: 'PUT', body: JSON.stringify(liveSettings) });
+      setLiveSettings({ title: data.item.title, description: data.item.description || '', status: data.item.status, playbackUrl: data.item.playbackUrl || '' });
+      setNotice(data.item.status === 'live' ? 'Broadcast settings saved. The channel is marked LIVE.' : 'Channel taken offline. Public playback has been disabled.');
+    } catch (e) { setError(e instanceof Error ? e.message : 'Could not save broadcast settings.'); }
+    finally { setBusy(false); }
   }
   async function addProgramme(event: FormEvent<HTMLFormElement>) {
     event.preventDefault(); setBusy(true); setError('');
@@ -127,7 +139,17 @@ export default function Admin() {
           <div className="admin-table-wrap"><table className="admin-table"><thead><tr><th>PROGRAMME</th><th>CATEGORY</th><th>STATUS</th><th>ACTIONS</th></tr></thead><tbody>{items.map(item => <tr key={item._id}><td><span className="admin-programme-icon"><Video size={16}/></span><b>{item.title}</b></td><td>{item.category}</td><td><span className={item.status === 'published' ? 'admin-status published' : 'admin-status draft'}>{item.status}</span></td><td><div className="admin-row-actions">{['admin','editor'].includes(staff.role) && <button onClick={() => changeStatus(item)}>{item.status === 'published' ? 'Unpublish' : 'Publish'}</button>}{staff.role === 'admin' && <button className="delete-action" onClick={() => removeProgramme(item)}>Delete</button>}</div></td></tr>)}</tbody></table></div>{items.length === 0 && <p className="admin-empty">No programmes yet. Add your first programme.</p>}
         </section>
         <section className="admin-panel" id="newsroom"><div className="admin-panel-heading"><div><span className="muted-label">EDITORIAL DESK</span><h2>Newsroom</h2></div>{['admin','editor','producer'].includes(staff.role) && <button className="admin-outline-button" onClick={() => setShowNewsForm(true)}><Plus size={15}/> New article</button>}</div><div className="admin-table-wrap"><table className="admin-table"><thead><tr><th>HEADLINE</th><th>CATEGORY</th><th>STATUS</th><th>ACTIONS</th></tr></thead><tbody>{newsItems.map(item => <tr key={item._id}><td><b>{item.title}</b></td><td>{item.category}</td><td><span className={item.status === 'published' ? 'admin-status published' : 'admin-status draft'}>{item.status}</span></td><td><div className="admin-row-actions">{['admin','editor','producer'].includes(staff.role) && <button onClick={() => changeNewsStatus(item)}>{item.status === 'published' ? 'Unpublish' : 'Publish'}</button>}{staff.role === 'admin' && <button className="delete-action" onClick={() => removeNews(item)}>Delete</button>}</div></td></tr>)}</tbody></table></div>{newsItems.length === 0 && <p className="admin-empty">No news articles yet. Create the first newsroom story.</p>}</section>
-        <div className="admin-lower-grid"><section className="admin-panel" id="broadcast"><span className="muted-label">BROADCAST MONITOR</span><h2>Live channel</h2><div className="broadcast-preview"><Radio size={28}/><b>Channel offline</b><span>Connect a streaming provider to enable live playback.</span></div></section><section className="admin-panel" id="schedule"><span className="muted-label">UP NEXT</span><h2>Broadcast schedule</h2><div className="schedule-empty"><CalendarDays size={24}/><b>{items.filter(i => i.status === 'published' && i.scheduledAt).length} scheduled programmes</b><span>Published programmes with confirmed times will be listed on the public schedule.</span></div></section></div>
+        <div className="admin-lower-grid"><section className="admin-panel" id="broadcast"><span className="muted-label">BROADCAST MONITOR</span><h2>Live channel control</h2>
+          {['admin','producer'].includes(staff.role) ? <form className="broadcast-control-form" onSubmit={saveLiveSettings}>
+            <div className="broadcast-preview"><Radio size={28}/><b>{liveSettings.status === 'live' ? 'Broadcast marked LIVE' : 'Channel offline'}</b><span>{liveSettings.status === 'live' ? 'The public player will use the configured HLS playback URL.' : 'The public player remains on standby until a stream is published.'}</span></div>
+            <label>Broadcast title<input value={liveSettings.title} onChange={e => setLiveSettings({ ...liveSettings, title: e.target.value })} maxLength={120} required/></label>
+            <label>On-air description<textarea value={liveSettings.description} onChange={e => setLiveSettings({ ...liveSettings, description: e.target.value })} maxLength={1000}/></label>
+            <label>Public HLS playback URL<input type="url" inputMode="url" placeholder="https://stream-provider.example/live/channel.m3u8" value={liveSettings.playbackUrl} onChange={e => setLiveSettings({ ...liveSettings, playbackUrl: e.target.value })}/></label>
+            <p>Use the public HTTPS playback URL from your streaming provider. Never enter an ingest URL, password, API token or private stream key here.</p>
+            <label>Channel status<select value={liveSettings.status} onChange={e => setLiveSettings({ ...liveSettings, status: e.target.value as 'offline' | 'live' })}><option value="offline">Offline / standby</option><option value="live">Publish as live</option></select></label>
+            <button className="admin-add-button" disabled={busy}>{busy ? 'Saving…' : 'Save broadcast settings'}</button>
+          </form> : <div className="broadcast-preview"><Radio size={28}/><b>Broadcast controls restricted</b><span>Only station administrators and producers can change live channel settings.</span></div>}
+        </section><section className="admin-panel" id="schedule"><span className="muted-label">UP NEXT</span><h2>Broadcast schedule</h2><div className="schedule-empty"><CalendarDays size={24}/><b>{items.filter(i => i.status === 'published' && i.scheduledAt).length} scheduled programmes</b><span>Published programmes with confirmed times will be listed on the public schedule.</span></div></section></div>
         <footer className="admin-footer">CAT CPN TV · SECURE STATION CONTROL <span>Signed in as {staff.role}</span></footer>
       </div>
     </main>
