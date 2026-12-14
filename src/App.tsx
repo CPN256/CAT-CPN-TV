@@ -1,6 +1,7 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Admin from './Admin';
-import { Play, Radio, Menu, Search, Clock3, Globe2, Tv2, ChevronRight } from 'lucide-react';
+import { Play, Radio, Menu, Search, Clock3, Globe2, Tv2, ChevronRight, X, Film } from 'lucide-react';
+import Hls from 'hls.js';
 
 type Programme = { title: string; category: string; description?: string; scheduledAt?: string | null; videoUrl?: string; thumbnailUrl?: string };
 type DisplayProgramme = { category: string; title: string; description: string; time: string; tone: string; videoUrl?: string; thumbnailUrl?: string };
@@ -23,6 +24,8 @@ export default function App() {
   const [query, setQuery] = useState('');
   const [programmes, setProgrammes] = useState<DisplayProgramme[]>(fallbackProgrammes);
   const [programmeSource, setProgrammeSource] = useState<'sample' | 'live'>('sample');
+  const [selectedProgramme, setSelectedProgramme] = useState<DisplayProgramme | null>(null);
+  const playerRef = useRef<HTMLVideoElement>(null);
 
   useEffect(() => {
     let active = true;
@@ -55,6 +58,26 @@ export default function App() {
   }, []);
 
   const filtered = programmes.filter(p => (p.title + p.category + p.description).toLowerCase().includes(query.toLowerCase()));
+  useEffect(() => {
+    const video = playerRef.current;
+    const source = selectedProgramme?.videoUrl;
+    if (!video || !source) return;
+    let hls: Hls | undefined;
+    if (source.includes('.m3u8') && Hls.isSupported()) {
+      hls = new Hls();
+      hls.loadSource(source);
+      hls.attachMedia(video);
+    } else {
+      video.src = source;
+    }
+    return () => {
+      hls?.destroy();
+      video.pause();
+      video.removeAttribute('src');
+      video.load();
+    };
+  }, [selectedProgramme]);
+
 
   return <div className="site-shell">
     <header className="topbar">
@@ -79,12 +102,13 @@ export default function App() {
         <div className="live-panel"><div className="live-visual"><div className="live-logo">CAT CPN <b>TV</b></div><div className="live-play"><Radio size={30}/></div><span className="live-label">LIVE CHANNEL</span></div><div className="live-info"><span className="muted-label">OUR LIVE CHANNEL</span><h3>We’re getting ready to go live.</h3><p>Our broadcast stream will appear here when the station is on air. Visit again for live news, special events and original programmes.</p><a className="text-link" href="#schedule">View broadcast schedule <ChevronRight size={16}/></a></div></div>
       </section>
       <section className="section shows-section" id="shows"><div className="section-heading"><div><div className="eyebrow"><span className="eyebrow-line"/> WHAT'S ON</div><h2>Stories worth <em>watching.</em></h2><p className="programme-source-note">{programmeSource === 'live' ? 'Showing programmes published by CAT CPN TV.' : 'Featured programmes · sample lineup'}</p></div><label className="search-box"><Search size={16}/><input value={query} onChange={e => setQuery(e.target.value)} placeholder="Find a programme"/></label></div>
-        <div className="programme-grid">{filtered.map((p,i) => <article className="programme-card" key={p.title}><div className={'programme-art '+p.tone} style={p.thumbnailUrl ? { backgroundImage: 'linear-gradient(0deg,rgba(5,10,20,.25),rgba(5,10,20,.05)),url("' + p.thumbnailUrl + '")', backgroundSize: 'cover', backgroundPosition: 'center' } : undefined}><span>0{i+1}</span><div className="art-word">{p.category}</div><div className="art-play"><Play size={17} fill="currentColor"/></div></div><div className="programme-meta">{p.category}<span><Clock3 size={13}/>{p.time}</span></div><h3>{p.title}</h3><p>{p.description}</p></article>)}</div>
+        <div className="programme-grid">{filtered.map((p,i) => <article className="programme-card" key={p.title}><div className={'programme-art '+p.tone} style={p.thumbnailUrl ? { backgroundImage: 'linear-gradient(0deg,rgba(5,10,20,.25),rgba(5,10,20,.05)),url("' + p.thumbnailUrl + '")', backgroundSize: 'cover', backgroundPosition: 'center' } : undefined}><span>0{i+1}</span><div className="art-word">{p.category}</div><button className="art-play" type="button" aria-label={p.videoUrl ? `Play ${p.title}` : `View ${p.title}`} onClick={() => setSelectedProgramme(p)}><Play size={17} fill="currentColor"/></button></div><div className="programme-meta">{p.category}<span><Clock3 size={13}/>{p.time}</span></div><h3>{p.title}</h3><p>{p.description}</p></article>)}</div>
         {filtered.length === 0 && <p className="empty-state">No programmes match that search.</p>}
       </section>
       <section className="schedule-band" id="schedule"><div className="schedule-icon"><Tv2 size={25}/></div><div><span className="muted-label">PLAN YOUR VIEWING</span><h2>There’s always a story coming.</h2><p>Our full weekly programme schedule is being prepared.</p></div><span className="schedule-note">COMING SOON <ChevronRight size={17}/></span></section>
       <section className="about-section section" id="about"><div className="eyebrow"><span className="eyebrow-line"/> OUR MISSION</div><h2>A wider view.<br/><em>A world of voices.</em></h2><p>CAT CPN TV is an independent digital television project built to connect audiences through informative, creative and entertaining programmes. Made in Uganda. Made for a worldwide audience.</p><div className="about-stats"><div><strong>24/7</strong><span>Digital access</span></div><div><strong>GLOBAL</strong><span>Our audience</span></div><div><strong>UGANDA</strong><span>Our home</span></div></div></section>
     </main>
+    {selectedProgramme && <div className="watch-modal-backdrop" onClick={() => setSelectedProgramme(null)}><section className="watch-modal" role="dialog" aria-modal="true" aria-label={selectedProgramme.title} onClick={event => event.stopPropagation()}><header className="watch-modal-header"><div><span className="muted-label">CAT CPN TV · PROGRAMME</span><h2>{selectedProgramme.title}</h2></div><button type="button" onClick={() => setSelectedProgramme(null)} aria-label="Close player"><X size={20}/></button></header>{selectedProgramme.videoUrl ? <video ref={playerRef} controls playsInline poster={selectedProgramme.thumbnailUrl || undefined}>Your browser does not support video playback.</video> : <div className="watch-modal-empty"><Film size={34}/><h3>Episode coming soon</h3><p>This programme has been listed, but its recorded video has not been added yet.</p></div>}<p className="watch-modal-description">{selectedProgramme.description}</p></section></div>}
     <footer><a className="brand" href="#"><span className="brand-mark">C</span><span>CAT CPN <b>TV</b><small>YOUR WORLD. YOUR STORIES.</small></span></a><span>© {new Date().getFullYear()} CAT CPN TV. All rights reserved.</span><a href="https://catcpn.cc.cd">A CAT CPN NETWORK</a></footer>
   </div>;
 }
