@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type FormEvent } from 'react';
 import { Activity, CalendarDays, Clapperboard, LayoutDashboard, LogOut, Menu, Plus, Radio, Settings, Video, X } from 'lucide-react';
 
 type Programme = { title: string; category: string; status: 'Published' | 'Draft'; date: string };
@@ -17,7 +17,7 @@ export default function Admin() {
   const [mobileMenu, setMobileMenu] = useState(false);
   const [notice, setNotice] = useState('');
 
-  function addProgramme(event: React.FormEvent<HTMLFormElement>) {
+  function addProgramme(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!title.trim()) return;
     setItems(current => [...current, { title: title.trim(), category, status: 'Draft', date: 'Schedule not set' }]);
