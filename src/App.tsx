@@ -122,7 +122,7 @@ export default function App() {
       <a className="brand" href="#"><span className="brand-mark">C</span><span>CAT CPN <b>TV</b><small>YOUR WORLD. YOUR STORIES.</small></span></a>
       <button className="menu-toggle" onClick={() => setMenuOpen(!menuOpen)} aria-label="Toggle menu"><Menu /></button>
       <nav className={menuOpen ? 'nav open' : 'nav'}>
-        <a href="#live" onClick={() => setMenuOpen(false)}>Live TV</a><a href="#shows" onClick={() => setMenuOpen(false)}>Programmes</a><a href="#schedule" onClick={() => setMenuOpen(false)}>Schedule</a><a href="#about" onClick={() => setMenuOpen(false)}>About</a>
+        <a href="#live" onClick={() => setMenuOpen(false)}>Live TV</a><a href="#shows" onClick={() => setMenuOpen(false)}>Programmes</a><a href="#news" onClick={() => setMenuOpen(false)}>News</a><a href="#schedule" onClick={() => setMenuOpen(false)}>Schedule</a><a href="#about" onClick={() => setMenuOpen(false)}>About</a>
       </nav>
       <a className="watch-button" href="#live"><Play size={15} fill="currentColor"/> Watch now</a>
     </header>
