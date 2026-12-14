@@ -1,0 +1,46 @@
+import { useState } from 'react';
+import { Play, Radio, Menu, Search, Clock3, Globe2, Tv2, ChevronRight } from 'lucide-react';
+
+const programmes = [
+  { category: 'NEWS', title: 'The World in Focus', description: 'Stories and perspectives shaping the world.', time: 'Daily · 7:00 PM', tone: 'news' },
+  { category: 'CULTURE', title: 'The Culture Lounge', description: 'Music, people, creativity and culture.', time: 'Fridays · 8:30 PM', tone: 'culture' },
+  { category: 'SPORTS', title: 'The Matchday Review', description: 'A fresh look at the biggest sporting moments.', time: 'Weekends · 6:00 PM', tone: 'sports' },
+];
+
+export default function App() {
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [query, setQuery] = useState('');
+  const filtered = programmes.filter(p => (p.title + p.category).toLowerCase().includes(query.toLowerCase()));
+
+  return <div className="site-shell">
+    <header className="topbar">
+      <a className="brand" href="#"><span className="brand-mark">C</span><span>CAT CPN <b>TV</b><small>YOUR WORLD. YOUR STORIES.</small></span></a>
+      <button className="menu-toggle" onClick={() => setMenuOpen(!menuOpen)} aria-label="Toggle menu"><Menu /></button>
+      <nav className={menuOpen ? 'nav open' : 'nav'}>
+        <a href="#live" onClick={() => setMenuOpen(false)}>Live TV</a><a href="#shows" onClick={() => setMenuOpen(false)}>Programmes</a><a href="#schedule" onClick={() => setMenuOpen(false)}>Schedule</a><a href="#about" onClick={() => setMenuOpen(false)}>About</a>
+      </nav>
+      <a className="watch-button" href="#live"><Play size={15} fill="currentColor"/> Watch now</a>
+    </header>
+    <main>
+      <section className="hero">
+        <div className="hero-copy"><div className="eyebrow"><span className="eyebrow-line"/> INDEPENDENT. CONNECTED. GLOBAL.</div>
+          <h1>Your world.<br/><em>Your stories.</em><br/>Your TV.</h1>
+          <p>News, culture, sport and entertainment — bringing stories closer to you, wherever you are.</p>
+          <div className="hero-actions"><a className="primary-button" href="#live"><Play size={16} fill="currentColor"/> Explore live TV</a><a className="text-link" href="#shows">Discover programmes <ChevronRight size={16}/></a></div>
+        </div>
+        <div className="hero-art"><div className="orb orb-one"/><div className="orb orb-two"/><div className="screen-card"><div className="screen-top"><span>CAT CPN TV</span><span className="signal"><i/> ON AIR SOON</span></div><div className="screen-center"><div className="play-ring"><Play fill="currentColor" size={26}/></div><strong>THE WORLD<br/>IS YOUR STAGE.</strong><span>Stories without borders.</span></div><div className="screen-bottom"><span>LIVE • GLOBAL • CONNECTED</span><span>01 / 04</span></div></div><div className="floating-tag"><Globe2 size={16}/> Broadcasting worldwide</div></div>
+        <div className="hero-foot"><span>01 — A NEW VIEW</span><span>MADE IN UGANDA · WATCH ANYWHERE</span></div>
+      </section>
+      <section className="live-section section" id="live"><div className="section-heading"><div><div className="eyebrow"><span className="eyebrow-line"/> THE BROADCAST</div><h2>Live on <em>CAT CPN TV</em></h2></div><span className="status-pill"><i/> CHANNEL STANDBY</span></div>
+        <div className="live-panel"><div className="live-visual"><div className="live-logo">CAT CPN <b>TV</b></div><div className="live-play"><Radio size={30}/></div><span className="live-label">LIVE CHANNEL</span></div><div className="live-info"><span className="muted-label">OUR LIVE CHANNEL</span><h3>We’re getting ready to go live.</h3><p>Our broadcast stream will appear here when the station is on air. Visit again for live news, special events and original programmes.</p><a className="text-link" href="#schedule">View broadcast schedule <ChevronRight size={16}/></a></div></div>
+      </section>
+      <section className="section shows-section" id="shows"><div className="section-heading"><div><div className="eyebrow"><span className="eyebrow-line"/> WHAT'S ON</div><h2>Stories worth <em>watching.</em></h2></div><label className="search-box"><Search size={16}/><input value={query} onChange={e => setQuery(e.target.value)} placeholder="Find a programme"/></label></div>
+        <div className="programme-grid">{filtered.map((p,i) => <article className="programme-card" key={p.title}><div className={'programme-art '+p.tone}><span>0{i+1}</span><div className="art-word">{p.category}</div><div className="art-play"><Play size={17} fill="currentColor"/></div></div><div className="programme-meta">{p.category}<span><Clock3 size={13}/>{p.time}</span></div><h3>{p.title}</h3><p>{p.description}</p></article>)}</div>
+        {filtered.length === 0 && <p className="empty-state">No programmes match that search.</p>}
+      </section>
+      <section className="schedule-band" id="schedule"><div className="schedule-icon"><Tv2 size={25}/></div><div><span className="muted-label">PLAN YOUR VIEWING</span><h2>There’s always a story coming.</h2><p>Our full weekly programme schedule is being prepared.</p></div><span className="schedule-note">COMING SOON <ChevronRight size={17}/></span></section>
+      <section className="about-section section" id="about"><div className="eyebrow"><span className="eyebrow-line"/> OUR MISSION</div><h2>A wider view.<br/><em>A world of voices.</em></h2><p>CAT CPN TV is an independent digital television project built to connect audiences through informative, creative and entertaining programmes. Made in Uganda. Made for a worldwide audience.</p><div className="about-stats"><div><strong>24/7</strong><span>Digital access</span></div><div><strong>GLOBAL</strong><span>Our audience</span></div><div><strong>UGANDA</strong><span>Our home</span></div></div></section>
+    </main>
+    <footer><a className="brand" href="#"><span className="brand-mark">C</span><span>CAT CPN <b>TV</b><small>YOUR WORLD. YOUR STORIES.</small></span></a><span>© {new Date().getFullYear()} CAT CPN TV. All rights reserved.</span><a href="https://catcpn.cc.cd">A CAT CPN NETWORK</a></footer>
+  </div>;
+}
