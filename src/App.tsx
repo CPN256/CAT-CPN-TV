@@ -6,6 +6,7 @@ import Hls from 'hls.js';
 type Programme = { title: string; category: string; description?: string; scheduledAt?: string | null; videoUrl?: string; thumbnailUrl?: string };
 type ScheduleProgramme = { title: string; category: string; scheduledAt: string };
 type NewsArticle = { _id: string; title: string; category: string; summary: string; content: string; imageUrl?: string; publishedAt?: string };
+type LiveChannel = { status: 'offline' | 'live'; title: string; description: string; playbackUrl: string };
 type DisplayProgramme = { category: string; title: string; description: string; time: string; tone: string; videoUrl?: string; thumbnailUrl?: string };
 const API = (import.meta as ImportMeta & { env?: { VITE_API_URL?: string } }).env?.VITE_API_URL || '';
 const fallbackProgrammes: DisplayProgramme[] = [
@@ -41,6 +42,8 @@ export default function App() {
   const [programmeSource, setProgrammeSource] = useState<'sample' | 'live'>('sample');
   const [schedule, setSchedule] = useState<ScheduleProgramme[]>([]);
   const [news, setNews] = useState<NewsArticle[]>([]);
+  const [live, setLive] = useState<LiveChannel>({ status: 'offline', title: 'CAT CPN TV Live', description: 'Our broadcast stream will appear here when the station is on air.', playbackUrl: '' });
+  const livePlayerRef = useRef<HTMLVideoElement>(null);
   const [selectedProgramme, setSelectedProgramme] = useState<DisplayProgramme | null>(null);
   const playerRef = useRef<HTMLVideoElement>(null);
 
@@ -89,11 +92,35 @@ export default function App() {
 
   useEffect(() => {
     let active = true;
+    fetch(API + '/api/live')
+      .then(response => { if (!response.ok) throw new Error('Live channel unavailable'); return response.json(); })
+      .then((data: LiveChannel) => { if (active && data.status === 'live' && safeMediaUrl(data.playbackUrl)) setLive({ ...data, playbackUrl: safeMediaUrl(data.playbackUrl)! }); else if (active) setLive({ status: 'offline', title: data.title || 'CAT CPN TV Live', description: data.description || 'Our broadcast stream will appear here when the station is on air.', playbackUrl: '' }); })
+      .catch(() => { if (active) setLive({ status: 'offline', title: 'CAT CPN TV Live', description: 'Our broadcast stream will appear here when the station is on air.', playbackUrl: '' }); });
+    return () => { active = false; };
+  }, []);
+
+  useEffect(() => {
+    let active = true;
     fetch(API + '/api/news').then(response => { if (!response.ok) throw new Error('News unavailable'); return response.json(); })
       .then((data: { items?: NewsArticle[] }) => { if (active && Array.isArray(data.items)) setNews(data.items); })
       .catch(() => { if (active) setNews([]); });
     return () => { active = false; };
   }, []);
+
+  useEffect(() => {
+    const video = livePlayerRef.current;
+    const source = live.status === 'live' ? live.playbackUrl : '';
+    if (!video || !source) return;
+    let hls: Hls | undefined;
+    if (source.includes('.m3u8') && Hls.isSupported()) {
+      hls = new Hls();
+      hls.loadSource(source);
+      hls.attachMedia(video);
+    } else {
+      video.src = source;
+    }
+    return () => { hls?.destroy(); video.pause(); video.removeAttribute('src'); video.load(); };
+  }, [live.status, live.playbackUrl]);
 
   const filtered = programmes.filter(p => (p.title + p.category + p.description).toLowerCase().includes(query.toLowerCase()));
   useEffect(() => {
@@ -136,8 +163,8 @@ export default function App() {
         <div className="hero-art"><div className="orb orb-one"/><div className="orb orb-two"/><div className="screen-card"><div className="screen-top"><span>CAT CPN TV</span><span className="signal"><i/> ON AIR SOON</span></div><div className="screen-center"><div className="play-ring"><Play fill="currentColor" size={26}/></div><strong>THE WORLD<br/>IS YOUR STAGE.</strong><span>Stories without borders.</span></div><div className="screen-bottom"><span>LIVE • GLOBAL • CONNECTED</span><span>01 / 04</span></div></div><div className="floating-tag"><Globe2 size={16}/> Broadcasting worldwide</div></div>
         <div className="hero-foot"><span>01 — A NEW VIEW</span><span>MADE IN UGANDA · WATCH ANYWHERE</span></div>
       </section>
-      <section className="live-section section" id="live"><div className="section-heading"><div><div className="eyebrow"><span className="eyebrow-line"/> THE BROADCAST</div><h2>Live on <em>CAT CPN TV</em></h2></div><span className="status-pill"><i/> CHANNEL STANDBY</span></div>
-        <div className="live-panel"><div className="live-visual"><div className="live-logo">CAT CPN <b>TV</b></div><div className="live-play"><Radio size={30}/></div><span className="live-label">LIVE CHANNEL</span></div><div className="live-info"><span className="muted-label">OUR LIVE CHANNEL</span><h3>We’re getting ready to go live.</h3><p>Our broadcast stream will appear here when the station is on air. Visit again for live news, special events and original programmes.</p><a className="text-link" href="#schedule">View broadcast schedule <ChevronRight size={16}/></a></div></div>
+      <section className="live-section section" id="live"><div className="section-heading"><div><div className="eyebrow"><span className="eyebrow-line"/> THE BROADCAST</div><h2>Live on <em>CAT CPN TV</em></h2></div><span className="status-pill"><i/> {live.status === 'live' ? 'ON AIR' : 'CHANNEL STANDBY'}</span></div>
+        <div className="live-panel">{live.status === 'live' && live.playbackUrl ? <div className="live-player-wrap"><video ref={livePlayerRef} controls playsInline autoPlay aria-label="CAT CPN TV live broadcast">Your browser does not support live video playback.</video></div> : <div className="live-visual"><div className="live-logo">CAT CPN <b>TV</b></div><div className="live-play"><Radio size={30}/></div><span className="live-label">LIVE CHANNEL</span></div>}<div className="live-info"><span className="muted-label">{live.status === 'live' ? 'NOW BROADCASTING' : 'OUR LIVE CHANNEL'}</span><h3>{live.status === 'live' ? live.title : 'We’re getting ready to go live.'}</h3><p>{live.description || (live.status === 'live' ? 'Watch the CAT CPN TV broadcast.' : 'Our broadcast stream will appear here when the station is on air.')}</p><a className="text-link" href="#schedule">View broadcast schedule <ChevronRight size={16}/></a></div></div>
       </section>
       <section className="section shows-section" id="shows"><div className="section-heading"><div><div className="eyebrow"><span className="eyebrow-line"/> WHAT'S ON</div><h2>Stories worth <em>watching.</em></h2><p className="programme-source-note">{programmeSource === 'live' ? 'Showing programmes published by CAT CPN TV.' : 'Featured programmes · sample lineup'}</p></div><label className="search-box"><Search size={16}/><input value={query} onChange={e => setQuery(e.target.value)} placeholder="Find a programme"/></label></div>
         <div className="programme-grid">{filtered.map((p,i) => <article className="programme-card" key={p.title}><div className={'programme-art '+p.tone} style={p.thumbnailUrl ? { backgroundImage: 'linear-gradient(0deg,rgba(5,10,20,.25),rgba(5,10,20,.05)),url("' + p.thumbnailUrl + '")', backgroundSize: 'cover', backgroundPosition: 'center' } : undefined}><span>0{i+1}</span><div className="art-word">{p.category}</div><button className="art-play" type="button" aria-label={p.videoUrl ? `Play ${p.title}` : `View ${p.title}`} onClick={() => setSelectedProgramme(p)}><Play size={17} fill="currentColor"/></button></div><div className="programme-meta">{p.category}<span><Clock3 size={13}/>{p.time}</span></div><h3>{p.title}</h3><p>{p.description}</p></article>)}</div>
