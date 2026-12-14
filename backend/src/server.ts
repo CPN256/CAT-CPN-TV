@@ -8,7 +8,7 @@ import bcrypt from 'bcryptjs';
 import mongoose from 'mongoose';
 import { z } from 'zod';
 import { Programme, User } from './models.js';
-import { clearSessionCookie, issueSession, requireAuth, requireRoles, setSessionCookie } from './auth.js';
+import { clearSessionCookie, issueSession, requireAuth, requireRoles, setSessionCookie, type StaffRole } from './auth.js';
 
 const app = express();
 const port = Number(process.env.PORT || 4000);
