@@ -1,0 +1,19 @@
+services:
+  mongodb:
+    image: mongo:7
+    container_name: cat-cpn-tv-mongodb
+    restart: unless-stopped
+    environment:
+      MONGO_INITDB_DATABASE: catcpntv
+    ports:
+      - "127.0.0.1:27017:27017"
+    volumes:
+      - catcpn_tv_mongo_data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  catcpn_tv_mongo_data:
