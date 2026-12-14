@@ -7,7 +7,7 @@ import cookieParser from 'cookie-parser';
 import bcrypt from 'bcryptjs';
 import mongoose from 'mongoose';
 import { z } from 'zod';
-import { Programme, User } from './models.js';
+import { NewsArticle, Programme, User } from './models.js';
 import { clearSessionCookie, issueSession, requireAuth, requireRoles, setSessionCookie, type StaffRole } from './auth.js';
 
 export const app = express();
@@ -34,6 +34,14 @@ const liveSchema = z.object({ status: z.enum(['offline', 'live']).default('offli
 const loginSchema = z.object({ email: z.string().email().max(254), password: z.string().min(1).max(200) });
 const staffSchema = z.object({ email: z.string().email().max(254), password: z.string().min(14).max(200), role: z.enum(['editor', 'producer', 'presenter']) });
 const staffUpdateSchema = z.object({ role: z.enum(['admin', 'editor', 'producer', 'presenter']).optional(), active: z.boolean().optional() }).refine(value => Object.keys(value).length > 0);
+const newsSchema = z.object({
+  title: z.string().trim().min(4).max(150),
+  category: z.enum(['News', 'Business', 'Technology', 'Sports', 'Culture', 'Entertainment', 'Community', 'Other']).default('News'),
+  summary: z.string().trim().max(280).default(''),
+  content: z.string().trim().min(20).max(12000),
+  imageUrl: z.string().url().or(z.literal('')).optional(),
+  status: z.enum(['draft', 'published']).default('draft')
+});
 const programmeSchema = z.object({
   title: z.string().trim().min(2).max(120),
   category: z.enum(['News', 'Culture', 'Sports', 'Entertainment', 'Education', 'Other']),
@@ -67,10 +75,39 @@ app.get('/api/videos', async (_req, res) => {
   const items = await Programme.find({ status: 'published' }).sort({ scheduledAt: 1, createdAt: -1 }).select('-createdBy');
   res.json({ items });
 });
-app.get('/api/news', (_req, res) => res.json({ items: [] }));
+app.get('/api/news', async (_req, res) => {
+  const items = await NewsArticle.find({ status: 'published' }).sort({ publishedAt: -1 }).select('title category summary content imageUrl publishedAt');
+  res.json({ items });
+});
 app.get('/api/schedule', async (_req, res) => {
   const items = await Programme.find({ status: 'published', scheduledAt: { $ne: null } }).sort({ scheduledAt: 1 }).select('title category scheduledAt');
   res.json({ items });
+});
+
+app.get('/api/admin/news', requireAuth, requireRoles('admin', 'editor', 'producer'), async (_req, res) => {
+  const items = await NewsArticle.find().sort({ updatedAt: -1 }).select('-createdBy');
+  res.json({ items });
+});
+app.post('/api/admin/news', requireAuth, requireRoles('admin', 'editor', 'producer'), async (req, res) => {
+  const parsed = newsSchema.safeParse(req.body);
+  if (!parsed.success) return res.status(400).json({ error: 'News article details are invalid.', details: parsed.error.flatten() });
+  const item = await NewsArticle.create({ ...parsed.data, publishedAt: parsed.data.status === 'published' ? new Date() : null, createdBy: req.staff!.id });
+  res.status(201).json({ item });
+});
+app.patch('/api/admin/news/:id', requireAuth, requireRoles('admin', 'editor', 'producer'), async (req, res) => {
+  if (!mongoose.isValidObjectId(req.params.id)) return res.status(400).json({ error: 'Invalid news article ID.' });
+  const parsed = newsSchema.partial().safeParse(req.body);
+  if (!parsed.success) return res.status(400).json({ error: 'News article update is invalid.', details: parsed.error.flatten() });
+  const update = { ...parsed.data, ...(parsed.data.status === 'published' ? { publishedAt: new Date() } : parsed.data.status === 'draft' ? { publishedAt: null } : {}) };
+  const item = await NewsArticle.findByIdAndUpdate(req.params.id, update, { new: true, runValidators: true }).select('-createdBy');
+  if (!item) return res.status(404).json({ error: 'News article not found.' });
+  res.json({ item });
+});
+app.delete('/api/admin/news/:id', requireAuth, requireRoles('admin'), async (req, res) => {
+  if (!mongoose.isValidObjectId(req.params.id)) return res.status(400).json({ error: 'Invalid news article ID.' });
+  const item = await NewsArticle.findByIdAndDelete(req.params.id);
+  if (!item) return res.status(404).json({ error: 'News article not found.' });
+  res.status(204).end();
 });
 
 app.get('/api/admin/staff', requireAuth, requireRoles('admin'), async (_req, res) => {
