@@ -22,3 +22,18 @@ export type UserDocument = InferSchemaType<typeof userSchema> & mongoose.Documen
 export type ProgrammeDocument = InferSchemaType<typeof programmeSchema> & mongoose.Document;
 export const User = mongoose.models.User || mongoose.model('User', userSchema);
 export const Programme = mongoose.models.Programme || mongoose.model('Programme', programmeSchema);
+
+
+const newsArticleSchema = new Schema({
+  title: { type: String, required: true, trim: true, maxlength: 150 },
+  category: { type: String, required: true, enum: ['News', 'Business', 'Technology', 'Sports', 'Culture', 'Entertainment', 'Community', 'Other'], default: 'News' },
+  summary: { type: String, trim: true, maxlength: 280, default: '' },
+  content: { type: String, required: true, trim: true, maxlength: 12000 },
+  imageUrl: { type: String, trim: true, default: '' },
+  status: { type: String, enum: ['draft', 'published'], default: 'draft' },
+  publishedAt: { type: Date, default: null },
+  createdBy: { type: Schema.Types.ObjectId, ref: 'User', required: true }
+}, { timestamps: true });
+
+export type NewsArticleDocument = InferSchemaType<typeof newsArticleSchema> & mongoose.Document;
+export const NewsArticle = mongoose.models.NewsArticle || mongoose.model('NewsArticle', newsArticleSchema);
