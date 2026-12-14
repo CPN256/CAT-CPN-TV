@@ -27,3 +27,7 @@
 .watch-modal-empty p{max-width:390px}
 .watch-modal-description{margin:15px 0 0}
 @media(max-width:600px){.watch-modal-backdrop{padding:10px}.watch-modal{padding:15px}.watch-modal-header h2{font-size:18px}}
+
+
+/* Public broadcast schedule */
+.schedule-band{align-items:flex-start}.schedule-content{flex:1;min-width:0}.schedule-content>p{margin-top:8px}.public-schedule-list{display:grid;gap:0;margin-top:20px;border-top:1px solid #ffffff18}.public-schedule-item{display:flex;align-items:center;gap:22px;padding:14px 0;border-bottom:1px solid #ffffff18}.public-schedule-date{min-width:155px;color:#91b5ff;font-size:11px;font-weight:700}.public-schedule-item>div:last-child{display:grid;gap:5px}.public-schedule-item b{font:600 13px Manrope;color:#eef3fc}.public-schedule-item span{font-size:10px;color:#8f9db2}.schedule-content .schedule-placeholder{margin-top:16px;color:#9eacc0;font-size:12px}.schedule-note{white-space:nowrap}@media(max-width:600px){.schedule-band{gap:14px}.schedule-icon{width:42px;height:42px;flex-shrink:0}.public-schedule-item{align-items:flex-start;flex-direction:column;gap:6px}.public-schedule-date{min-width:0}.schedule-note{display:none}}
