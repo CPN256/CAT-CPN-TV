@@ -4,6 +4,7 @@ import { Play, Radio, Menu, Search, Clock3, Globe2, Tv2, ChevronRight, X, Film }
 import Hls from 'hls.js';
 
 type Programme = { title: string; category: string; description?: string; scheduledAt?: string | null; videoUrl?: string; thumbnailUrl?: string };
+type ScheduleProgramme = { title: string; category: string; scheduledAt: string };
 type DisplayProgramme = { category: string; title: string; description: string; time: string; tone: string; videoUrl?: string; thumbnailUrl?: string };
 const API = (import.meta as ImportMeta & { env?: { VITE_API_URL?: string } }).env?.VITE_API_URL || '';
 const fallbackProgrammes: DisplayProgramme[] = [
@@ -20,6 +21,10 @@ function safeMediaUrl(value?: string) {
     return undefined;
   }
 }
+function scheduleDate(value: string) {
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? 'Time to be confirmed' : date.toLocaleString(undefined, { weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
+}
 function programmeTime(value?: string | null) {
   if (!value) return 'On demand';
   const date = new Date(value);
@@ -33,6 +38,7 @@ export default function App() {
   const [query, setQuery] = useState('');
   const [programmes, setProgrammes] = useState<DisplayProgramme[]>(fallbackProgrammes);
   const [programmeSource, setProgrammeSource] = useState<'sample' | 'live'>('sample');
+  const [schedule, setSchedule] = useState<ScheduleProgramme[]>([]);
   const [selectedProgramme, setSelectedProgramme] = useState<DisplayProgramme | null>(null);
   const playerRef = useRef<HTMLVideoElement>(null);
 
@@ -63,6 +69,19 @@ export default function App() {
           setProgrammeSource('sample');
         }
       });
+    return () => { active = false; };
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    fetch(API + '/api/schedule')
+      .then(response => { if (!response.ok) throw new Error('Schedule unavailable'); return response.json(); })
+      .then((data: { items?: ScheduleProgramme[] }) => {
+        if (!active || !Array.isArray(data.items)) return;
+        const upcoming = data.items.filter(item => item.scheduledAt && new Date(item.scheduledAt).getTime() >= Date.now());
+        setSchedule(upcoming);
+      })
+      .catch(() => { if (active) setSchedule([]); });
     return () => { active = false; };
   }, []);
 
@@ -114,7 +133,7 @@ export default function App() {
         <div className="programme-grid">{filtered.map((p,i) => <article className="programme-card" key={p.title}><div className={'programme-art '+p.tone} style={p.thumbnailUrl ? { backgroundImage: 'linear-gradient(0deg,rgba(5,10,20,.25),rgba(5,10,20,.05)),url("' + p.thumbnailUrl + '")', backgroundSize: 'cover', backgroundPosition: 'center' } : undefined}><span>0{i+1}</span><div className="art-word">{p.category}</div><button className="art-play" type="button" aria-label={p.videoUrl ? `Play ${p.title}` : `View ${p.title}`} onClick={() => setSelectedProgramme(p)}><Play size={17} fill="currentColor"/></button></div><div className="programme-meta">{p.category}<span><Clock3 size={13}/>{p.time}</span></div><h3>{p.title}</h3><p>{p.description}</p></article>)}</div>
         {filtered.length === 0 && <p className="empty-state">No programmes match that search.</p>}
       </section>
-      <section className="schedule-band" id="schedule"><div className="schedule-icon"><Tv2 size={25}/></div><div><span className="muted-label">PLAN YOUR VIEWING</span><h2>There’s always a story coming.</h2><p>Our full weekly programme schedule is being prepared.</p></div><span className="schedule-note">COMING SOON <ChevronRight size={17}/></span></section>
+      <section className="schedule-band" id="schedule"><div className="schedule-icon"><Tv2 size={25}/></div><div className="schedule-content"><span className="muted-label">PLAN YOUR VIEWING</span><h2>Upcoming on CAT CPN TV</h2><p>Published programmes with confirmed broadcast times.</p>{schedule.length > 0 ? <div className="public-schedule-list">{schedule.map((item, index) => <article className="public-schedule-item" key={item.title + item.scheduledAt}><div className="public-schedule-date">{scheduleDate(item.scheduledAt)}</div><div><b>{item.title}</b><span>{item.category}</span></div></article>)}</div> : <p className="schedule-placeholder">No upcoming programmes have been scheduled yet. Check back soon.</p>}</div><span className="schedule-note">BROADCAST GUIDE <ChevronRight size={17}/></span></section>
       <section className="about-section section" id="about"><div className="eyebrow"><span className="eyebrow-line"/> OUR MISSION</div><h2>A wider view.<br/><em>A world of voices.</em></h2><p>CAT CPN TV is an independent digital television project built to connect audiences through informative, creative and entertaining programmes. Made in Uganda. Made for a worldwide audience.</p><div className="about-stats"><div><strong>24/7</strong><span>Digital access</span></div><div><strong>GLOBAL</strong><span>Our audience</span></div><div><strong>UGANDA</strong><span>Our home</span></div></div></section>
     </main>
     {selectedProgramme && <div className="watch-modal-backdrop" onClick={() => setSelectedProgramme(null)}><section className="watch-modal" role="dialog" aria-modal="true" aria-label={selectedProgramme.title} onClick={event => event.stopPropagation()}><header className="watch-modal-header"><div><span className="muted-label">CAT CPN TV · PROGRAMME</span><h2>{selectedProgramme.title}</h2></div><button type="button" onClick={() => setSelectedProgramme(null)} aria-label="Close player"><X size={20}/></button></header>{selectedProgramme.videoUrl ? <video ref={playerRef} controls playsInline poster={selectedProgramme.thumbnailUrl || undefined}>Your browser does not support video playback.</video> : <div className="watch-modal-empty"><Film size={34}/><h3>Episode coming soon</h3><p>This programme has been listed, but its recorded video has not been added yet.</p></div>}<p className="watch-modal-description">{selectedProgramme.description}</p></section></div>}
