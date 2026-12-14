@@ -1,18 +1,60 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Admin from './Admin';
 import { Play, Radio, Menu, Search, Clock3, Globe2, Tv2, ChevronRight } from 'lucide-react';
 
-const programmes = [
+type Programme = { title: string; category: string; description?: string; scheduledAt?: string | null; videoUrl?: string; thumbnailUrl?: string };
+type DisplayProgramme = { category: string; title: string; description: string; time: string; tone: string; videoUrl?: string; thumbnailUrl?: string };
+const API = (import.meta as ImportMeta & { env?: { VITE_API_URL?: string } }).env?.VITE_API_URL || '';
+const fallbackProgrammes: DisplayProgramme[] = [
   { category: 'NEWS', title: 'The World in Focus', description: 'Stories and perspectives shaping the world.', time: 'Daily · 7:00 PM', tone: 'news' },
   { category: 'CULTURE', title: 'The Culture Lounge', description: 'Music, people, creativity and culture.', time: 'Fridays · 8:30 PM', tone: 'culture' },
   { category: 'SPORTS', title: 'The Matchday Review', description: 'A fresh look at the biggest sporting moments.', time: 'Weekends · 6:00 PM', tone: 'sports' },
 ];
+function programmeTime(value?: string | null) {
+  if (!value) return 'On demand';
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return 'On demand';
+  return date.toLocaleString(undefined, { weekday: 'short', hour: 'numeric', minute: '2-digit' });
+}
 
 export default function App() {
   if (window.location.pathname.startsWith('/admin')) return <Admin />;
   const [menuOpen, setMenuOpen] = useState(false);
   const [query, setQuery] = useState('');
-  const filtered = programmes.filter(p => (p.title + p.category).toLowerCase().includes(query.toLowerCase()));
+  const [programmes, setProgrammes] = useState<DisplayProgramme[]>(fallbackProgrammes);
+  const [programmeSource, setProgrammeSource] = useState<'sample' | 'live'>('sample');
+
+  useEffect(() => {
+    let active = true;
+    fetch(API + '/api/videos')
+      .then(response => {
+        if (!response.ok) throw new Error('Programme service unavailable');
+        return response.json();
+      })
+      .then((data: { items?: Programme[] }) => {
+        if (!active || !Array.isArray(data.items)) return;
+        const published = data.items.map(item => ({
+          category: item.category.toUpperCase(),
+          title: item.title,
+          description: item.description || 'Discover this programme on CAT CPN TV.',
+          time: programmeTime(item.scheduledAt),
+          tone: item.category.toLowerCase().replace(/[^a-z]/g, ''),
+          videoUrl: item.videoUrl,
+          thumbnailUrl: item.thumbnailUrl
+        }));
+        setProgrammes(published.length ? published : fallbackProgrammes);
+        setProgrammeSource(published.length ? 'live' : 'sample');
+      })
+      .catch(() => {
+        if (active) {
+          setProgrammes(fallbackProgrammes);
+          setProgrammeSource('sample');
+        }
+      });
+    return () => { active = false; };
+  }, []);
+
+  const filtered = programmes.filter(p => (p.title + p.category + p.description).toLowerCase().includes(query.toLowerCase()));
 
   return <div className="site-shell">
     <header className="topbar">
@@ -36,8 +78,8 @@ export default function App() {
       <section className="live-section section" id="live"><div className="section-heading"><div><div className="eyebrow"><span className="eyebrow-line"/> THE BROADCAST</div><h2>Live on <em>CAT CPN TV</em></h2></div><span className="status-pill"><i/> CHANNEL STANDBY</span></div>
         <div className="live-panel"><div className="live-visual"><div className="live-logo">CAT CPN <b>TV</b></div><div className="live-play"><Radio size={30}/></div><span className="live-label">LIVE CHANNEL</span></div><div className="live-info"><span className="muted-label">OUR LIVE CHANNEL</span><h3>We’re getting ready to go live.</h3><p>Our broadcast stream will appear here when the station is on air. Visit again for live news, special events and original programmes.</p><a className="text-link" href="#schedule">View broadcast schedule <ChevronRight size={16}/></a></div></div>
       </section>
-      <section className="section shows-section" id="shows"><div className="section-heading"><div><div className="eyebrow"><span className="eyebrow-line"/> WHAT'S ON</div><h2>Stories worth <em>watching.</em></h2></div><label className="search-box"><Search size={16}/><input value={query} onChange={e => setQuery(e.target.value)} placeholder="Find a programme"/></label></div>
-        <div className="programme-grid">{filtered.map((p,i) => <article className="programme-card" key={p.title}><div className={'programme-art '+p.tone}><span>0{i+1}</span><div className="art-word">{p.category}</div><div className="art-play"><Play size={17} fill="currentColor"/></div></div><div className="programme-meta">{p.category}<span><Clock3 size={13}/>{p.time}</span></div><h3>{p.title}</h3><p>{p.description}</p></article>)}</div>
+      <section className="section shows-section" id="shows"><div className="section-heading"><div><div className="eyebrow"><span className="eyebrow-line"/> WHAT'S ON</div><h2>Stories worth <em>watching.</em></h2><p className="programme-source-note">{programmeSource === 'live' ? 'Showing programmes published by CAT CPN TV.' : 'Featured programmes · sample lineup'}</p></div><label className="search-box"><Search size={16}/><input value={query} onChange={e => setQuery(e.target.value)} placeholder="Find a programme"/></label></div>
+        <div className="programme-grid">{filtered.map((p,i) => <article className="programme-card" key={p.title}><div className={'programme-art '+p.tone} style={p.thumbnailUrl ? { backgroundImage: 'linear-gradient(0deg,rgba(5,10,20,.25),rgba(5,10,20,.05)),url("' + p.thumbnailUrl + '")', backgroundSize: 'cover', backgroundPosition: 'center' } : undefined}><span>0{i+1}</span><div className="art-word">{p.category}</div><div className="art-play"><Play size={17} fill="currentColor"/></div></div><div className="programme-meta">{p.category}<span><Clock3 size={13}/>{p.time}</span></div><h3>{p.title}</h3><p>{p.description}</p></article>)}</div>
         {filtered.length === 0 && <p className="empty-state">No programmes match that search.</p>}
       </section>
       <section className="schedule-band" id="schedule"><div className="schedule-icon"><Tv2 size={25}/></div><div><span className="muted-label">PLAN YOUR VIEWING</span><h2>There’s always a story coming.</h2><p>Our full weekly programme schedule is being prepared.</p></div><span className="schedule-note">COMING SOON <ChevronRight size={17}/></span></section>
