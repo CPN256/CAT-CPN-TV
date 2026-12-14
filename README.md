@@ -67,3 +67,8 @@ The live player and broadcast control room are not connected yet. The next engin
 5. Test mobile playback, accessibility and production deployment.
 
 Before public broadcasting, confirm applicable Uganda and destination-country requirements with a responsible adult and qualified advisers. Only publish music, films, sports footage, images and other content for which the station has permission.
+
+
+## Station dashboard prototype
+
+Open `/admin` to view the CAT CPN TV station dashboard prototype. It includes a programme list, a local-only add-programme interaction, broadcast status and schedule placeholders. **This is not an authenticated admin system:** changes are not persisted, and the route must not be treated as private. Before production use, implement server-side authentication, role-based authorization, database persistence, audit logging and secure media-management endpoints.
