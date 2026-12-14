@@ -5,6 +5,7 @@ import Hls from 'hls.js';
 
 type Programme = { title: string; category: string; description?: string; scheduledAt?: string | null; videoUrl?: string; thumbnailUrl?: string };
 type ScheduleProgramme = { title: string; category: string; scheduledAt: string };
+type NewsArticle = { _id: string; title: string; category: string; summary: string; content: string; imageUrl?: string; publishedAt?: string };
 type DisplayProgramme = { category: string; title: string; description: string; time: string; tone: string; videoUrl?: string; thumbnailUrl?: string };
 const API = (import.meta as ImportMeta & { env?: { VITE_API_URL?: string } }).env?.VITE_API_URL || '';
 const fallbackProgrammes: DisplayProgramme[] = [
@@ -39,6 +40,7 @@ export default function App() {
   const [programmes, setProgrammes] = useState<DisplayProgramme[]>(fallbackProgrammes);
   const [programmeSource, setProgrammeSource] = useState<'sample' | 'live'>('sample');
   const [schedule, setSchedule] = useState<ScheduleProgramme[]>([]);
+  const [news, setNews] = useState<NewsArticle[]>([]);
   const [selectedProgramme, setSelectedProgramme] = useState<DisplayProgramme | null>(null);
   const playerRef = useRef<HTMLVideoElement>(null);
 
@@ -82,6 +84,14 @@ export default function App() {
         setSchedule(upcoming);
       })
       .catch(() => { if (active) setSchedule([]); });
+    return () => { active = false; };
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    fetch(API + '/api/news').then(response => { if (!response.ok) throw new Error('News unavailable'); return response.json(); })
+      .then((data: { items?: NewsArticle[] }) => { if (active && Array.isArray(data.items)) setNews(data.items); })
+      .catch(() => { if (active) setNews([]); });
     return () => { active = false; };
   }, []);
 
@@ -133,6 +143,7 @@ export default function App() {
         <div className="programme-grid">{filtered.map((p,i) => <article className="programme-card" key={p.title}><div className={'programme-art '+p.tone} style={p.thumbnailUrl ? { backgroundImage: 'linear-gradient(0deg,rgba(5,10,20,.25),rgba(5,10,20,.05)),url("' + p.thumbnailUrl + '")', backgroundSize: 'cover', backgroundPosition: 'center' } : undefined}><span>0{i+1}</span><div className="art-word">{p.category}</div><button className="art-play" type="button" aria-label={p.videoUrl ? `Play ${p.title}` : `View ${p.title}`} onClick={() => setSelectedProgramme(p)}><Play size={17} fill="currentColor"/></button></div><div className="programme-meta">{p.category}<span><Clock3 size={13}/>{p.time}</span></div><h3>{p.title}</h3><p>{p.description}</p></article>)}</div>
         {filtered.length === 0 && <p className="empty-state">No programmes match that search.</p>}
       </section>
+      {news.length > 0 && <section className="section newsroom-section" id="news"><div className="section-heading"><div><div className="eyebrow"><span className="eyebrow-line"/> THE LATEST</div><h2>News from <em>our newsroom.</em></h2><p className="programme-source-note">Stories published by CAT CPN TV.</p></div></div><div className="public-news-grid">{news.map(article => <article className="public-news-card" key={article._id}>{article.imageUrl && <img src={safeMediaUrl(article.imageUrl)} alt="" loading="lazy"/>}<div className="public-news-meta">{article.category}{article.publishedAt && <span>{new Date(article.publishedAt).toLocaleDateString()}</span>}</div><h3>{article.title}</h3><p>{article.summary}</p><details><summary>Read story</summary><div className="public-news-content">{article.content}</div></details></article>)}</div></section>}
       <section className="schedule-band" id="schedule"><div className="schedule-icon"><Tv2 size={25}/></div><div className="schedule-content"><span className="muted-label">PLAN YOUR VIEWING</span><h2>Upcoming on CAT CPN TV</h2><p>Published programmes with confirmed broadcast times.</p>{schedule.length > 0 ? <div className="public-schedule-list">{schedule.map((item, index) => <article className="public-schedule-item" key={item.title + item.scheduledAt}><div className="public-schedule-date">{scheduleDate(item.scheduledAt)}</div><div><b>{item.title}</b><span>{item.category}</span></div></article>)}</div> : <p className="schedule-placeholder">No upcoming programmes have been scheduled yet. Check back soon.</p>}</div><span className="schedule-note">BROADCAST GUIDE <ChevronRight size={17}/></span></section>
       <section className="about-section section" id="about"><div className="eyebrow"><span className="eyebrow-line"/> OUR MISSION</div><h2>A wider view.<br/><em>A world of voices.</em></h2><p>CAT CPN TV is an independent digital television project built to connect audiences through informative, creative and entertaining programmes. Made in Uganda. Made for a worldwide audience.</p><div className="about-stats"><div><strong>24/7</strong><span>Digital access</span></div><div><strong>GLOBAL</strong><span>Our audience</span></div><div><strong>UGANDA</strong><span>Our home</span></div></div></section>
     </main>
