@@ -84,7 +84,7 @@ app.get('/api/schedule', async (_req, res) => {
   res.json({ items });
 });
 
-app.get('/api/admin/news', requireAuth, requireRoles('admin', 'editor', 'producer'), async (_req, res) => {
+app.get('/api/admin/news', requireAuth, requireRoles('admin', 'editor', 'producer', 'presenter'), async (_req, res) => {
   const items = await NewsArticle.find().sort({ updatedAt: -1 }).select('-createdBy');
   res.json({ items });
 });
