@@ -11,11 +11,12 @@ import { Programme, User } from './models.js';
 import { clearSessionCookie, issueSession, requireAuth, requireRoles, setSessionCookie, type StaffRole } from './auth.js';
 
 const app = express();
+const helmetMiddleware = helmet as unknown as () => express.RequestHandler;
 const port = Number(process.env.PORT || 4000);
 const origin = process.env.FRONTEND_ORIGIN || 'http://localhost:5173';
 const allowedOrigin = new URL(origin).origin;
 
-app.use(helmet());
+app.use(helmetMiddleware());
 app.use(cors({ origin: allowedOrigin, credentials: true }));
 app.use(express.json({ limit: '100kb' }));
 app.use(cookieParser());
