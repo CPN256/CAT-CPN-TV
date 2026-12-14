@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import Admin from './Admin';
 import { Play, Radio, Menu, Search, Clock3, Globe2, Tv2, ChevronRight } from 'lucide-react';
 
 const programmes = [
@@ -8,6 +9,7 @@ const programmes = [
 ];
 
 export default function App() {
+  if (window.location.pathname.startsWith('/admin')) return <Admin />;
   const [menuOpen, setMenuOpen] = useState(false);
   const [query, setQuery] = useState('');
   const filtered = programmes.filter(p => (p.title + p.category).toLowerCase().includes(query.toLowerCase()));
