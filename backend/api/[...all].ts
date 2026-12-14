@@ -1,6 +1,6 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import mongoose from 'mongoose';
-import { app } from '../src/server.js';
+import { app } from '../src/app.js';
 
 let connection: Promise<typeof mongoose> | undefined;
 
