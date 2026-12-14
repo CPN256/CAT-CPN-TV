@@ -31,6 +31,8 @@ app.use('/api', (req, res, next) => {
 
 const liveSchema = z.object({ status: z.enum(['offline', 'live']).default('offline'), title: z.string().trim().min(1).max(120).default('CAT CPN TV Live'), playbackUrl: z.string().url().optional().or(z.literal('')) });
 const loginSchema = z.object({ email: z.string().email().max(254), password: z.string().min(1).max(200) });
+const staffSchema = z.object({ email: z.string().email().max(254), password: z.string().min(14).max(200), role: z.enum(['editor', 'producer', 'presenter']) });
+const staffUpdateSchema = z.object({ role: z.enum(['admin', 'editor', 'producer', 'presenter']).optional(), active: z.boolean().optional() }).refine(value => Object.keys(value).length > 0);
 const programmeSchema = z.object({
   title: z.string().trim().min(2).max(120),
   category: z.enum(['News', 'Culture', 'Sports', 'Entertainment', 'Education', 'Other']),
@@ -68,6 +70,29 @@ app.get('/api/news', (_req, res) => res.json({ items: [] }));
 app.get('/api/schedule', async (_req, res) => {
   const items = await Programme.find({ status: 'published', scheduledAt: { $ne: null } }).sort({ scheduledAt: 1 }).select('title category scheduledAt');
   res.json({ items });
+});
+
+app.get('/api/admin/staff', requireAuth, requireRoles('admin'), async (_req, res) => {
+  const staff = await User.find().select('email role active createdAt').sort({ createdAt: 1 });
+  res.json({ items: staff });
+});
+app.post('/api/admin/staff', requireAuth, requireRoles('admin'), async (req, res) => {
+  const parsed = staffSchema.safeParse(req.body);
+  if (!parsed.success) return res.status(400).json({ error: 'Staff details are invalid.', details: parsed.error.flatten() });
+  const email = parsed.data.email.toLowerCase();
+  if (await User.exists({ email })) return res.status(409).json({ error: 'A staff account with this email already exists.' });
+  const passwordHash = await bcrypt.hash(parsed.data.password, 12);
+  const user = await User.create({ email, passwordHash, role: parsed.data.role, active: true });
+  res.status(201).json({ user: { id: user.id, email: user.email, role: user.role, active: user.active } });
+});
+app.patch('/api/admin/staff/:id', requireAuth, requireRoles('admin'), async (req, res) => {
+  if (!mongoose.isValidObjectId(req.params.id)) return res.status(400).json({ error: 'Invalid staff ID.' });
+  if (req.params.id === req.staff!.id && req.body?.active === false) return res.status(400).json({ error: 'You cannot deactivate your own account.' });
+  const parsed = staffUpdateSchema.safeParse(req.body);
+  if (!parsed.success) return res.status(400).json({ error: 'Staff update is invalid.' });
+  const user = await User.findByIdAndUpdate(req.params.id, parsed.data, { new: true, runValidators: true }).select('email role active');
+  if (!user) return res.status(404).json({ error: 'Staff account not found.' });
+  res.json({ user });
 });
 
 app.get('/api/admin/programmes', requireAuth, requireRoles('admin', 'editor', 'producer', 'presenter'), async (_req, res) => {
