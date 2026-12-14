@@ -10,9 +10,8 @@ import { z } from 'zod';
 import { Programme, User } from './models.js';
 import { clearSessionCookie, issueSession, requireAuth, requireRoles, setSessionCookie, type StaffRole } from './auth.js';
 
-const app = express();
+export const app = express();
 const helmetMiddleware = helmet as unknown as () => express.RequestHandler;
-const port = Number(process.env.PORT || 4000);
 const origin = process.env.FRONTEND_ORIGIN || 'http://localhost:5173';
 const allowedOrigin = new URL(origin).origin;
 
@@ -128,9 +127,5 @@ app.use((error: unknown, _req: express.Request, res: express.Response, _next: ex
   res.status(500).json({ error: 'An unexpected server error occurred.' });
 });
 
-async function start() {
-  if (!process.env.MONGODB_URI) throw new Error('MONGODB_URI must be configured.');
-  await mongoose.connect(process.env.MONGODB_URI);
-  app.listen(port, () => console.log(`CAT CPN TV API listening on port ${port}`));
-}
-start().catch(error => { console.error('API startup failed:', error); process.exit(1); });
+// Vercel serves this Express app through backend/api/[...all].ts. Local development
+// uses the separate dev entry point so the server can listen on PORT.
