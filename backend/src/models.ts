@@ -37,3 +37,15 @@ const newsArticleSchema = new Schema({
 
 export type NewsArticleDocument = InferSchemaType<typeof newsArticleSchema> & mongoose.Document;
 export const NewsArticle = mongoose.models.NewsArticle || mongoose.model('NewsArticle', newsArticleSchema);
+
+
+const liveBroadcastSchema = new Schema({
+  title: { type: String, trim: true, maxlength: 120, default: 'CAT CPN TV Live' },
+  description: { type: String, trim: true, maxlength: 1000, default: 'Our live channel is preparing for its next broadcast.' },
+  status: { type: String, enum: ['offline', 'live'], default: 'offline' },
+  playbackUrl: { type: String, trim: true, default: '' },
+  updatedBy: { type: Schema.Types.ObjectId, ref: 'User', default: null }
+}, { timestamps: true });
+
+export type LiveBroadcastDocument = InferSchemaType<typeof liveBroadcastSchema> & mongoose.Document;
+export const LiveBroadcast = mongoose.models.LiveBroadcast || mongoose.model('LiveBroadcast', liveBroadcastSchema);
