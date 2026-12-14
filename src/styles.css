@@ -47,3 +47,16 @@
 .public-news-card summary{cursor:pointer;color:#91b5ff;font-size:11px;font-weight:700}
 .public-news-content{white-space:pre-wrap;color:#b5c1d3;font-size:12px;line-height:1.8;padding-top:12px}
 @media(max-width:760px){.public-news-grid{grid-template-columns:1fr}}
+
+
+/* Live broadcast control room and public player */
+.broadcast-control-form{display:grid;gap:12px;margin-top:16px}
+.broadcast-control-form label{display:grid;gap:7px;color:#aebbd0;font-size:10px}
+.broadcast-control-form input,.broadcast-control-form textarea,.broadcast-control-form select{width:100%;background:#0a1423;border:1px solid #344967;border-radius:4px;padding:12px;color:#eef3fc;font:12px 'DM Sans'}
+.broadcast-control-form textarea{min-height:75px;resize:vertical}
+.broadcast-control-form p{font-size:10px;line-height:1.6;color:#8493a9;margin:0}
+.broadcast-control-form .admin-add-button{justify-self:start}
+.live-player-wrap{flex:1;min-width:0;background:#03070d;display:flex;align-items:center}
+.live-player-wrap video{display:block;width:100%;aspect-ratio:16/9;max-height:420px;background:#03070d}
+.live-panel:has(.live-player-wrap){align-items:stretch}
+@media(max-width:760px){.live-player-wrap{width:100%}.live-panel:has(.live-player-wrap){flex-direction:column}}
