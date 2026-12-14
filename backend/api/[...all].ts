@@ -19,6 +19,15 @@ async function connectDatabase() {
 }
 
 export default async function handler(req: IncomingMessage, res: ServerResponse) {
+  // Vercel may pass the catch-all function a path with the /api prefix
+  // removed. Restore it so Express routes such as /api/health match.
+  if (req.url) {
+    const parsedUrl = new URL(req.url, 'https://vercel.internal');
+    if (!parsedUrl.pathname.startsWith('/api/')) {
+      req.url = `/api${parsedUrl.pathname === '/' ? '' : parsedUrl.pathname}${parsedUrl.search}`;
+    }
+  }
+
   try {
     await connectDatabase();
   } catch (error) {
