@@ -71,7 +71,7 @@ app.post('/api/auth/logout', (_req, res) => { clearSessionCookie(res); res.statu
 app.get('/api/auth/me', requireAuth, (req, res) => res.json({ user: req.staff }));
 
 app.get('/api/live', async (_req, res) => {
-  const broadcast = await LiveBroadcast.findOne().sort({ updatedAt: -1 }).lean();
+  const broadcast = await LiveBroadcast.findOne({}).lean() as { status?: string; playbackUrl?: string; title?: string; description?: string } | null;
   const status = broadcast?.status === 'live' && broadcast.playbackUrl ? 'live' : 'offline';
   res.json({
     status,
@@ -81,7 +81,7 @@ app.get('/api/live', async (_req, res) => {
   });
 });
 app.get('/api/admin/live', requireAuth, requireRoles('admin', 'producer'), async (_req, res) => {
-  const broadcast = await LiveBroadcast.findOne().sort({ updatedAt: -1 }).lean();
+  const broadcast = await LiveBroadcast.findOne({}).lean();
   res.json({ item: broadcast || { title: 'CAT CPN TV Live', description: '', status: 'offline', playbackUrl: '' } });
 });
 app.put('/api/admin/live', requireAuth, requireRoles('admin', 'producer'), async (req, res) => {
