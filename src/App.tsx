@@ -11,6 +11,15 @@ const fallbackProgrammes: DisplayProgramme[] = [
   { category: 'CULTURE', title: 'The Culture Lounge', description: 'Music, people, creativity and culture.', time: 'Fridays · 8:30 PM', tone: 'culture' },
   { category: 'SPORTS', title: 'The Matchday Review', description: 'A fresh look at the biggest sporting moments.', time: 'Weekends · 6:00 PM', tone: 'sports' },
 ];
+function safeMediaUrl(value?: string) {
+  if (!value) return undefined;
+  try {
+    const url = new URL(value);
+    return url.protocol === 'https:' || url.protocol === 'http:' ? url.toString() : undefined;
+  } catch {
+    return undefined;
+  }
+}
 function programmeTime(value?: string | null) {
   if (!value) return 'On demand';
   const date = new Date(value);
@@ -42,8 +51,8 @@ export default function App() {
           description: item.description || 'Discover this programme on CAT CPN TV.',
           time: programmeTime(item.scheduledAt),
           tone: item.category.toLowerCase().replace(/[^a-z]/g, ''),
-          videoUrl: item.videoUrl,
-          thumbnailUrl: item.thumbnailUrl
+          videoUrl: safeMediaUrl(item.videoUrl),
+          thumbnailUrl: safeMediaUrl(item.thumbnailUrl)
         }));
         setProgrammes(published.length ? published : fallbackProgrammes);
         setProgrammeSource(published.length ? 'live' : 'sample');
