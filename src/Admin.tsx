@@ -3,6 +3,7 @@ import { Activity, CalendarDays, Clapperboard, LayoutDashboard, LogOut, Menu, Pl
 
 type Staff = { email: string; role: 'admin' | 'editor' | 'producer' | 'presenter' };
 type Programme = { _id: string; title: string; category: string; status: 'published' | 'draft'; scheduledAt?: string | null; description?: string };
+type NewsItem = { _id: string; title: string; category: string; summary: string; content: string; imageUrl?: string; status: 'published' | 'draft' };
 const API = (import.meta as ImportMeta & { env?: { VITE_API_URL?: string } }).env?.VITE_API_URL || '';
 async function api(path: string, options: RequestInit = {}) {
   const response = await fetch(API + path, { ...options, credentials: 'include', headers: { 'Content-Type': 'application/json', ...(options.headers || {}) } });
@@ -15,6 +16,7 @@ async function api(path: string, options: RequestInit = {}) {
 export default function Admin() {
   const [staff, setStaff] = useState<Staff | null>(null);
   const [items, setItems] = useState<Programme[]>([]);
+  const [newsItems, setNewsItems] = useState<NewsItem[]>([]);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [title, setTitle] = useState('');
@@ -23,6 +25,13 @@ export default function Admin() {
   const [videoUrl, setVideoUrl] = useState('');
   const [thumbnailUrl, setThumbnailUrl] = useState('');
   const [scheduledAt, setScheduledAt] = useState('');
+  const [newsTitle, setNewsTitle] = useState('');
+  const [newsCategory, setNewsCategory] = useState('News');
+  const [newsSummary, setNewsSummary] = useState('');
+  const [newsContent, setNewsContent] = useState('');
+  const [newsImageUrl, setNewsImageUrl] = useState('');
+  const [newsStatus, setNewsStatus] = useState<'draft' | 'published'>('draft');
+  const [showNewsForm, setShowNewsForm] = useState(false);
   const [status, setStatus] = useState<'draft' | 'published'>('draft');
   const [showForm, setShowForm] = useState(false);
   const [mobileMenu, setMobileMenu] = useState(false);
@@ -34,21 +43,26 @@ export default function Admin() {
     const data = await api('/api/admin/programmes');
     setItems(data.items || []);
   }
+  async function loadNews() {
+    const data = await api('/api/admin/news');
+    setNewsItems(data.items || []);
+  }
+  async function loadDashboard() { await Promise.all([loadProgrammes(), loadNews()]); }
   useEffect(() => {
-    api('/api/auth/me').then(data => { setStaff(data.user); return loadProgrammes(); }).catch(() => setStaff(null));
+    api('/api/auth/me').then(data => { setStaff(data.user); return loadDashboard(); }).catch(() => setStaff(null));
   }, []);
 
   async function login(event: FormEvent<HTMLFormElement>) {
     event.preventDefault(); setBusy(true); setError('');
     try {
       const data = await api('/api/auth/login', { method: 'POST', body: JSON.stringify({ email, password }) });
-      setStaff(data.user); setPassword(''); await loadProgrammes();
+      setStaff(data.user); setPassword(''); await loadDashboard();
     } catch (e) { setError(e instanceof Error ? e.message : 'Sign in failed.'); }
     finally { setBusy(false); }
   }
   async function logout() {
     await api('/api/auth/logout', { method: 'POST' }).catch(() => null);
-    setStaff(null); setItems([]); setNotice('You have signed out.');
+    setStaff(null); setItems([]); setNewsItems([]); setNotice('You have signed out.');
   }
   async function addProgramme(event: FormEvent<HTMLFormElement>) {
     event.preventDefault(); setBusy(true); setError('');
@@ -59,6 +73,27 @@ export default function Admin() {
     } catch (e) { setError(e instanceof Error ? e.message : 'Could not save programme.'); }
     finally { setBusy(false); }
   }
+  async function addNews(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault(); setBusy(true); setError('');
+    try {
+      await api('/api/admin/news', { method: 'POST', body: JSON.stringify({ title: newsTitle, category: newsCategory, summary: newsSummary, content: newsContent, imageUrl: newsImageUrl, status: newsStatus }) });
+      setNewsTitle(''); setNewsCategory('News'); setNewsSummary(''); setNewsContent(''); setNewsImageUrl(''); setNewsStatus('draft'); setShowNewsForm(false);
+      await loadNews(); setNotice('News article saved to the CAT CPN TV newsroom.');
+    } catch (e) { setError(e instanceof Error ? e.message : 'Could not save news article.'); }
+    finally { setBusy(false); }
+  }
+  async function changeNewsStatus(item: NewsItem) {
+    try {
+      await api('/api/admin/news/' + item._id, { method: 'PATCH', body: JSON.stringify({ status: item.status === 'published' ? 'draft' : 'published' }) });
+      await loadNews(); setNotice('News article status updated.');
+    } catch (e) { setError(e instanceof Error ? e.message : 'News update failed.'); }
+  }
+  async function removeNews(item: NewsItem) {
+    if (!window.confirm('Permanently delete the article "' + item.title + '"?')) return;
+    try { await api('/api/admin/news/' + item._id, { method: 'DELETE' }); await loadNews(); setNotice('News article deleted.'); }
+    catch (e) { setError(e instanceof Error ? e.message : 'Could not delete news article.'); }
+  }
+
   async function changeStatus(item: Programme) {
     try {
       await api('/api/admin/programmes/' + item._id, { method: 'PATCH', body: JSON.stringify({ title: item.title, category: item.category, description: item.description || '', status: item.status === 'published' ? 'draft' : 'published' }) });
@@ -91,10 +126,12 @@ export default function Admin() {
         <section className="admin-panel" id="programmes"><div className="admin-panel-heading"><div><span className="muted-label">CONTENT LIBRARY</span><h2>Programmes</h2></div>{['admin','editor'].includes(staff.role) && <button className="admin-outline-button" onClick={() => setShowForm(true)}><Plus size={15}/> New programme</button>}</div>
           <div className="admin-table-wrap"><table className="admin-table"><thead><tr><th>PROGRAMME</th><th>CATEGORY</th><th>STATUS</th><th>ACTIONS</th></tr></thead><tbody>{items.map(item => <tr key={item._id}><td><span className="admin-programme-icon"><Video size={16}/></span><b>{item.title}</b></td><td>{item.category}</td><td><span className={item.status === 'published' ? 'admin-status published' : 'admin-status draft'}>{item.status}</span></td><td><div className="admin-row-actions">{['admin','editor'].includes(staff.role) && <button onClick={() => changeStatus(item)}>{item.status === 'published' ? 'Unpublish' : 'Publish'}</button>}{staff.role === 'admin' && <button className="delete-action" onClick={() => removeProgramme(item)}>Delete</button>}</div></td></tr>)}</tbody></table></div>{items.length === 0 && <p className="admin-empty">No programmes yet. Add your first programme.</p>}
         </section>
+        <section className="admin-panel" id="newsroom"><div className="admin-panel-heading"><div><span className="muted-label">EDITORIAL DESK</span><h2>Newsroom</h2></div>{['admin','editor','producer'].includes(staff.role) && <button className="admin-outline-button" onClick={() => setShowNewsForm(true)}><Plus size={15}/> New article</button>}</div><div className="admin-table-wrap"><table className="admin-table"><thead><tr><th>HEADLINE</th><th>CATEGORY</th><th>STATUS</th><th>ACTIONS</th></tr></thead><tbody>{newsItems.map(item => <tr key={item._id}><td><b>{item.title}</b></td><td>{item.category}</td><td><span className={item.status === 'published' ? 'admin-status published' : 'admin-status draft'}>{item.status}</span></td><td><div className="admin-row-actions"><button onClick={() => changeNewsStatus(item)}>{item.status === 'published' ? 'Unpublish' : 'Publish'}</button>{staff.role === 'admin' && <button className="delete-action" onClick={() => removeNews(item)}>Delete</button>}</div></td></tr>)}</tbody></table></div>{newsItems.length === 0 && <p className="admin-empty">No news articles yet. Create the first newsroom story.</p>}</section>
         <div className="admin-lower-grid"><section className="admin-panel" id="broadcast"><span className="muted-label">BROADCAST MONITOR</span><h2>Live channel</h2><div className="broadcast-preview"><Radio size={28}/><b>Channel offline</b><span>Connect a streaming provider to enable live playback.</span></div></section><section className="admin-panel" id="schedule"><span className="muted-label">UP NEXT</span><h2>Broadcast schedule</h2><div className="schedule-empty"><CalendarDays size={24}/><b>{items.filter(i => i.status === 'published' && i.scheduledAt).length} scheduled programmes</b><span>Published programmes with confirmed times will be listed on the public schedule.</span></div></section></div>
         <footer className="admin-footer">CAT CPN TV · SECURE STATION CONTROL <span>Signed in as {staff.role}</span></footer>
       </div>
     </main>
+    {showNewsForm && <div className="admin-modal-backdrop"><form className="admin-modal news-modal" onSubmit={addNews}><div className="admin-modal-head"><div><span className="muted-label">EDITORIAL DESK</span><h2>New news article</h2></div><button type="button" onClick={() => setShowNewsForm(false)} aria-label="Close"><X/></button></div><label>Headline<input autoFocus value={newsTitle} onChange={e => setNewsTitle(e.target.value)} maxLength={150} minLength={4} required/></label><label>Category<select value={newsCategory} onChange={e => setNewsCategory(e.target.value)}>{['News','Business','Technology','Sports','Culture','Entertainment','Community','Other'].map(x => <option key={x}>{x}</option>)}</select></label><label>Short summary<textarea value={newsSummary} onChange={e => setNewsSummary(e.target.value)} maxLength={280} required/></label><label>Full article<textarea className="news-body-input" value={newsContent} onChange={e => setNewsContent(e.target.value)} minLength={20} maxLength={12000} required/></label><label>Image URL (optional)<input type="url" inputMode="url" placeholder="https://example.com/news-photo.jpg" value={newsImageUrl} onChange={e => setNewsImageUrl(e.target.value)}/></label><label>Publishing status<select value={newsStatus} onChange={e => setNewsStatus(e.target.value as 'draft' | 'published')}><option value="draft">Save as draft</option><option value="published">Publish now</option></select></label><p>Only publish accurate, verified information. Use images you own or have permission to publish.</p><div className="admin-modal-actions"><button type="button" className="admin-outline-button" onClick={() => setShowNewsForm(false)}>Cancel</button><button className="admin-add-button" disabled={busy}>{busy ? 'Saving…' : 'Save article'}</button></div></form></div>}
     {showForm && <div className="admin-modal-backdrop"><form className="admin-modal" onSubmit={addProgramme}><div className="admin-modal-head"><div><span className="muted-label">CONTENT LIBRARY</span><h2>Add programme</h2></div><button type="button" onClick={() => setShowForm(false)} aria-label="Close"><X/></button></div><label>Programme title<input autoFocus value={title} onChange={e => setTitle(e.target.value)} maxLength={120} required/></label><label>Category<select value={category} onChange={e => setCategory(e.target.value)}>{['News','Culture','Sports','Entertainment','Education','Other'].map(x => <option key={x}>{x}</option>)}</select></label><label>Description<textarea value={description} onChange={e => setDescription(e.target.value)} maxLength={1000}/></label><label>Recorded video URL<input type="url" inputMode="url" placeholder="https://example.com/episode.mp4 or .m3u8" value={videoUrl} onChange={e => setVideoUrl(e.target.value)} /></label><label>Thumbnail image URL<input type="url" inputMode="url" placeholder="https://example.com/poster.jpg" value={thumbnailUrl} onChange={e => setThumbnailUrl(e.target.value)} /></label><label>Broadcast date and time<input type="datetime-local" value={scheduledAt} onChange={e => setScheduledAt(e.target.value)} /></label><p>Use a direct video file or an HLS playlist URL supplied by your authorised video host. Do not paste private stream keys here.</p><label>Publishing status<select value={status} onChange={e => setStatus(e.target.value as 'draft' | 'published')}><option value="draft">Save as draft</option><option value="published">Publish</option></select></label><p>Published programmes become visible through the public programmes API.</p><div className="admin-modal-actions"><button type="button" className="admin-outline-button" onClick={() => setShowForm(false)}>Cancel</button><button className="admin-add-button" disabled={busy}>{busy ? 'Saving…' : 'Save programme'}</button></div></form></div>}
   </div>;
 }
