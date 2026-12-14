@@ -2,7 +2,7 @@ import 'dotenv/config';
 import express from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
-import rateLimit from 'express-rate-limit';
+import { rateLimit } from 'express-rate-limit';
 import cookieParser from 'cookie-parser';
 import bcrypt from 'bcryptjs';
 import mongoose from 'mongoose';
