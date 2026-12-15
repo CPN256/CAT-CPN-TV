@@ -1,4 +1,5 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
+import Hls from 'hls.js';
 import { Activity, CalendarDays, Clapperboard, LayoutDashboard, LogOut, Menu, Plus, Radio, Settings, Video, X, LockKeyhole } from 'lucide-react';
 
 type Staff = { email: string; role: 'admin' | 'editor' | 'producer' | 'presenter' };
@@ -40,6 +41,7 @@ export default function Admin() {
   const [editNewsImageUrl, setEditNewsImageUrl] = useState('');
   const [editNewsStatus, setEditNewsStatus] = useState<'draft' | 'published'>('draft');
   const [liveSettings, setLiveSettings] = useState<LiveSettings>({ title: 'CAT CPN TV Live', description: '', status: 'offline', playbackUrl: '' });
+  const livePreviewRef = useRef<HTMLVideoElement>(null);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [title, setTitle] = useState('');
@@ -73,6 +75,24 @@ export default function Admin() {
   async function loadStaff() { const data = await api('/api/admin/staff'); setStaffItems(data.items || []); }
   async function loadLiveSettings() { const data = await api('/api/admin/live'); if (data.item) setLiveSettings({ title: data.item.title || 'CAT CPN TV Live', description: data.item.description || '', status: data.item.status === 'live' ? 'live' : 'offline', playbackUrl: data.item.playbackUrl || '' }); }
   async function loadDashboard() { await Promise.all([loadProgrammes(), loadNews()]); }
+  useEffect(() => {
+    const video = livePreviewRef.current;
+    const source = liveSettings.playbackUrl.trim();
+    if (!video || !source) return;
+    let parsed: URL;
+    try { parsed = new URL(source); } catch { return; }
+    if (parsed.protocol !== 'https:') return;
+    let hls: Hls | undefined;
+    if (source.includes('.m3u8') && Hls.isSupported()) {
+      hls = new Hls();
+      hls.loadSource(source);
+      hls.attachMedia(video);
+    } else {
+      video.src = source;
+    }
+    return () => { hls?.destroy(); video.pause(); video.removeAttribute('src'); video.load(); };
+  }, [liveSettings.playbackUrl]);
+
   useEffect(() => {
     api('/api/auth/me').then(async data => { setStaff(data.user); await loadDashboard(); if (data.user.role === 'admin') await loadStaff(); if (['admin','producer'].includes(data.user.role)) await loadLiveSettings(); }).catch(() => setStaff(null));
   }, []);
@@ -176,6 +196,7 @@ export default function Admin() {
             <label>On-air description<textarea value={liveSettings.description} onChange={e => setLiveSettings({ ...liveSettings, description: e.target.value })} maxLength={1000}/></label>
             <label>Public HLS playback URL<input type="url" inputMode="url" placeholder="https://stream-provider.example/live/channel.m3u8" value={liveSettings.playbackUrl} onChange={e => setLiveSettings({ ...liveSettings, playbackUrl: e.target.value })}/></label>
             <p>2. Paste only the public HTTPS playback URL supplied by your streaming service (usually an HLS .m3u8 link). Never enter an ingest/server URL, password, API token or private stream key here.</p>
+            {liveSettings.playbackUrl.trim().startsWith('https://') && <div className="broadcast-preview"><b>Playback preview</b><video ref={livePreviewRef} controls playsInline preload="none" aria-label="Test public broadcast playback" style={{ width: '100%', maxHeight: 260, borderRadius: 10, background: '#080b12' }}>Your browser does not support video playback.</video><span>Press play to test the public stream. If it does not play, check the provider's playback URL, HLS support and playback permissions. This test does not publish the channel.</span></div>}
             {liveSettings.playbackUrl.startsWith('https://') && <p><a className="admin-outline-button" href={liveSettings.playbackUrl} target="_blank" rel="noreferrer">Open playback link to test</a></p>}
             <label>Channel status<select value={liveSettings.status} onChange={e => setLiveSettings({ ...liveSettings, status: e.target.value as 'offline' | 'live' })}><option value="offline">Offline / standby</option><option value="live">Publish as live</option></select></label>
             <button className="admin-add-button" disabled={busy}>{busy ? 'Saving…' : 'Save broadcast settings'}</button>
