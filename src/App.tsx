@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import Admin from './Admin';
 import EditorialSections from './EditorialSections';
+import ThemeToggle from './ThemeToggle';
 import { Play, Radio, Menu, Search, Clock3, Globe2, Tv2, ChevronRight, X, Film, Newspaper, Trophy, GraduationCap, Music2 } from 'lucide-react';
 import Hls from 'hls.js';
 
@@ -177,7 +178,7 @@ export default function App() {
   }, [selectedProgramme]);
 
 
-  return <div className="site-shell">
+  return <div className="site-shell"><ThemeToggle />
     <header className="topbar">
       <a className="brand" href="#"><img className="brand-logo" src="/cat-cpn-tv-logo.svg" alt="" /><span>CAT CPN <b>TV</b><small>YOUR WORLD. YOUR STORIES.</small></span></a>
       <button className="menu-toggle" onClick={() => setMenuOpen(!menuOpen)} aria-label="Toggle menu" aria-expanded={menuOpen}><Menu /></button>
