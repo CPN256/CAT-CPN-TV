@@ -85,6 +85,8 @@ Never commit real database credentials, admin passwords, JWT secrets or private 
  
 ## Streaming and publishing
 
+See the step-by-step [Live Broadcast Setup Guide](docs/LIVE-BROADCAST-SETUP.md) for Android and computer workflows, playback URL testing, going on air, and taking the channel offline.
+
 The application includes an HLS-capable public live player and a protected broadcast control panel. A station administrator or producer can configure a public HTTPS HLS playback URL and mark the channel live or offline. The dashboard does not create a stream: connect a legitimate streaming provider first, and enter only its public playback URL. Never enter private ingest URLs, stream keys or provider passwords.
 
 The authenticated dashboard supports programme creation, editing, publishing, scheduling and deletion (deletion is administrator-only); newsroom article creation, editing and publishing; staff account creation, role changes and access disabling (administrator-only); and live-channel settings (administrator/producer). Public schedule and programme/news pages show published content only.
