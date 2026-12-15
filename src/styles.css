@@ -252,3 +252,23 @@ body,.site-shell,.admin-shell{background:#090909;color:#f7f7f7}
 :root[data-theme="light"] .broadcast-preview,:root[data-theme="light"] .schedule-empty{background:#eff6ff;border-color:#cbdcf5;color:#1d4ed8}
 :root[data-theme="light"] .broadcast-preview b,:root[data-theme="light"] .schedule-empty b{color:#172033}
 :root[data-theme="light"] .broadcast-preview span,:root[data-theme="light"] .schedule-empty span{color:#59677d}
+
+
+/* Multi-platform live destinations */
+.platform-live-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:18px}
+.platform-live-card{display:flex;align-items:flex-start;gap:15px;min-width:0;padding:22px;border:1px solid var(--line);border-radius:12px;background:linear-gradient(145deg,#111c2d,#0b1422)}
+.platform-live-icon{width:44px;height:44px;flex:0 0 44px;display:grid;place-items:center;border-radius:12px;background:rgba(37,99,235,.14);color:#60a5fa}
+.tiktok-platform .platform-live-icon{background:rgba(37,99,235,.12);color:#2563eb}
+.platform-live-copy{flex:1;min-width:0}
+.platform-live-copy .muted-label{font-size:9px;letter-spacing:.14em}
+.platform-live-copy h3{margin:7px 0;color:var(--text,#f4f6fb);font-size:19px}
+.platform-live-copy p{margin:0;color:var(--muted,#9aa8bd);font-size:12px;line-height:1.65}
+.platform-live-link{display:inline-flex;align-items:center;gap:5px;flex:0 0 auto;margin-top:4px;color:#60a5fa;font-size:11px;font-weight:700;text-decoration:none}
+.platform-live-pending{flex:0 0 auto;margin-top:4px;color:#94a3b8;font-size:10px}
+.platform-admin-divider{margin:20px 0 8px;padding-top:18px;border-top:1px solid var(--line)}
+.platform-admin-divider h3{margin:7px 0;font-size:17px}
+.platform-admin-divider p{color:var(--muted,#9aa8bd);font-size:12px;line-height:1.6}
+:root[data-theme="light"] .platform-live-card{background:#fff;border-color:#d8e1ef}
+:root[data-theme="light"] .platform-live-copy h3{color:#172033}
+:root[data-theme="light"] .platform-live-copy p{color:#59677d}
+@media(max-width:680px){.platform-live-grid{grid-template-columns:1fr}.platform-live-card{padding:18px;flex-wrap:wrap}.platform-live-link,.platform-live-pending{margin-left:59px}}

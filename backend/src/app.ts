@@ -36,8 +36,11 @@ const liveSchema = z.object({
   status: z.enum(['offline', 'live']).default('offline'),
   title: z.string().trim().min(1).max(120).default('CAT CPN TV Live'),
   description: z.string().trim().max(1000).default(''),
-  playbackUrl: z.string().url().optional().or(z.literal('')).refine(value => !value || new URL(value).protocol === 'https:', 'Playback URL must use HTTPS.')
-}).refine(value => value.status !== 'live' || Boolean(value.playbackUrl), { message: 'Add a secure HLS playback URL before going live.' });
+  playbackUrl: z.string().url().optional().or(z.literal('')).refine(value => !value || new URL(value).protocol === 'https:', 'Playback URL must use HTTPS.'),
+  tiktokStatus: z.enum(['offline', 'live']).default('offline'),
+  tiktokUrl: z.string().url().optional().or(z.literal('')).refine(value => !value || new URL(value).protocol === 'https:', 'TikTok public viewing URL must use HTTPS.')
+}).refine(value => value.status !== 'live' || Boolean(value.playbackUrl), { message: 'Add a secure YouTube/HLS playback URL before marking YouTube live.' })
+  .refine(value => value.tiktokStatus !== 'live' || Boolean(value.tiktokUrl), { message: 'Add a public TikTok viewing URL before marking TikTok live.' });
 const loginSchema = z.object({ email: z.string().email().max(254), password: z.string().min(1).max(200) });
 const staffSchema = z.object({ email: z.string().email().max(254), password: z.string().min(14).max(200), role: z.enum(['editor', 'producer', 'presenter']) });
 const staffUpdateSchema = z.object({ role: z.enum(['admin', 'editor', 'producer', 'presenter']).optional(), active: z.boolean().optional() }).refine(value => Object.keys(value).length > 0);
@@ -73,18 +76,20 @@ app.post('/api/auth/logout', (_req, res) => { clearSessionCookie(res); res.statu
 app.get('/api/auth/me', requireAuth, (req, res) => res.json({ user: req.staff }));
 
 app.get('/api/live', async (_req, res) => {
-  const broadcast = await LiveBroadcast.findOne({}).lean() as { status?: string; playbackUrl?: string; title?: string; description?: string } | null;
+  const broadcast = await LiveBroadcast.findOne({}).lean() as { status?: string; playbackUrl?: string; title?: string; description?: string; tiktokStatus?: string; tiktokUrl?: string } | null;
   const status = broadcast?.status === 'live' && broadcast.playbackUrl ? 'live' : 'offline';
   res.json({
     status,
     title: broadcast?.title || 'CAT CPN TV Live',
     description: broadcast?.description || 'Our live channel is preparing for its next broadcast.',
-    playbackUrl: status === 'live' ? broadcast!.playbackUrl : ''
+    playbackUrl: status === 'live' ? broadcast!.playbackUrl : '',
+    tiktokStatus: broadcast?.tiktokStatus === 'live' && broadcast.tiktokUrl ? 'live' : 'offline',
+    tiktokUrl: broadcast?.tiktokUrl || ''
   });
 });
 app.get('/api/admin/live', requireAuth, requireRoles('admin', 'producer'), async (_req, res) => {
   const broadcast = await LiveBroadcast.findOne({}).lean();
-  res.json({ item: broadcast || { title: 'CAT CPN TV Live', description: '', status: 'offline', playbackUrl: '' } });
+  res.json({ item: broadcast || { title: 'CAT CPN TV Live', description: '', status: 'offline', playbackUrl: '', tiktokStatus: 'offline', tiktokUrl: '' } });
 });
 app.put('/api/admin/live', requireAuth, requireRoles('admin', 'producer'), async (req, res) => {
   const parsed = liveSchema.safeParse(req.body);

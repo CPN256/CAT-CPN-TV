@@ -8,7 +8,7 @@ import Hls from 'hls.js';
 type Programme = { title: string; category: string; description?: string; scheduledAt?: string | null; videoUrl?: string; thumbnailUrl?: string };
 type ScheduleProgramme = { title: string; category: string; scheduledAt: string };
 type NewsArticle = { _id: string; title: string; category: string; summary: string; content: string; imageUrl?: string; publishedAt?: string };
-type LiveChannel = { status: 'offline' | 'live'; title: string; description: string; playbackUrl: string };
+type LiveChannel = { status: 'offline' | 'live'; title: string; description: string; playbackUrl: string; tiktokStatus?: 'offline' | 'live'; tiktokUrl?: string };
 type DisplayProgramme = { category: string; title: string; description: string; time: string; tone: string; videoUrl?: string; thumbnailUrl?: string };
 const API = (import.meta as ImportMeta & { env?: { VITE_API_URL?: string } }).env?.VITE_API_URL || '';
 const fallbackProgrammes: DisplayProgramme[] = [
@@ -74,7 +74,7 @@ export default function App() {
   const [programmeSource, setProgrammeSource] = useState<'sample' | 'live'>('sample');
   const [schedule, setSchedule] = useState<ScheduleProgramme[]>([]);
   const [news, setNews] = useState<NewsArticle[]>([]);
-  const [live, setLive] = useState<LiveChannel>({ status: 'offline', title: 'CAT CPN TV Live', description: 'Our broadcast stream will appear here when the station is on air.', playbackUrl: '' });
+  const [live, setLive] = useState<LiveChannel>({ status: 'offline', title: 'CAT CPN TV Live', description: 'Our broadcast stream will appear here when the station is on air.', playbackUrl: '', tiktokStatus: 'offline', tiktokUrl: '' });
   const livePlayerRef = useRef<HTMLVideoElement>(null);
   const [selectedProgramme, setSelectedProgramme] = useState<DisplayProgramme | null>(null);
   const playerRef = useRef<HTMLVideoElement>(null);
@@ -126,8 +126,8 @@ export default function App() {
     let active = true;
     fetch(API + '/api/live')
       .then(response => { if (!response.ok) throw new Error('Live channel unavailable'); return response.json(); })
-      .then((data: LiveChannel) => { if (active && data.status === 'live' && safeMediaUrl(data.playbackUrl)) setLive({ ...data, playbackUrl: safeMediaUrl(data.playbackUrl)! }); else if (active) setLive({ status: 'offline', title: data.title || 'CAT CPN TV Live', description: data.description || 'Our broadcast stream will appear here when the station is on air.', playbackUrl: '' }); })
-      .catch(() => { if (active) setLive({ status: 'offline', title: 'CAT CPN TV Live', description: 'Our broadcast stream will appear here when the station is on air.', playbackUrl: '' }); });
+      .then((data: LiveChannel) => { if (!active) return; const tiktokUrl = safeMediaUrl(data.tiktokUrl); const tiktokStatus = data.tiktokStatus === 'live' && tiktokUrl ? 'live' : 'offline'; if (data.status === 'live' && safeMediaUrl(data.playbackUrl)) setLive({ ...data, playbackUrl: safeMediaUrl(data.playbackUrl)!, tiktokStatus, tiktokUrl: tiktokUrl || '' }); else setLive({ status: 'offline', title: data.title || 'CAT CPN TV Live', description: data.description || 'Our broadcast stream will appear here when the station is on air.', playbackUrl: '', tiktokStatus, tiktokUrl: tiktokUrl || '' }); })
+      .catch(() => { if (active) setLive({ status: 'offline', title: 'CAT CPN TV Live', description: 'Our broadcast stream will appear here when the station is on air.', playbackUrl: '', tiktokStatus: 'offline', tiktokUrl: '' }); });
     return () => { active = false; };
   }, []);
 
@@ -156,6 +156,7 @@ export default function App() {
 
   const categories = ['ALL', ...Array.from(new Set(programmes.map(p => p.category))).sort()];
   const featuredProgramme = programmes.find(programme => programme.videoUrl) || programmes[0];
+  const anyPlatformLive = live.status === 'live' || live.tiktokStatus === 'live';
   const filtered = programmes.filter(p => (categoryFilter === 'ALL' || p.category === categoryFilter) && (p.title + p.category + p.description).toLowerCase().includes(query.toLowerCase()));
   useEffect(() => {
     const video = playerRef.current;
@@ -209,8 +210,20 @@ export default function App() {
       </section>
       <EditorialSections />
       {featuredProgramme && <section className="featured-section section" aria-label="Featured programme"><div className="featured-copy"><span className="muted-label">FEATURED ON CAT CPN TV</span><h2>{featuredProgramme.title}</h2><p>{featuredProgramme.description}</p><div className="featured-meta"><span>{featuredProgramme.category}</span><span>{featuredProgramme.time}</span></div><button type="button" className="primary-button" onClick={() => setSelectedProgramme(featuredProgramme)}><Play size={15} fill="currentColor"/> {featuredProgramme.videoUrl ? 'Watch programme' : 'Explore programme'}</button></div><div className="featured-art" style={featuredProgramme.thumbnailUrl ? { backgroundImage: 'linear-gradient(0deg,rgba(5,10,20,.55),rgba(5,10,20,.08)),url("' + featuredProgramme.thumbnailUrl + '")' } : undefined}><span>CAT CPN TV · FEATURED</span><strong>{featuredProgramme.category}</strong><div className="featured-play"><Play size={22} fill="currentColor"/></div></div></section>}
-      <section className="live-section section" id="live"><div className="section-heading"><div><div className="eyebrow"><span className="eyebrow-line"/> THE BROADCAST</div><h2>Live on <em>CAT CPN TV</em></h2></div><span className="status-pill"><i/> {live.status === 'live' ? 'ON AIR' : 'CHANNEL STANDBY'}</span></div>
+      <section className="live-section section" id="live"><div className="section-heading"><div><div className="eyebrow"><span className="eyebrow-line"/> THE BROADCAST</div><h2>Live on <em>CAT CPN TV</em></h2></div><span className="status-pill"><i/> {anyPlatformLive ? 'ON AIR' : 'CHANNEL STANDBY'}</span></div>
         <div className="live-panel">{live.status === 'live' && youtubeEmbedUrl(live.playbackUrl) ? <div className="live-player-wrap"><iframe src={youtubeEmbedUrl(live.playbackUrl)} title="CAT CPN TV live broadcast" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerPolicy="strict-origin-when-cross-origin" allowFullScreen style={{ width: '100%', aspectRatio: '16 / 9', border: 0, display: 'block' }} /></div> : live.status === 'live' && live.playbackUrl ? <div className="live-player-wrap"><video ref={livePlayerRef} controls playsInline autoPlay aria-label="CAT CPN TV live broadcast">Your browser does not support live video playback.</video></div> : <div className="live-visual"><div className="live-logo">CAT CPN <b>TV</b></div><div className="live-play"><Radio size={30}/></div><span className="live-label">LIVE CHANNEL</span></div>}<div className="live-info"><span className="muted-label">{live.status === 'live' ? 'NOW BROADCASTING' : 'OUR LIVE CHANNEL'}</span><h3>{live.status === 'live' ? live.title : 'We’re getting ready to go live.'}</h3><p>{live.description || (live.status === 'live' ? 'Watch the CAT CPN TV broadcast.' : 'Our broadcast stream will appear here when the station is on air.')}</p><a className="text-link" href="#schedule">View broadcast schedule <ChevronRight size={16}/></a></div></div>
+        <div className="platform-live-grid" aria-label="Watch CAT CPN TV on streaming platforms">
+          <article className="platform-live-card youtube-platform">
+            <div className="platform-live-icon"><Play size={22} fill="currentColor"/></div>
+            <div className="platform-live-copy"><span className="muted-label">MAIN BROADCAST</span><h3>YouTube LIVE</h3><p>{live.status === 'live' ? 'The CAT CPN TV broadcast is available on our website player above.' : 'Follow our official channel for scheduled broadcasts and programme updates.'}</p></div>
+            <a className="platform-live-link" href="https://www.youtube.com/@cat-cpntv" target="_blank" rel="noreferrer">Open YouTube <ChevronRight size={15}/></a>
+          </article>
+          <article className="platform-live-card tiktok-platform">
+            <div className="platform-live-icon"><Music2 size={22}/></div>
+            <div className="platform-live-copy"><span className="muted-label">{live.tiktokStatus === 'live' ? 'LIVE NOW' : 'SOCIAL BROADCAST'}</span><h3>TikTok LIVE</h3><p>{live.tiktokStatus === 'live' ? 'A public TikTok LIVE is available. Watch it on TikTok.' : 'TikTok LIVE updates will appear here when an eligible adult-managed broadcast is available.'}</p></div>
+            {live.tiktokUrl ? <a className="platform-live-link" href={live.tiktokUrl} target="_blank" rel="noreferrer">{live.tiktokStatus === 'live' ? 'Watch on TikTok' : 'Visit TikTok'} <ChevronRight size={15}/></a> : <span className="platform-live-pending">Channel link pending</span>}
+          </article>
+        </div>
       </section>
       <section className="section shows-section" id="shows"><div className="section-heading"><div><div className="eyebrow"><span className="eyebrow-line"/> WHAT'S ON</div><h2>Stories worth <em>watching.</em></h2><p className="programme-source-note">{programmeSource === 'live' ? 'Showing programmes published by CAT CPN TV.' : 'Featured programmes · sample lineup'}</p></div><label className="search-box"><Search size={16}/><input value={query} onChange={e => setQuery(e.target.value)} placeholder="Find a programme"/></label></div>
         <div className="category-filters" aria-label="Filter programmes by category">{categories.map(category => <button type="button" key={category} className={categoryFilter === category ? 'category-filter active' : 'category-filter'} onClick={() => setCategoryFilter(category)}>{category === 'ALL' ? 'All programmes' : category}</button>)}</div>
