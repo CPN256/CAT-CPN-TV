@@ -185,7 +185,7 @@ export default function Admin() {
 
   return <div className="admin-shell">
     <aside className={mobileMenu ? 'admin-sidebar mobile-visible' : 'admin-sidebar'}>
-      <a className="brand admin-brand" href="/"><span className="brand-mark">C</span><span>CAT CPN <b>TV</b><small>STATION CONTROL</small></span></a>
+      <a className="brand admin-brand" href="/"><img className="brand-logo" src="/cat-cpn-tv-logo.svg" alt="" /><span>CAT CPN <b>TV</b><small>STATION CONTROL</small></span></a>
       <div className="admin-nav-label">WORKSPACE</div><a className="admin-nav active" href="#overview"><LayoutDashboard size={17}/> Overview</a><a className="admin-nav" href="#programmes"><Clapperboard size={17}/> Programmes</a><a className="admin-nav" href="#broadcast"><Radio size={17}/> Live broadcast</a><a className="admin-nav" href="#schedule"><CalendarDays size={17}/> Schedule</a>{staff.role === "admin" && <a className="admin-nav" href="#staff"><LockKeyhole size={17}/> Staff management</a>}<div className="admin-nav-label admin-tools-label">STATION</div><a className="admin-nav" href="/"><Settings size={17}/> Public website</a>
       <div className="admin-sidebar-foot"><span className="admin-avatar">{staff.role.slice(0,2).toUpperCase()}</span><span><b>{staff.email}</b><small>{staff.role} account</small></span></div>
     </aside>
