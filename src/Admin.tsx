@@ -7,7 +7,7 @@ type Staff = { email: string; role: 'admin' | 'editor' | 'producer' | 'presenter
 type StaffAccount = { _id: string; email: string; role: 'admin' | 'editor' | 'producer' | 'presenter'; active: boolean };
 type Programme = { _id: string; title: string; category: string; status: 'published' | 'draft'; scheduledAt?: string | null; description?: string; videoUrl?: string; thumbnailUrl?: string };
 type NewsItem = { _id: string; title: string; category: string; summary: string; content: string; imageUrl?: string; status: 'published' | 'draft' };
-type LiveSettings = { title: string; description: string; status: 'offline' | 'live'; playbackUrl: string };
+type LiveSettings = { title: string; description: string; status: 'offline' | 'live'; playbackUrl: string; tiktokStatus: 'offline' | 'live'; tiktokUrl: string };
 const API = (import.meta as ImportMeta & { env?: { VITE_API_URL?: string } }).env?.VITE_API_URL || '';
 function youtubeEmbedUrl(value?: string) {
   if (!value) return undefined;
@@ -55,7 +55,7 @@ export default function Admin() {
   const [editNewsContent, setEditNewsContent] = useState('');
   const [editNewsImageUrl, setEditNewsImageUrl] = useState('');
   const [editNewsStatus, setEditNewsStatus] = useState<'draft' | 'published'>('draft');
-  const [liveSettings, setLiveSettings] = useState<LiveSettings>({ title: 'CAT CPN TV Live', description: '', status: 'offline', playbackUrl: '' });
+  const [liveSettings, setLiveSettings] = useState<LiveSettings>({ title: 'CAT CPN TV Live', description: '', status: 'offline', playbackUrl: '', tiktokStatus: 'offline', tiktokUrl: '' });
   const livePreviewRef = useRef<HTMLVideoElement>(null);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -88,7 +88,7 @@ export default function Admin() {
     setNewsItems(data.items || []);
   }
   async function loadStaff() { const data = await api('/api/admin/staff'); setStaffItems(data.items || []); }
-  async function loadLiveSettings() { const data = await api('/api/admin/live'); if (data.item) setLiveSettings({ title: data.item.title || 'CAT CPN TV Live', description: data.item.description || '', status: data.item.status === 'live' ? 'live' : 'offline', playbackUrl: data.item.playbackUrl || '' }); }
+  async function loadLiveSettings() { const data = await api('/api/admin/live'); if (data.item) setLiveSettings({ title: data.item.title || 'CAT CPN TV Live', description: data.item.description || '', status: data.item.status === 'live' ? 'live' : 'offline', playbackUrl: data.item.playbackUrl || '', tiktokStatus: data.item.tiktokStatus === 'live' ? 'live' : 'offline', tiktokUrl: data.item.tiktokUrl || '' }); }
   async function loadDashboard() { await Promise.all([loadProgrammes(), loadNews()]); }
   useEffect(() => {
     const video = livePreviewRef.current;
@@ -128,7 +128,7 @@ export default function Admin() {
     event.preventDefault(); setBusy(true); setError('');
     try {
       const data = await api('/api/admin/live', { method: 'PUT', body: JSON.stringify(liveSettings) });
-      setLiveSettings({ title: data.item.title, description: data.item.description || '', status: data.item.status, playbackUrl: data.item.playbackUrl || '' });
+      setLiveSettings({ title: data.item.title, description: data.item.description || '', status: data.item.status, playbackUrl: data.item.playbackUrl || '', tiktokStatus: data.item.tiktokStatus === 'live' ? 'live' : 'offline', tiktokUrl: data.item.tiktokUrl || '' });
       setNotice(data.item.status === 'live' ? 'Broadcast settings saved. The channel is marked LIVE.' : 'Channel taken offline. Public playback has been disabled.');
     } catch (e) { setError(e instanceof Error ? e.message : 'Could not save broadcast settings.'); }
     finally { setBusy(false); }
@@ -211,6 +211,10 @@ export default function Admin() {
             <label>On-air description<textarea value={liveSettings.description} onChange={e => setLiveSettings({ ...liveSettings, description: e.target.value })} maxLength={1000}/></label>
             <label>YouTube Live video or public HLS URL<input type="url" inputMode="url" placeholder="https://www.youtube.com/watch?v=VIDEO_ID" value={liveSettings.playbackUrl} onChange={e => setLiveSettings({ ...liveSettings, playbackUrl: e.target.value })}/></label>
             <p>2. Paste the public YouTube watch/live link here, or a public HTTPS HLS playback URL. Never enter a private ingest/server URL, password, API token or stream key.</p>
+            <div className="platform-admin-divider"><span className="muted-label">SECOND PLATFORM</span><h3>TikTok LIVE destination</h3><p>This setting only links viewers to an existing public LIVE. It does not start a broadcast or accept stream keys. TikTok LIVE must be operated by an eligible adult account holder.</p></div>
+            <label>Public TikTok channel or LIVE URL<input type="url" inputMode="url" placeholder="https://www.tiktok.com/@channel/live" value={liveSettings.tiktokUrl} onChange={e => setLiveSettings({ ...liveSettings, tiktokUrl: e.target.value })}/></label>
+            <label>TikTok public status<select value={liveSettings.tiktokStatus} onChange={e => setLiveSettings({ ...liveSettings, tiktokStatus: e.target.value as 'offline' | 'live' })}><option value="offline">Offline / channel only</option><option value="live">Public LIVE available</option></select></label>
+            <p>Only mark TikTok LIVE available after an eligible adult-managed broadcast is already public. The website opens the public link; it does not relay or restream TikTok video.</p>
             {liveSettings.playbackUrl.trim().startsWith('https://') && <div className="broadcast-preview"><b>Playback preview</b>{youtubeEmbedUrl(liveSettings.playbackUrl) ? <iframe src={youtubeEmbedUrl(liveSettings.playbackUrl)} title="YouTube broadcast preview" allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; web-share" referrerPolicy="strict-origin-when-cross-origin" allowFullScreen style={{ width: '100%', aspectRatio: '16 / 9', border: 0, borderRadius: 10, background: '#080b12' }} /> : <video ref={livePreviewRef} controls playsInline preload="none" aria-label="Test public broadcast playback" style={{ width: '100%', maxHeight: 260, borderRadius: 10, background: '#080b12' }}>Your browser does not support video playback.</video>}<span>Test the public broadcast link here. This preview does not publish the channel.</span></div>}
             {liveSettings.playbackUrl.startsWith('https://') && <p><a className="admin-outline-button" href={liveSettings.playbackUrl} target="_blank" rel="noreferrer">Open public broadcast link</a></p>}
             <label>Channel status<select value={liveSettings.status} onChange={e => setLiveSettings({ ...liveSettings, status: e.target.value as 'offline' | 'live' })}><option value="offline">Offline / standby</option><option value="live">Publish as live</option></select></label>
