@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import Admin from './Admin';
-import { Play, Radio, Menu, Search, Clock3, Globe2, Tv2, ChevronRight, X, Film } from 'lucide-react';
+import { Play, Radio, Menu, Search, Clock3, Globe2, Tv2, ChevronRight, X, Film, Newspaper, Trophy, GraduationCap, Music2 } from 'lucide-react';
 import Hls from 'hls.js';
 
 type Programme = { title: string; category: string; description?: string; scheduledAt?: string | null; videoUrl?: string; thumbnailUrl?: string };
@@ -194,6 +194,16 @@ export default function App() {
         </div>
         <div className="hero-art"><div className="orb orb-one"/><div className="orb orb-two"/><div className="screen-card"><div className="screen-top"><span>CAT CPN TV</span><span className="signal"><i/> ON AIR SOON</span></div><div className="screen-center"><div className="play-ring"><Play fill="currentColor" size={26}/></div><strong>THE WORLD<br/>IS YOUR STAGE.</strong><span>Stories without borders.</span></div><div className="screen-bottom"><span>LIVE • GLOBAL • CONNECTED</span><span>01 / 04</span></div></div><div className="floating-tag"><Globe2 size={16}/> Available worldwide</div></div>
         <div className="hero-foot"><span>01 — A NEW VIEW</span><span>MADE IN UGANDA · WATCH ANYWHERE</span></div>
+      </section>
+      <section className="network-strip section" aria-label="CAT CPN TV network categories">
+        <div className="network-strip-heading"><span className="muted-label">ONE NETWORK. MANY PERSPECTIVES.</span><p>From Uganda to audiences everywhere.</p></div>
+        <div className="network-pillars">
+          <a className="network-pillar" href="#news"><span className="network-pillar-icon"><Newspaper size={21}/></span><span><b>World & local news</b><small>Stories that matter</small></span><ChevronRight size={16}/></a>
+          <a className="network-pillar" href="#shows"><span className="network-pillar-icon"><Trophy size={21}/></span><span><b>Sports & events</b><small>Moments worth sharing</small></span><ChevronRight size={16}/></a>
+          <a className="network-pillar" href="#shows"><span className="network-pillar-icon"><Film size={21}/></span><span><b>Shows & entertainment</b><small>Watch on your time</small></span><ChevronRight size={16}/></a>
+          <a className="network-pillar" href="#shows"><span className="network-pillar-icon"><GraduationCap size={21}/></span><span><b>Learning & culture</b><small>Ideas without borders</small></span><ChevronRight size={16}/></a>
+          <a className="network-pillar" href="#shows"><span className="network-pillar-icon"><Music2 size={21}/></span><span><b>Music & lifestyle</b><small>Discover new voices</small></span><ChevronRight size={16}/></a>
+        </div>
       </section>
       {featuredProgramme && <section className="featured-section section" aria-label="Featured programme"><div className="featured-copy"><span className="muted-label">FEATURED ON CAT CPN TV</span><h2>{featuredProgramme.title}</h2><p>{featuredProgramme.description}</p><div className="featured-meta"><span>{featuredProgramme.category}</span><span>{featuredProgramme.time}</span></div><button type="button" className="primary-button" onClick={() => setSelectedProgramme(featuredProgramme)}><Play size={15} fill="currentColor"/> {featuredProgramme.videoUrl ? 'Watch programme' : 'Explore programme'}</button></div><div className="featured-art" style={featuredProgramme.thumbnailUrl ? { backgroundImage: 'linear-gradient(0deg,rgba(5,10,20,.55),rgba(5,10,20,.08)),url("' + featuredProgramme.thumbnailUrl + '")' } : undefined}><span>CAT CPN TV · FEATURED</span><strong>{featuredProgramme.category}</strong><div className="featured-play"><Play size={22} fill="currentColor"/></div></div></section>}
       <section className="live-section section" id="live"><div className="section-heading"><div><div className="eyebrow"><span className="eyebrow-line"/> THE BROADCAST</div><h2>Live on <em>CAT CPN TV</em></h2></div><span className="status-pill"><i/> {live.status === 'live' ? 'ON AIR' : 'CHANNEL STANDBY'}</span></div>
