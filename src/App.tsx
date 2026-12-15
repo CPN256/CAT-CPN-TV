@@ -178,8 +178,8 @@ export default function App() {
 
   return <div className="site-shell">
     <header className="topbar">
-      <a className="brand" href="#"><span className="brand-mark">C</span><span>CAT CPN <b>TV</b><small>YOUR WORLD. YOUR STORIES.</small></span></a>
-      <button className="menu-toggle" onClick={() => setMenuOpen(!menuOpen)} aria-label="Toggle menu"><Menu /></button>
+      <a className="brand" href="#"><img className="brand-logo" src="/cat-cpn-tv-logo.svg" alt="" /><span>CAT CPN <b>TV</b><small>YOUR WORLD. YOUR STORIES.</small></span></a>
+      <button className="menu-toggle" onClick={() => setMenuOpen(!menuOpen)} aria-label="Toggle menu" aria-expanded={menuOpen}><Menu /></button>
       <nav className={menuOpen ? 'nav open' : 'nav'}>
         <a href="#live" onClick={() => setMenuOpen(false)}>Live TV</a><a href="#shows" onClick={() => setMenuOpen(false)}>Programmes</a><a href="#news" onClick={() => setMenuOpen(false)}>News</a><a href="#schedule" onClick={() => setMenuOpen(false)}>Schedule</a><a href="#about" onClick={() => setMenuOpen(false)}>About</a><a href="/admin" onClick={() => setMenuOpen(false)}>Admin</a>
       </nav>
@@ -209,6 +209,6 @@ export default function App() {
       <section className="about-section section" id="about"><div className="eyebrow"><span className="eyebrow-line"/> OUR MISSION</div><h2>A wider view.<br/><em>A world of voices.</em></h2><p>CAT CPN TV is an independent digital television project built to connect audiences through informative, creative and entertaining programmes. Made in Uganda. Made for a worldwide audience.</p><div className="about-stats"><div><strong>ON DEMAND</strong><span>Recorded programmes</span></div><div><strong>GLOBAL</strong><span>Our audience</span></div><div><strong>UGANDA</strong><span>Our home</span></div></div></section>
     </main>
     {selectedProgramme && <div className="watch-modal-backdrop" onClick={() => setSelectedProgramme(null)}><section className="watch-modal" role="dialog" aria-modal="true" aria-label={selectedProgramme.title} onClick={event => event.stopPropagation()}><header className="watch-modal-header"><div><span className="muted-label">CAT CPN TV · PROGRAMME</span><h2>{selectedProgramme.title}</h2></div><button type="button" onClick={() => setSelectedProgramme(null)} aria-label="Close player"><X size={20}/></button></header>{selectedProgramme.videoUrl ? <video ref={playerRef} controls playsInline poster={selectedProgramme.thumbnailUrl || undefined}>Your browser does not support video playback.</video> : <div className="watch-modal-empty"><Film size={34}/><h3>Episode coming soon</h3><p>This programme has been listed, but its recorded video has not been added yet.</p></div>}<p className="watch-modal-description">{selectedProgramme.description}</p></section></div>}
-    <footer><a className="brand" href="#"><span className="brand-mark">C</span><span>CAT CPN <b>TV</b><small>YOUR WORLD. YOUR STORIES.</small></span></a><span>© {new Date().getFullYear()} CAT CPN TV. All rights reserved.</span><a href="https://catcpn.cc.cd">A CAT CPN NETWORK</a></footer>
+    <footer><a className="brand" href="#"><img className="brand-logo" src="/cat-cpn-tv-logo.svg" alt="" /><span>CAT CPN <b>TV</b><small>YOUR WORLD. YOUR STORIES.</small></span></a><span>© {new Date().getFullYear()} CAT CPN TV. All rights reserved.</span><div className="footer-links"><a href="https://www.youtube.com/@cat-cpntv" target="_blank" rel="noreferrer">YouTube channel</a><a href="#contact">Contact & updates</a><a href="/admin">Station team</a></div><a href="https://catcpn.cc.cd">A CAT CPN NETWORK</a></footer>
   </div>;
 }
