@@ -8,6 +8,20 @@ type Programme = { _id: string; title: string; category: string; status: 'publis
 type NewsItem = { _id: string; title: string; category: string; summary: string; content: string; imageUrl?: string; status: 'published' | 'draft' };
 type LiveSettings = { title: string; description: string; status: 'offline' | 'live'; playbackUrl: string };
 const API = (import.meta as ImportMeta & { env?: { VITE_API_URL?: string } }).env?.VITE_API_URL || '';
+function youtubeEmbedUrl(value?: string) {
+  if (!value) return undefined;
+  try {
+    const url = new URL(value);
+    if (url.protocol !== 'https:') return undefined;
+    const host = url.hostname.toLowerCase();
+    let videoId = '';
+    if (host === 'youtu.be') videoId = url.pathname.split('/').filter(Boolean)[0] || '';
+    else if (['youtube.com', 'www.youtube.com', 'm.youtube.com', 'youtube-nocookie.com', 'www.youtube-nocookie.com'].includes(host)) {
+      videoId = url.searchParams.get('v') || url.pathname.match(/^\/(?:embed|live|shorts)\/([\w-]{11})/)?.[1] || '';
+    }
+    return /^[\w-]{11}$/.test(videoId) ? `https://www.youtube-nocookie.com/embed/${videoId}?playsinline=1` : undefined;
+  } catch { return undefined; }
+}
 function toLocalDateTime(value?: string | null) { if (!value) return ''; const date = new Date(value); if (!Number.isFinite(date.getTime())) return ''; return new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().slice(0, 16); }
 async function api(path: string, options: RequestInit = {}) {
   const response = await fetch(API + path, { ...options, credentials: 'include', headers: { 'Content-Type': 'application/json', ...(options.headers || {}) } });
@@ -78,7 +92,7 @@ export default function Admin() {
   useEffect(() => {
     const video = livePreviewRef.current;
     const source = liveSettings.playbackUrl.trim();
-    if (!video || !source) return;
+    if (!video || !source || youtubeEmbedUrl(source)) return;
     let parsed: URL;
     try { parsed = new URL(source); } catch { return; }
     if (parsed.protocol !== 'https:') return;
@@ -191,13 +205,13 @@ export default function Admin() {
         <div className="admin-lower-grid"><section className="admin-panel" id="broadcast"><span className="muted-label">BROADCAST MONITOR</span><h2>Live channel control</h2>
           <div className="broadcast-preview"><b>1. Prepare your broadcast source</b><span><strong>Android phone:</strong> Use a trusted mobile streaming app with camera and microphone permission. Connect it to an authorised streaming service using that service's private setup screen.</span><span><strong>Computer:</strong> Use OBS Studio with a webcam or camera and microphone, then connect OBS to your authorised streaming service.</span><span>Both devices send a private contribution feed to the streaming service. CAT CPN TV receives only the service's public HTTPS playback link.</span></div>
           {['admin','producer'].includes(staff.role) ? <form className="broadcast-control-form" onSubmit={saveLiveSettings}>
-            <div className="broadcast-preview"><Radio size={28}/><b>{liveSettings.status === 'live' ? 'Broadcast marked LIVE' : 'Channel offline'}</b><span>{liveSettings.status === 'live' ? 'The public player will use the configured HLS playback URL.' : 'The public player remains on standby until a stream is published.'}</span></div>
+            <div className="broadcast-preview"><Radio size={28}/><b>{liveSettings.status === 'live' ? 'Broadcast marked LIVE' : 'Channel offline'}</b><span>{liveSettings.status === 'live' ? 'The public player will use the configured YouTube broadcast or HLS playback link.' : 'The public player remains on standby until a broadcast is published.'}</span></div>
             <label>Broadcast title<input value={liveSettings.title} onChange={e => setLiveSettings({ ...liveSettings, title: e.target.value })} maxLength={120} required/></label>
             <label>On-air description<textarea value={liveSettings.description} onChange={e => setLiveSettings({ ...liveSettings, description: e.target.value })} maxLength={1000}/></label>
-            <label>Public HLS playback URL<input type="url" inputMode="url" placeholder="https://stream-provider.example/live/channel.m3u8" value={liveSettings.playbackUrl} onChange={e => setLiveSettings({ ...liveSettings, playbackUrl: e.target.value })}/></label>
-            <p>2. Paste only the public HTTPS playback URL supplied by your streaming service (usually an HLS .m3u8 link). Never enter an ingest/server URL, password, API token or private stream key here.</p>
-            {liveSettings.playbackUrl.trim().startsWith('https://') && <div className="broadcast-preview"><b>Playback preview</b><video ref={livePreviewRef} controls playsInline preload="none" aria-label="Test public broadcast playback" style={{ width: '100%', maxHeight: 260, borderRadius: 10, background: '#080b12' }}>Your browser does not support video playback.</video><span>Press play to test the public stream. If it does not play, check the provider's playback URL, HLS support and playback permissions. This test does not publish the channel.</span></div>}
-            {liveSettings.playbackUrl.startsWith('https://') && <p><a className="admin-outline-button" href={liveSettings.playbackUrl} target="_blank" rel="noreferrer">Open playback link to test</a></p>}
+            <label>YouTube Live video or public HLS URL<input type="url" inputMode="url" placeholder="https://www.youtube.com/watch?v=VIDEO_ID" value={liveSettings.playbackUrl} onChange={e => setLiveSettings({ ...liveSettings, playbackUrl: e.target.value })}/></label>
+            <p>2. Paste the public YouTube watch/live link here, or a public HTTPS HLS playback URL. Never enter a private ingest/server URL, password, API token or stream key.</p>
+            {liveSettings.playbackUrl.trim().startsWith('https://') && <div className="broadcast-preview"><b>Playback preview</b>{youtubeEmbedUrl(liveSettings.playbackUrl) ? <iframe src={youtubeEmbedUrl(liveSettings.playbackUrl)} title="YouTube broadcast preview" allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; web-share" referrerPolicy="strict-origin-when-cross-origin" allowFullScreen style={{ width: '100%', aspectRatio: '16 / 9', border: 0, borderRadius: 10, background: '#080b12' }} /> : <video ref={livePreviewRef} controls playsInline preload="none" aria-label="Test public broadcast playback" style={{ width: '100%', maxHeight: 260, borderRadius: 10, background: '#080b12' }}>Your browser does not support video playback.</video>}<span>Test the public broadcast link here. This preview does not publish the channel.</span></div>}
+            {liveSettings.playbackUrl.startsWith('https://') && <p><a className="admin-outline-button" href={liveSettings.playbackUrl} target="_blank" rel="noreferrer">Open public broadcast link</a></p>}
             <label>Channel status<select value={liveSettings.status} onChange={e => setLiveSettings({ ...liveSettings, status: e.target.value as 'offline' | 'live' })}><option value="offline">Offline / standby</option><option value="live">Publish as live</option></select></label>
             <button className="admin-add-button" disabled={busy}>{busy ? 'Saving…' : 'Save broadcast settings'}</button>
           </form> : <div className="broadcast-preview"><Radio size={28}/><b>Broadcast controls restricted</b><span>Only station administrators and producers can change live channel settings.</span></div>}
