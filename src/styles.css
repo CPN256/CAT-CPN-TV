@@ -122,3 +122,39 @@ footer{background:#070c15;border-color:var(--line);gap:20px}.footer-links{displa
 @media(max-width:760px){.topbar{height:72px}.brand-logo{width:40px;height:40px}.nav{top:72px}.hero{padding-top:65px;padding-bottom:78px}.hero h1{font-size:clamp(46px,12vw,62px)}.hero-art{height:280px}.screen-card{height:220px}.featured-section{grid-template-columns:1fr;gap:25px}.featured-art{min-height:230px}.section-heading{align-items:flex-start}.live-info{padding:27px}.public-news-grid{grid-template-columns:1fr}.public-news-card>img{height:210px}.contact-card{grid-template-columns:1fr}.contact-side{border-left:0;border-top:1px solid var(--line);min-height:220px}.contact-actions{align-items:flex-start;flex-direction:column}.footer-links{width:100%;order:3}.schedule-band{margin:0 7%}}
 @media(max-width:420px){.watch-button{padding:10px 11px;font-size:9px}.brand{font-size:12px;gap:8px}.brand-logo{width:35px;height:35px}.brand small{font-size:7px}.hero-actions{align-items:flex-start;flex-direction:column;gap:16px}.hero-foot{font-size:6px;letter-spacing:.1em}.screen-card{width:100%;padding:15px}.screen-center strong{font-size:20px}.about-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}.contact-side{padding:25px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
+
+/* Modern Play identity — CAT CPN TV red and black theme */
+:root{color-scheme:dark;background:#090909;color:#f7f7f7;--muted:#aaa;--line:rgba(255,255,255,.12)}
+body,.site-shell,.admin-shell{background:#090909;color:#f7f7f7}
+.topbar,.admin-sidebar,.admin-topbar{background:#0b0b0b;border-color:#292929}
+.brand b,.hero h1 em,.section h2 em,.about-section h2 em,.admin-welcome h1 em{color:#ff3948}
+.brand-logo{width:42px;height:42px;object-fit:contain}
+.nav{color:#d0d0d0}.nav a:hover,.text-link:hover{color:#ff5965}
+.watch-button,.primary-button,.admin-add-button{background:#e50920;color:#fff;border:1px solid #ff3948}
+.watch-button:hover,.primary-button:hover,.admin-add-button:hover{background:#b90018}
+.hero{background:radial-gradient(ellipse at 75% 48%,#351016 0,transparent 43%),linear-gradient(115deg,#090909,#151010 68%,#21090d)}
+.eyebrow{color:#ff929a}.eyebrow-line{background:#ed2639}
+.orb-one{background:linear-gradient(135deg,rgba(220,20,45,.25),rgba(20,5,8,.08));border-color:rgba(255,70,85,.28)}
+.orb-two{border-color:rgba(255,70,85,.22)}
+.screen-card{border-color:rgba(255,70,85,.42);background:linear-gradient(145deg,rgba(49,17,23,.98),rgba(10,10,10,.98))}
+.signal i,.status-pill i{background:#ff3948}.play-ring,.live-play{border-color:#ff3948;color:#ff5360}
+.floating-tag{background:#241014;border-color:#6d202b;color:#f5cbd0}
+.live-panel,.public-news-card,.admin-metrics article,.admin-panel{background:#141414;border-color:#303030}
+.live-visual,.broadcast-preview,.watch-modal-empty{background:radial-gradient(circle at center,#3a1118,#0b0b0b 72%)}
+.live-logo b{color:#ff3948}.live-info .text-link,.muted-label,.programme-meta{color:#ff6873}
+.shows-section{background:#101010}.news{background:linear-gradient(135deg,#641b25,#16090c)}.culture{background:linear-gradient(135deg,#55202b,#191012)}.sports{background:linear-gradient(135deg,#4b2024,#151010)}
+.schedule-band{background:linear-gradient(100deg,#351017,#141010);border-color:#61202a}.schedule-icon{background:#4a1720;color:#ff7b84}.schedule-note,.public-schedule-date{color:#ff727d}
+.about-stats strong{color:#ff5a66}footer{border-color:#303030}footer>a:last-child{color:#ff737d}
+.admin-nav:hover,.admin-nav.active{background:#321219;color:#ffb6bc}.admin-nav.active{box-shadow:inset 2px 0 #ed2639}
+.admin-avatar,.admin-login-icon{background:#421720;color:#ff9da5}.admin-add-button,.admin-outline-button{cursor:pointer}.admin-outline-button{border-color:#71303a;color:#ffd3d7}
+.admin-notice{background:#211316;border-color:#5b2830;color:#f0c4c8}.admin-success{background:#182018;border-color:#36553b;color:#c8e5c9}
+.admin-metrics article,.admin-panel{background:#141414;border-color:#303030}.admin-programme-icon{background:#35151c;color:#ff8790}
+.broadcast-preview,.schedule-empty{background:radial-gradient(circle at center,#37131a,#0b0b0b 75%);border-color:#54202a;color:#ff7b84}
+.admin-login-shell{background:radial-gradient(ellipse at 50% 25%,#351017 0,transparent 48%),#090909}.admin-login-card,.admin-modal,.watch-modal{background:#141414;border-color:#393939}
+.admin-login-icon{background:#40151d;color:#ff6873}.admin-modal input,.admin-modal select,.admin-modal textarea,.admin-login-card input,.broadcast-control-form input,.broadcast-control-form textarea,.broadcast-control-form select{background:#090909;border-color:#454545}
+.admin-row-actions button{border-color:#71303a;background:#271116;color:#ffb6bc}
+.admin-row-actions .delete-action{border-color:#8b2937;background:#351016;color:#ffb6bc}
+.preview-chip{color:#ff9ca4;border-color:#71303a}.admin-error{background:#351016;border-color:#8b2937;color:#ffc0c6}
+.watch-modal-header button{background:#241216;border-color:#71303a;color:#ffd3d7}
+@media(prefers-reduced-motion:no-preference){.watch-button,.primary-button,.admin-add-button{transition:background .18s ease,transform .18s ease}.watch-button:hover,.primary-button:hover,.admin-add-button:hover{transform:translateY(-1px)}}
