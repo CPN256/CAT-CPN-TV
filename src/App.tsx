@@ -23,6 +23,20 @@ function safeMediaUrl(value?: string) {
     return undefined;
   }
 }
+function youtubeEmbedUrl(value?: string) {
+  if (!value) return undefined;
+  try {
+    const url = new URL(value);
+    if (url.protocol !== 'https:') return undefined;
+    const host = url.hostname.toLowerCase();
+    let videoId = '';
+    if (host === 'youtu.be') videoId = url.pathname.split('/').filter(Boolean)[0] || '';
+    else if (['youtube.com', 'www.youtube.com', 'm.youtube.com', 'youtube-nocookie.com', 'www.youtube-nocookie.com'].includes(host)) {
+      videoId = url.searchParams.get('v') || url.pathname.match(/^\/(?:embed|live|shorts)\/([\w-]{11})/)?.[1] || '';
+    }
+    return /^[\w-]{11}$/.test(videoId) ? `https://www.youtube-nocookie.com/embed/${videoId}?autoplay=1&playsinline=1` : undefined;
+  } catch { return undefined; }
+}
 function scheduleDate(value: string) {
   const date = new Date(value);
   return Number.isNaN(date.getTime()) ? 'Time to be confirmed' : date.toLocaleString(undefined, { weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
@@ -183,7 +197,7 @@ export default function App() {
       </section>
       {featuredProgramme && <section className="featured-section section" aria-label="Featured programme"><div className="featured-copy"><span className="muted-label">FEATURED ON CAT CPN TV</span><h2>{featuredProgramme.title}</h2><p>{featuredProgramme.description}</p><div className="featured-meta"><span>{featuredProgramme.category}</span><span>{featuredProgramme.time}</span></div><button type="button" className="primary-button" onClick={() => setSelectedProgramme(featuredProgramme)}><Play size={15} fill="currentColor"/> {featuredProgramme.videoUrl ? 'Watch programme' : 'Explore programme'}</button></div><div className="featured-art" style={featuredProgramme.thumbnailUrl ? { backgroundImage: 'linear-gradient(0deg,rgba(5,10,20,.55),rgba(5,10,20,.08)),url("' + featuredProgramme.thumbnailUrl + '")' } : undefined}><span>CAT CPN TV · FEATURED</span><strong>{featuredProgramme.category}</strong><div className="featured-play"><Play size={22} fill="currentColor"/></div></div></section>}
       <section className="live-section section" id="live"><div className="section-heading"><div><div className="eyebrow"><span className="eyebrow-line"/> THE BROADCAST</div><h2>Live on <em>CAT CPN TV</em></h2></div><span className="status-pill"><i/> {live.status === 'live' ? 'ON AIR' : 'CHANNEL STANDBY'}</span></div>
-        <div className="live-panel">{live.status === 'live' && live.playbackUrl ? <div className="live-player-wrap"><video ref={livePlayerRef} controls playsInline autoPlay aria-label="CAT CPN TV live broadcast">Your browser does not support live video playback.</video></div> : <div className="live-visual"><div className="live-logo">CAT CPN <b>TV</b></div><div className="live-play"><Radio size={30}/></div><span className="live-label">LIVE CHANNEL</span></div>}<div className="live-info"><span className="muted-label">{live.status === 'live' ? 'NOW BROADCASTING' : 'OUR LIVE CHANNEL'}</span><h3>{live.status === 'live' ? live.title : 'We’re getting ready to go live.'}</h3><p>{live.description || (live.status === 'live' ? 'Watch the CAT CPN TV broadcast.' : 'Our broadcast stream will appear here when the station is on air.')}</p><a className="text-link" href="#schedule">View broadcast schedule <ChevronRight size={16}/></a></div></div>
+        <div className="live-panel">{live.status === 'live' && youtubeEmbedUrl(live.playbackUrl) ? <div className="live-player-wrap"><iframe src={youtubeEmbedUrl(live.playbackUrl)} title="CAT CPN TV live broadcast" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerPolicy="strict-origin-when-cross-origin" allowFullScreen /></div> : live.status === 'live' && live.playbackUrl ? <div className="live-player-wrap"><video ref={livePlayerRef} controls playsInline autoPlay aria-label="CAT CPN TV live broadcast">Your browser does not support live video playback.</video></div> : <div className="live-visual"><div className="live-logo">CAT CPN <b>TV</b></div><div className="live-play"><Radio size={30}/></div><span className="live-label">LIVE CHANNEL</span></div>}<div className="live-info"><span className="muted-label">{live.status === 'live' ? 'NOW BROADCASTING' : 'OUR LIVE CHANNEL'}</span><h3>{live.status === 'live' ? live.title : 'We’re getting ready to go live.'}</h3><p>{live.description || (live.status === 'live' ? 'Watch the CAT CPN TV broadcast.' : 'Our broadcast stream will appear here when the station is on air.')}</p><a className="text-link" href="#schedule">View broadcast schedule <ChevronRight size={16}/></a></div></div>
       </section>
       <section className="section shows-section" id="shows"><div className="section-heading"><div><div className="eyebrow"><span className="eyebrow-line"/> WHAT'S ON</div><h2>Stories worth <em>watching.</em></h2><p className="programme-source-note">{programmeSource === 'live' ? 'Showing programmes published by CAT CPN TV.' : 'Featured programmes · sample lineup'}</p></div><label className="search-box"><Search size={16}/><input value={query} onChange={e => setQuery(e.target.value)} placeholder="Find a programme"/></label></div>
         <div className="category-filters" aria-label="Filter programmes by category">{categories.map(category => <button type="button" key={category} className={categoryFilter === category ? 'category-filter active' : 'category-filter'} onClick={() => setCategoryFilter(category)}>{category === 'ALL' ? 'All programmes' : category}</button>)}</div>
