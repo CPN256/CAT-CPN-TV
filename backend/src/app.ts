@@ -153,6 +153,18 @@ app.patch('/api/admin/staff/:id', requireAuth, requireRoles('admin'), async (req
   if (req.params.id === req.staff!.id && req.body?.active === false) return res.status(400).json({ error: 'You cannot deactivate your own account.' });
   const parsed = staffUpdateSchema.safeParse(req.body);
   if (!parsed.success) return res.status(400).json({ error: 'Staff update is invalid.' });
+  if (req.params.id === req.staff!.id && parsed.data.role && parsed.data.role !== 'admin') {
+    return res.status(400).json({ error: 'You cannot remove your own administrator role.' });
+  }
+  const existing = await User.findById(req.params.id).select('role active');
+  if (!existing) return res.status(404).json({ error: 'Staff account not found.' });
+  const removingLastAdmin = existing.role === 'admin' && (
+    parsed.data.role !== undefined && parsed.data.role !== 'admin' ||
+    parsed.data.active === false && existing.active
+  );
+  if (removingLastAdmin && await User.countDocuments({ role: 'admin', active: true }) <= 1) {
+    return res.status(400).json({ error: 'At least one active administrator must remain on the station.' });
+  }
   const user = await User.findByIdAndUpdate(req.params.id, parsed.data, { new: true, runValidators: true }).select('email role active');
   if (!user) return res.status(404).json({ error: 'Staff account not found.' });
   res.json({ user });
