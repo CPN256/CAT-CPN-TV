@@ -1,5 +1,6 @@
 import type { NextFunction, Request, Response } from 'express';
 import jwt from 'jsonwebtoken';
+import { User } from './models.js';
 
 export type StaffRole = 'admin' | 'editor' | 'producer' | 'presenter';
 export type SessionUser = { id: string; email: string; role: StaffRole };
@@ -30,15 +31,23 @@ export function clearSessionCookie(res: Response) {
   res.clearCookie(cookieName, { httpOnly: true, secure: process.env.NODE_ENV === 'production' || sameSite === 'none', sameSite, path: '/' });
 }
 
-export function requireAuth(req: Request, res: Response, next: NextFunction) {
+export async function requireAuth(req: Request, res: Response, next: NextFunction) {
   const token = req.cookies?.[cookieName];
   if (!token) return res.status(401).json({ error: 'Please sign in.' });
   try {
-    req.staff = jwt.verify(token, jwtSecret, { issuer: 'cat-cpn-tv-api', audience: 'cat-cpn-tv-admin' }) as SessionUser;
+    const session = jwt.verify(token, jwtSecret, { issuer: 'cat-cpn-tv-api', audience: 'cat-cpn-tv-admin' }) as SessionUser;
+    // Re-check the account on every protected request so disabled staff and changed
+    // roles take effect immediately instead of waiting for the eight-hour token expiry.
+    const user = await User.findById(session.id).select('email role active');
+    if (!user || !user.active) {
+      clearSessionCookie(res);
+      return res.status(401).json({ error: 'This staff account is no longer active. Please contact the station administrator.' });
+    }
+    req.staff = { id: user.id, email: user.email, role: user.role as StaffRole };
     next();
   } catch {
     clearSessionCookie(res);
-    return res.status(401).json({ error: 'Your session has expired. Please sign in again.' });
+    return res.status(401).json({ error: 'Your session has expired or could not be verified. Please sign in again.' });
   }
 }
 
