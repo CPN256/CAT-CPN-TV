@@ -81,3 +81,22 @@
 .schedule-note{padding:10px 12px;border:1px solid #3a5680;border-radius:4px}
 .schedule-note:hover{background:#ffffff0a;color:#c4d8ff}
 @media(max-width:600px){.category-filters{gap:7px;margin-top:-5px}.category-filter{padding:8px 11px;font-size:9px}}
+
+
+/* Featured programme and editorial TV guide */
+.featured-section{display:grid;grid-template-columns:1fr 1fr;gap:38px;align-items:center;padding-top:62px;padding-bottom:62px;border-bottom:1px solid var(--line)}
+.featured-copy .muted-label{color:#91a9d0;letter-spacing:.18em;font-size:9px;font-weight:700}
+.featured-copy h2{font:800 clamp(27px,3.5vw,43px)/1.12 Manrope,sans-serif;letter-spacing:-.04em;margin:15px 0}
+.featured-copy>p{max-width:490px;color:#aeb9ca;font-size:13px;line-height:1.8}
+.featured-meta{display:flex;gap:18px;margin:20px 0;color:#8fa6ca;font-size:10px;text-transform:uppercase;letter-spacing:.1em}
+.featured-copy .primary-button{border:0;cursor:pointer}
+.featured-art{min-height:245px;position:relative;overflow:hidden;border:1px solid rgba(139,174,239,.24);border-radius:8px;background:radial-gradient(ellipse at 70% 30%,#294b7e,#101d32 58%,#0a1220);background-size:cover;background-position:center;display:flex;flex-direction:column;justify-content:space-between;padding:20px}
+.featured-art>span{font-size:9px;letter-spacing:.16em;color:#d5e3ff}
+.featured-art>strong{font:800 clamp(30px,4vw,52px) Manrope,sans-serif;letter-spacing:.03em;color:#dce8ff;opacity:.88}
+.featured-play{position:absolute;inset:0;display:grid;place-items:center;color:white;opacity:.9}
+.featured-play svg{box-sizing:content-box;padding:18px;border:1px solid #ffffff85;border-radius:50%;background:#0813218c}
+.schedule-day-heading{font:700 12px Manrope,sans-serif;color:#91b1ef;letter-spacing:.12em;text-transform:uppercase;margin:18px 0 7px}
+.schedule-entry:first-child .schedule-day-heading{margin-top:4px}
+.public-schedule-date{font-weight:700;color:#dce7fb;min-width:88px;font-size:12px}
+.public-schedule-item>div span{display:block}
+@media(max-width:760px){.featured-section{grid-template-columns:1fr;gap:22px;padding-top:42px;padding-bottom:42px}.featured-art{min-height:190px}.featured-copy h2{font-size:30px}}
