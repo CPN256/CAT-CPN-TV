@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { Activity, CalendarDays, Clapperboard, LayoutDashboard, LogOut, Menu, Plus, Radio, Settings, Video, X, LockKeyhole } from 'lucide-react';
 
 type Staff = { email: string; role: 'admin' | 'editor' | 'producer' | 'presenter' };
+type StaffAccount = { _id: string; email: string; role: 'admin' | 'editor' | 'producer' | 'presenter'; active: boolean };
 type Programme = { _id: string; title: string; category: string; status: 'published' | 'draft'; scheduledAt?: string | null; description?: string };
 type NewsItem = { _id: string; title: string; category: string; summary: string; content: string; imageUrl?: string; status: 'published' | 'draft' };
 type LiveSettings = { title: string; description: string; status: 'offline' | 'live'; playbackUrl: string };
@@ -18,6 +19,25 @@ export default function Admin() {
   const [staff, setStaff] = useState<Staff | null>(null);
   const [items, setItems] = useState<Programme[]>([]);
   const [newsItems, setNewsItems] = useState<NewsItem[]>([]);
+  const [staffItems, setStaffItems] = useState<StaffAccount[]>([]);
+  const [staffEmail, setStaffEmail] = useState('');
+  const [staffPassword, setStaffPassword] = useState('');
+  const [staffRole, setStaffRole] = useState<'editor' | 'producer' | 'presenter'>('editor');
+  const [editingProgramme, setEditingProgramme] = useState<Programme | null>(null);
+  const [editTitle, setEditTitle] = useState('');
+  const [editCategory, setEditCategory] = useState('News');
+  const [editDescription, setEditDescription] = useState('');
+  const [editVideoUrl, setEditVideoUrl] = useState('');
+  const [editThumbnailUrl, setEditThumbnailUrl] = useState('');
+  const [editScheduledAt, setEditScheduledAt] = useState('');
+  const [editStatus, setEditStatus] = useState<'draft' | 'published'>('draft');
+  const [editingNews, setEditingNews] = useState<NewsItem | null>(null);
+  const [editNewsTitle, setEditNewsTitle] = useState('');
+  const [editNewsCategory, setEditNewsCategory] = useState('News');
+  const [editNewsSummary, setEditNewsSummary] = useState('');
+  const [editNewsContent, setEditNewsContent] = useState('');
+  const [editNewsImageUrl, setEditNewsImageUrl] = useState('');
+  const [editNewsStatus, setEditNewsStatus] = useState<'draft' | 'published'>('draft');
   const [liveSettings, setLiveSettings] = useState<LiveSettings>({ title: 'CAT CPN TV Live', description: '', status: 'offline', playbackUrl: '' });
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -49,17 +69,18 @@ export default function Admin() {
     const data = await api('/api/admin/news');
     setNewsItems(data.items || []);
   }
+  async function loadStaff() { const data = await api('/api/admin/staff'); setStaffItems(data.items || []); }
   async function loadLiveSettings() { const data = await api('/api/admin/live'); if (data.item) setLiveSettings({ title: data.item.title || 'CAT CPN TV Live', description: data.item.description || '', status: data.item.status === 'live' ? 'live' : 'offline', playbackUrl: data.item.playbackUrl || '' }); }
   async function loadDashboard() { await Promise.all([loadProgrammes(), loadNews()]); }
   useEffect(() => {
-    api('/api/auth/me').then(async data => { setStaff(data.user); await loadDashboard(); if (['admin','producer'].includes(data.user.role)) await loadLiveSettings(); }).catch(() => setStaff(null));
+    api('/api/auth/me').then(async data => { setStaff(data.user); await loadDashboard(); if (data.user.role === 'admin') await loadStaff(); if (['admin','producer'].includes(data.user.role)) await loadLiveSettings(); }).catch(() => setStaff(null));
   }, []);
 
   async function login(event: FormEvent<HTMLFormElement>) {
     event.preventDefault(); setBusy(true); setError('');
     try {
       const data = await api('/api/auth/login', { method: 'POST', body: JSON.stringify({ email, password }) });
-      setStaff(data.user); setPassword(''); await loadDashboard(); if (['admin','producer'].includes(data.user.role)) await loadLiveSettings();
+      setStaff(data.user); setPassword(''); await loadDashboard(); if (data.user.role === 'admin') await loadStaff(); if (['admin','producer'].includes(data.user.role)) await loadLiveSettings();
     } catch (e) { setError(e instanceof Error ? e.message : 'Sign in failed.'); }
     finally { setBusy(false); }
   }
@@ -94,6 +115,8 @@ export default function Admin() {
     } catch (e) { setError(e instanceof Error ? e.message : 'Could not save news article.'); }
     finally { setBusy(false); }
   }
+  function openNewsEditor(item: NewsItem) { setEditingNews(item); setEditNewsTitle(item.title); setEditNewsCategory(item.category); setEditNewsSummary(item.summary || ''); setEditNewsContent(item.content || ''); setEditNewsImageUrl(item.imageUrl || ''); setEditNewsStatus(item.status); }
+  async function saveNewsEdit(event: FormEvent<HTMLFormElement>) { event.preventDefault(); if (!editingNews) return; setBusy(true); setError(''); try { await api('/api/admin/news/' + editingNews._id, { method: 'PATCH', body: JSON.stringify({ title: editNewsTitle, category: editNewsCategory, summary: editNewsSummary, content: editNewsContent, imageUrl: editNewsImageUrl, status: editNewsStatus }) }); setEditingNews(null); await loadNews(); setNotice('News article updated.'); } catch (e) { setError(e instanceof Error ? e.message : 'Could not update article.'); } finally { setBusy(false); } }
   async function changeNewsStatus(item: NewsItem) {
     try {
       await api('/api/admin/news/' + item._id, { method: 'PATCH', body: JSON.stringify({ status: item.status === 'published' ? 'draft' : 'published' }) });
@@ -105,6 +128,11 @@ export default function Admin() {
     try { await api('/api/admin/news/' + item._id, { method: 'DELETE' }); await loadNews(); setNotice('News article deleted.'); }
     catch (e) { setError(e instanceof Error ? e.message : 'Could not delete news article.'); }
   }
+
+  function openProgrammeEditor(item: Programme) { setEditingProgramme(item); setEditTitle(item.title); setEditCategory(item.category); setEditDescription(item.description || ''); setEditVideoUrl((item as Programme & { videoUrl?: string }).videoUrl || ''); setEditThumbnailUrl((item as Programme & { thumbnailUrl?: string }).thumbnailUrl || ''); setEditScheduledAt(item.scheduledAt ? new Date(item.scheduledAt).toISOString().slice(0,16) : ''); setEditStatus(item.status); }
+  async function saveProgrammeEdit(event: FormEvent<HTMLFormElement>) { event.preventDefault(); if (!editingProgramme) return; setBusy(true); setError(''); try { await api('/api/admin/programmes/' + editingProgramme._id, { method: 'PATCH', body: JSON.stringify({ title: editTitle, category: editCategory, description: editDescription, videoUrl: editVideoUrl, thumbnailUrl: editThumbnailUrl, scheduledAt: editScheduledAt ? new Date(editScheduledAt).toISOString() : null, status: editStatus }) }); setEditingProgramme(null); await loadProgrammes(); setNotice('Programme details and schedule updated.'); } catch (e) { setError(e instanceof Error ? e.message : 'Could not update programme.'); } finally { setBusy(false); } }
+  async function createStaff(event: FormEvent<HTMLFormElement>) { event.preventDefault(); setBusy(true); setError(''); try { await api('/api/admin/staff', { method: 'POST', body: JSON.stringify({ email: staffEmail, password: staffPassword, role: staffRole }) }); setStaffEmail(''); setStaffPassword(''); await loadStaff(); setNotice('Staff account created. Share its temporary password securely with the staff member.'); } catch (e) { setError(e instanceof Error ? e.message : 'Could not create staff account.'); } finally { setBusy(false); } }
+  async function updateStaff(item: StaffAccount, update: { role?: StaffAccount['role']; active?: boolean }) { setError(''); try { await api('/api/admin/staff/' + item._id, { method: 'PATCH', body: JSON.stringify(update) }); await loadStaff(); setNotice('Staff account updated.'); } catch (e) { setError(e instanceof Error ? e.message : 'Could not update staff account.'); } }
 
   async function changeStatus(item: Programme) {
     try {
