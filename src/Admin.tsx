@@ -7,7 +7,8 @@ type Programme = { _id: string; title: string; category: string; status: 'publis
 type NewsItem = { _id: string; title: string; category: string; summary: string; content: string; imageUrl?: string; status: 'published' | 'draft' };
 type LiveSettings = { title: string; description: string; status: 'offline' | 'live'; playbackUrl: string };
 const API = (import.meta as ImportMeta & { env?: { VITE_API_URL?: string } }).env?.VITE_API_URL || '';
-function toLocalDateTime(value?: string | null) { if (!value) return ''; const date = new Date(value); if (!Number.isFinite(date.getTime())) return ''; return new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().slice(0, 16); }\nasync function api(path: string, options: RequestInit = {}) {
+function toLocalDateTime(value?: string | null) { if (!value) return ''; const date = new Date(value); if (!Number.isFinite(date.getTime())) return ''; return new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().slice(0, 16); }
+async function api(path: string, options: RequestInit = {}) {
   const response = await fetch(API + path, { ...options, credentials: 'include', headers: { 'Content-Type': 'application/json', ...(options.headers || {}) } });
   if (response.status === 204) return null;
   const data = await response.json().catch(() => ({}));
