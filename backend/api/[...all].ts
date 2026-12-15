@@ -33,10 +33,13 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
   } catch (error) {
     // Keep the health route available so it can report database status;
     // never expose the connection string or credentials in the response.
-    console.error(
-      'CAT CPN TV MongoDB connection failed:',
-      error instanceof Error ? error.message : 'Unknown connection error'
-    );
+    // Log only safe error metadata; never log a connection string or credentials.
+    console.error('CAT CPN TV MongoDB connection failed:', {
+      name: error instanceof Error ? error.name : 'UnknownError',
+      code: typeof error === 'object' && error !== null && 'code' in error
+        ? String((error as { code?: unknown }).code ?? '')
+        : ''
+    });
     const errorName = error instanceof Error ? error.name : 'UnknownError';
     const errorMessage = error instanceof Error ? error.message : '';
     const errorCode = typeof error === 'object' && error !== null && 'code' in error ? String((error as { code?: unknown }).code ?? '') : '';
@@ -56,6 +59,7 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
         ok: false,
         service: 'CAT CPN TV API',
         database: 'disconnected',
+        diagnostic: errorName,
         reason: !process.env.MONGODB_URI ? 'MONGODB_URI is missing from Vercel environment variables.' : safeReason
       }));
       return;
