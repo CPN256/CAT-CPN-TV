@@ -6,6 +6,7 @@ on:
       - main
     paths:
       - "src/**"
+      - "backend/**"
       - "index.html"
       - "package.json"
       - "package-lock.json"
@@ -46,4 +47,22 @@ jobs:
       - name: Install dependencies
         run: npm install --no-audit --no-fund
       - name: Type-check and create production build
+        run: npm run build
+
+  backend-build:
+    name: Type-check backend API
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install backend dependencies
+        run: npm install --no-audit --no-fund
+      - name: Compile backend
         run: npm run build
