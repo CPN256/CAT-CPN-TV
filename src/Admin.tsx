@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import Hls from 'hls.js';
+import ThemeToggle from './ThemeToggle';
 import { Activity, CalendarDays, Clapperboard, LayoutDashboard, LogOut, Menu, Plus, Radio, Settings, Video, X, LockKeyhole } from 'lucide-react';
 
 type Staff = { email: string; role: 'admin' | 'editor' | 'producer' | 'presenter' };
@@ -181,9 +182,9 @@ export default function Admin() {
     catch (e) { setError(e instanceof Error ? e.message : 'Delete failed.'); }
   }
 
-  if (!staff) return <div className="admin-login-shell"><form className="admin-login-card" onSubmit={login}><a className="brand" href="/"><img className="brand-logo" src="/cat-cpn-tv-logo.svg" alt="" /><span>CAT CPN <b>TV</b><small>SECURE STATION ACCESS</small></span></a><div className="admin-login-icon"><LockKeyhole size={24}/></div><span className="muted-label">STAFF PORTAL</span><h1>Sign in to your station.</h1><p>Access is restricted to authorised CAT CPN TV staff.</p>{error && <div className="admin-error">{error}</div>}<label>Email address<input type="email" autoComplete="username" value={email} onChange={e => setEmail(e.target.value)} required/></label><label>Password<input type="password" autoComplete="current-password" value={password} onChange={e => setPassword(e.target.value)} required/></label><button className="admin-add-button" disabled={busy}>{busy ? 'Signing in…' : 'Sign in securely'}</button><a className="admin-back-link" href="/">← Back to CAT CPN TV website</a></form></div>;
+  if (!staff) return <div className="admin-login-shell"><ThemeToggle /><form className="admin-login-card" onSubmit={login}><a className="brand" href="/"><img className="brand-logo" src="/cat-cpn-tv-logo.svg" alt="" /><span>CAT CPN <b>TV</b><small>SECURE STATION ACCESS</small></span></a><div className="admin-login-icon"><LockKeyhole size={24}/></div><span className="muted-label">STAFF PORTAL</span><h1>Sign in to your station.</h1><p>Access is restricted to authorised CAT CPN TV staff.</p>{error && <div className="admin-error">{error}</div>}<label>Email address<input type="email" autoComplete="username" value={email} onChange={e => setEmail(e.target.value)} required/></label><label>Password<input type="password" autoComplete="current-password" value={password} onChange={e => setPassword(e.target.value)} required/></label><button className="admin-add-button" disabled={busy}>{busy ? 'Signing in…' : 'Sign in securely'}</button><a className="admin-back-link" href="/">← Back to CAT CPN TV website</a></form></div>;
 
-  return <div className="admin-shell">
+  return <div className="admin-shell"><ThemeToggle />
     <aside className={mobileMenu ? 'admin-sidebar mobile-visible' : 'admin-sidebar'}>
       <a className="brand admin-brand" href="/"><img className="brand-logo" src="/cat-cpn-tv-logo.svg" alt="" /><span>CAT CPN <b>TV</b><small>STATION CONTROL</small></span></a>
       <div className="admin-nav-label">WORKSPACE</div><a className="admin-nav active" href="#overview"><LayoutDashboard size={17}/> Overview</a><a className="admin-nav" href="#programmes"><Clapperboard size={17}/> Programmes</a><a className="admin-nav" href="#broadcast"><Radio size={17}/> Live broadcast</a><a className="admin-nav" href="#schedule"><CalendarDays size={17}/> Schedule</a>{staff.role === "admin" && <a className="admin-nav" href="#staff"><LockKeyhole size={17}/> Staff management</a>}<div className="admin-nav-label admin-tools-label">STATION</div><a className="admin-nav" href="/"><Settings size={17}/> Public website</a>
