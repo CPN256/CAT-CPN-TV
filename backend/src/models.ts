@@ -44,6 +44,8 @@ const liveBroadcastSchema = new Schema({
   description: { type: String, trim: true, maxlength: 1000, default: 'Our live channel is preparing for its next broadcast.' },
   status: { type: String, enum: ['offline', 'live'], default: 'offline' },
   playbackUrl: { type: String, trim: true, default: '' },
+  tiktokStatus: { type: String, enum: ['offline', 'live'], default: 'offline' },
+  tiktokUrl: { type: String, trim: true, default: '' },
   updatedBy: { type: Schema.Types.ObjectId, ref: 'User', default: null }
 }, { timestamps: true });
 
