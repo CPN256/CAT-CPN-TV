@@ -18,7 +18,9 @@ package.json         Frontend scripts and dependencies
 - Live channel standby panel (no live stream is connected yet)
 - Programme cards for news, culture and sports
 - Programme search
-- Schedule and station information sections
+- Public broadcast schedule populated from published programmes
+- Newsroom cards for published station articles
+- Protected `/admin` station dashboard backed by the API and MongoDB
 
 ## Run the frontend
 
@@ -81,18 +83,26 @@ The API listens on port 4000 by default. Available endpoints include `GET /api/h
 
 Never commit real database credentials, admin passwords, JWT secrets or private stream keys.
  
-## Streaming and publishing roadmap
+## Streaming and publishing
 
-The live player and broadcast control room are not connected yet. The next engineering stages are:
-1. Connect a managed video streaming provider and HLS playback.
-2. Add a protected admin area for programmes, news and schedules.
-3. Add database persistence and staff roles.
-4. Add signed provider webhooks, moderation, monitoring and backups.
-5. Test mobile playback, accessibility and production deployment.
+The application includes an HLS-capable public live player and a protected broadcast control panel. A station administrator or producer can configure a public HTTPS HLS playback URL and mark the channel live or offline. The dashboard does not create a stream: connect a legitimate streaming provider first, and enter only its public playback URL. Never enter private ingest URLs, stream keys or provider passwords.
+
+The authenticated dashboard supports programme creation, editing, publishing, scheduling and deletion (deletion is administrator-only); newsroom article creation, editing and publishing; staff account creation, role changes and access disabling (administrator-only); and live-channel settings (administrator/producer). Public schedule and programme/news pages show published content only.
+
+Before production broadcasting, add provider-side stream health monitoring, backups, audit logging and a full end-to-end security review. Test mobile playback, accessibility, permissions and the production deployment.
 
 Before public broadcasting, confirm applicable Uganda and destination-country requirements with a responsible adult and qualified advisers. Only publish music, films, sports footage, images and other content for which the station has permission.
 
 
-## Station dashboard prototype
+## Station dashboard
 
-Open `/admin` to view the CAT CPN TV station dashboard prototype. It includes a programme list, a local-only add-programme interaction, broadcast status and schedule placeholders. **This is not an authenticated admin system:** changes are not persisted, and the route must not be treated as private. Before production use, implement server-side authentication, role-based authorization, database persistence, audit logging and secure media-management endpoints.
+Open `/admin` to access the authenticated CAT CPN TV station dashboard. Staff sign in with accounts created by an administrator. Roles are enforced by the API, not only by the interface:
+
+- **Admin:** manage programmes, newsroom, staff accounts and live channel settings.
+- **Editor:** create, edit, publish and schedule programmes; manage newsroom articles.
+- **Producer:** manage newsroom articles and live channel settings.
+- **Presenter:** view station content in the dashboard.
+
+The staff-management screen requires an administrator session. New staff passwords must be at least 14 characters and are hashed by the server. Share temporary credentials privately, and ask staff to use unique passwords. Do not send passwords, database connection strings, JWT secrets or stream keys through chat or public issue trackers.
+
+The dashboard requires the frontend `VITE_API_URL` to point to the deployed API and the backend `FRONTEND_ORIGIN` to match the public website origin. Cross-site session cookies require HTTPS and `COOKIE_SAME_SITE=none` in the backend environment. Environment changes take effect after a successful deployment.
