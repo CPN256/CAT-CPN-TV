@@ -60,3 +60,11 @@
 .live-player-wrap video{display:block;width:100%;aspect-ratio:16/9;max-height:420px;background:#03070d}
 .live-panel:has(.live-player-wrap){align-items:stretch}
 @media(max-width:760px){.live-player-wrap{width:100%}.live-panel:has(.live-player-wrap){flex-direction:column}}
+
+/* Station dashboard management tables */
+.admin-table select{max-width:145px;background:#0a1423;border:1px solid #344967;border-radius:4px;padding:7px;color:#eef3fc;font:10px 'DM Sans'}
+.admin-table select:focus,.admin-modal input:focus,.admin-modal textarea:focus,.admin-modal select:focus{outline:2px solid #6593f6;outline-offset:1px}
+.admin-row-actions button:hover,.admin-outline-button:hover{border-color:#82a8f7;color:#e5efff}
+.admin-modal{max-height:90vh;overflow-y:auto}
+.admin-modal input,.admin-modal textarea,.admin-modal select{min-width:0}
+.admin-metrics .offline-value{color:#e5b47d}
