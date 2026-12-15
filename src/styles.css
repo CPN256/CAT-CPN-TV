@@ -202,3 +202,54 @@ body,.site-shell,.admin-shell{background:#090909;color:#f7f7f7}
 .editorial-disclaimer { margin-top:22px; color:#777; font-size:12px; line-height:1.6; }
 @media(max-width:900px) { .editorial-category-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } .editorial-story-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
 @media(max-width:580px) { .editorial-hub { padding-top:48px; padding-bottom:52px; } .editorial-category-grid,.editorial-story-grid { grid-template-columns:1fr; gap:12px; } .editorial-category { min-height:0; padding:18px; } .editorial-image-link { height:205px; } }
+
+
+/* Blue identity and persistent light/dark themes */
+:root{--accent:#2563eb;--accent-strong:#1d4ed8;--accent-soft:#dbeafe;--page:#080d17;--surface:#101a2a;--surface-raised:#142238;--text:#f4f6fb;--muted:#9aa6b8;--line:rgba(255,255,255,.12);color-scheme:dark}
+:root[data-theme="light"]{--page:#f4f7fc;--surface:#ffffff;--surface-raised:#eaf0fa;--text:#172033;--muted:#59677d;--line:rgba(23,32,51,.14);color-scheme:light}
+.theme-toggle{position:fixed;z-index:100;right:18px;bottom:18px;display:inline-flex;align-items:center;gap:8px;padding:11px 14px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--text);box-shadow:0 8px 28px #0002;font:600 12px 'DM Sans',sans-serif;cursor:pointer}
+.theme-toggle svg{color:#2563eb}
+:root[data-theme="light"] body{background:#f4f7fc;color:#172033}
+:root[data-theme="light"] .topbar,:root[data-theme="light"] .admin-topbar{background:#fff;color:#172033;border-color:var(--line)}
+:root[data-theme="light"] .hero{background:radial-gradient(ellipse at 75% 48%,#dbeafe 0,transparent 42%),linear-gradient(115deg,#f8fbff,#edf4ff 65%,#e6efff)}
+:root[data-theme="light"] .hero h1,:root[data-theme="light"] .section h2,:root[data-theme="light"] .about-section h2,:root[data-theme="light"] .live-info h3,:root[data-theme="light"] .programme-card h3{color:#172033}
+:root[data-theme="light"] .hero-copy>p,:root[data-theme="light"] .live-info p,:root[data-theme="light"] .programme-card p,:root[data-theme="light"] .about-section>p{color:#59677d}
+:root[data-theme="light"] .eyebrow,:root[data-theme="light"] .text-link,:root[data-theme="light"] .hero-foot{color:#52627b}
+:root[data-theme="light"] .shows-section{background:#edf2fa}
+:root[data-theme="light"] .live-panel,:root[data-theme="light"] .admin-metrics article,:root[data-theme="light"] .admin-panel{background:#fff;color:#172033;border-color:#d8e1ef}
+:root[data-theme="light"] .schedule-band{background:linear-gradient(100deg,#e3edff,#f1f6ff);border-color:#c8d8f4}
+:root[data-theme="light"] .schedule-band h2,:root[data-theme="light"] .public-schedule-item b{color:#172033}
+:root[data-theme="light"] .schedule-band p,:root[data-theme="light"] .public-schedule-item span{color:#59677d}
+:root[data-theme="light"] footer{color:#59677d;border-color:#d8e1ef}
+:root[data-theme="light"] .admin-shell{background:#f4f7fc;color:#172033}
+:root[data-theme="light"] .admin-sidebar{background:#fff;border-color:#d8e1ef}
+:root[data-theme="light"] .admin-nav{color:#52627b}
+:root[data-theme="light"] .admin-nav:hover,:root[data-theme="light"] .admin-nav.active{background:#e8f0ff;color:#1d4ed8}
+:root[data-theme="light"] .admin-nav.active{box-shadow:inset 2px 0 #2563eb}
+:root[data-theme="light"] .admin-topbar{color:#172033}
+:root[data-theme="light"] .admin-breadcrumb,:root[data-theme="light"] .admin-welcome p,:root[data-theme="light"] .admin-metrics article small,:root[data-theme="light"] .admin-empty,:root[data-theme="light"] .admin-help{color:#59677d}
+:root[data-theme="light"] .admin-metrics article>span,:root[data-theme="light"] .admin-table th{color:#64748b}
+:root[data-theme="light"] .admin-table td{color:#475569;border-color:#e5eaf2}
+:root[data-theme="light"] .admin-table td:first-child,:root[data-theme="light"] .admin-panel h2,:root[data-theme="light"] .admin-modal h2{color:#172033}
+:root[data-theme="light"] .admin-programme-icon,:root[data-theme="light"] .admin-avatar{background:#e1ebff;color:#1d4ed8}
+:root[data-theme="light"] .admin-outline-button{border-color:#b8c8df;color:#1d4ed8}
+:root[data-theme="light"] .admin-notice{background:#eff6ff;border-color:#bfdbfe;color:#334155}
+:root[data-theme="light"] .admin-notice b{color:#172033}
+:root[data-theme="light"] .admin-login-shell{background:radial-gradient(ellipse at 50% 25%,#dbeafe 0,transparent 48%),#f4f7fc}
+:root[data-theme="light"] .admin-login-card,:root[data-theme="light"] .admin-modal,:root[data-theme="light"] .watch-modal{background:#fff;color:#172033;border-color:#d8e1ef}
+:root[data-theme="light"] .admin-login-card h1,:root[data-theme="light"] .watch-modal-header h2{color:#172033}
+:root[data-theme="light"] .admin-login-card>p,:root[data-theme="light"] .admin-modal label,:root[data-theme="light"] .admin-modal>p{color:#59677d}
+:root[data-theme="light"] .admin-login-card input,:root[data-theme="light"] .admin-modal input,:root[data-theme="light"] .admin-modal select,:root[data-theme="light"] .admin-modal textarea{background:#f8fafc;color:#172033;border-color:#cbd5e1}
+:root[data-theme="light"] .admin-modal-head>button{color:#475569}
+:root[data-theme="light"] .admin-signout{border-color:#cbd5e1;color:#1d4ed8}
+:root[data-theme="light"] .admin-footer{color:#64748b}
+:root[data-theme="light"] .muted-label{color:#2563eb}
+:root[data-theme="light"] .newsroom-section,:root[data-theme="light"] .editorial-section{color:#172033}
+:root[data-theme="light"] .theme-toggle{background:#fff;color:#172033;border-color:#d5dfed}
+:root[data-theme="light"] .search-box input{color:#172033}
+:root[data-theme="light"] .nav{color:#475569}
+:root[data-theme="light"] .nav a:hover,:root[data-theme="light"] .text-link:hover{color:#1d4ed8}
+:root[data-theme="light"] .admin-login-icon{background:#e1ebff;color:#1d4ed8}
+:root[data-theme="light"] .broadcast-preview,:root[data-theme="light"] .schedule-empty{background:#eff6ff;border-color:#cbdcf5;color:#1d4ed8}
+:root[data-theme="light"] .broadcast-preview b,:root[data-theme="light"] .schedule-empty b{color:#172033}
+:root[data-theme="light"] .broadcast-preview span,:root[data-theme="light"] .schedule-empty span{color:#59677d}
