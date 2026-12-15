@@ -68,3 +68,16 @@
 .admin-modal{max-height:90vh;overflow-y:auto}
 .admin-modal input,.admin-modal textarea,.admin-modal select{min-width:0}
 .admin-metrics .offline-value{color:#e5b47d}
+
+
+/* Programme discovery and channel guide refinements */
+.category-filters{display:flex;flex-wrap:wrap;gap:9px;margin:-12px 0 28px}
+.category-filter{border:1px solid #344967;background:#101a2a;color:#9eacc0;border-radius:30px;padding:9px 14px;font-size:10px;letter-spacing:.04em;cursor:pointer;transition:background .18s,border-color .18s,color .18s}
+.category-filter:hover{border-color:#789fe9;color:#e6efff}
+.category-filter.active{background:#294875;border-color:#6d98ed;color:#f2f6ff}
+.schedule-band{position:relative}
+.public-schedule-item{transition:background .18s}
+.public-schedule-item:hover{background:#ffffff08}
+.schedule-note{padding:10px 12px;border:1px solid #3a5680;border-radius:4px}
+.schedule-note:hover{background:#ffffff0a;color:#c4d8ff}
+@media(max-width:600px){.category-filters{gap:7px;margin-top:-5px}.category-filter{padding:8px 11px;font-size:9px}}
