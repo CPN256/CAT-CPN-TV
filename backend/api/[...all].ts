@@ -48,6 +48,8 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
       safeReason = 'MongoDB authentication failed. Check the Atlas database username and password in MONGODB_URI.';
     } else if (/ENOTFOUND|querySrv|DNS|ECONNREFUSED|ETIMEDOUT|server selection/i.test(errorMessage) || errorName === 'MongooseServerSelectionError') {
       safeReason = 'MongoDB server could not be reached. Check the Atlas cluster hostname, cluster status, and Network Access IP allowlist.';
+    } else if (/password contains unescaped characters|URI malformed/i.test(errorMessage)) {
+      safeReason = 'The MongoDB password contains characters that must be URL-encoded in the Vercel MONGODB_URI value.';
     } else if (/Invalid scheme|Invalid connection string|mongodb\+srv/i.test(errorMessage) || errorName === 'MongoParseError') {
       safeReason = 'MONGODB_URI format is invalid. Copy the Atlas Node.js connection string and check special characters in the password are URL-encoded.';
     }
@@ -64,6 +66,12 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
       }));
       return;
     }
+    // Fail closed while the database is unavailable instead of letting API handlers
+    // hang on Mongoose buffering or return misleading route errors.
+    res.statusCode = 503;
+    res.setHeader('Content-Type', 'application/json; charset=utf-8');
+    res.end(JSON.stringify({ ok: false, service: 'CAT CPN TV API', error: 'Database is temporarily unavailable.' }));
+    return;
   }
 
   app(req as never, res as never);
