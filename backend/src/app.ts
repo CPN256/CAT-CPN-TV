@@ -11,6 +11,8 @@ import { LiveBroadcast, NewsArticle, Programme, User } from './models.js';
 import { clearSessionCookie, issueSession, requireAuth, requireRoles, setSessionCookie, type StaffRole } from './auth.js';
 
 export const app = express();
+// Vercel forwards requests through one trusted proxy; required for client IP rate limiting.
+app.set('trust proxy', 1);
 export default app;
 const helmetMiddleware = helmet as unknown as () => express.RequestHandler;
 const origin = process.env.FRONTEND_ORIGIN || 'http://localhost:5173';
