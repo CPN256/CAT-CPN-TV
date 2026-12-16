@@ -153,9 +153,21 @@ export default function Admin() {
   async function saveLiveSettings(event: FormEvent<HTMLFormElement>) {
     event.preventDefault(); setBusy(true); setError('');
     try {
-      const data = await api('/api/admin/live', { method: 'PUT', body: JSON.stringify(liveSettings) });
+      const tiktokUrl = liveSettings.tiktokUrl.trim();
+      if (liveSettings.tiktokStatus === 'live') {
+        let parsedTikTokUrl: URL;
+        try { parsedTikTokUrl = new URL(tiktokUrl); } catch { throw new Error('Add the public TikTok LIVE URL before marking TikTok as LIVE.'); }
+        if (parsedTikTokUrl.protocol !== 'https:' || !['tiktok.com', 'www.tiktok.com', 'm.tiktok.com'].includes(parsedTikTokUrl.hostname.toLowerCase()) || !/^\/@[^/]+\/live\/?$/.test(parsedTikTokUrl.pathname)) {
+          throw new Error('Use the public TikTok LIVE link in the format https://www.tiktok.com/@channel/live. Keep TikTok offline until the LIVE is already public.');
+        }
+      } else if (tiktokUrl) {
+        let parsedTikTokUrl: URL;
+        try { parsedTikTokUrl = new URL(tiktokUrl); } catch { throw new Error('Enter a valid public TikTok profile or LIVE URL.'); }
+        if (parsedTikTokUrl.protocol !== 'https:' || !['tiktok.com', 'www.tiktok.com', 'm.tiktok.com'].includes(parsedTikTokUrl.hostname.toLowerCase())) throw new Error('Use a public HTTPS TikTok URL.');
+      }
+      const data = await api('/api/admin/live', { method: 'PUT', body: JSON.stringify({ ...liveSettings, tiktokUrl }) });
       setLiveSettings({ title: data.item.title, description: data.item.description || '', status: data.item.status, playbackUrl: data.item.playbackUrl || '', tiktokStatus: data.item.tiktokStatus === 'live' ? 'live' : 'offline', tiktokUrl: data.item.tiktokUrl || '' });
-      setNotice(data.item.status === 'live' ? 'Broadcast settings saved. The channel is marked LIVE.' : 'Channel taken offline. Public playback has been disabled.');
+      setNotice(data.item.tiktokStatus === 'live' ? 'TikTok LIVE destination saved. The website link is ready; the broadcast itself is managed in TikTok.' : data.item.status === 'live' ? 'Broadcast settings saved. The channel is marked LIVE.' : 'Channel taken offline. Public playback has been disabled.');
     } catch (e) { setError(e instanceof Error ? e.message : 'Could not save broadcast settings.'); }
     finally { setBusy(false); }
   }
@@ -238,10 +250,10 @@ export default function Admin() {
             <label>On-air description<textarea value={liveSettings.description} onChange={e => setLiveSettings({ ...liveSettings, description: e.target.value })} maxLength={1000}/></label>
             <label>YouTube Live video or public HLS URL<input type="url" inputMode="url" placeholder="https://www.youtube.com/watch?v=VIDEO_ID" value={liveSettings.playbackUrl} onChange={e => setLiveSettings({ ...liveSettings, playbackUrl: e.target.value })}/></label>
             <p>2. Paste the public YouTube watch/live link here, or a public HTTPS HLS playback URL. Never enter a private ingest/server URL, password, API token or stream key.</p>
-            <div className="platform-admin-divider"><span className="muted-label">SECOND PLATFORM</span><h3>TikTok LIVE destination</h3><p>This setting only links viewers to an existing public LIVE. It does not start a broadcast or accept stream keys. TikTok LIVE must be operated by an eligible adult account holder.</p></div>
+            <div className="platform-admin-divider"><span className="muted-label">SECOND PLATFORM</span><h3>TikTok LIVE destination</h3><p>This setting links viewers to an existing public LIVE; it cannot start one. An eligible adult account holder must start LIVE in TikTok. To publish LIVE status, paste the public URL ending in /@channel/live. Never enter login details, private ingest URLs or stream keys.</p></div>
             <label>Public TikTok channel or LIVE URL<input type="url" inputMode="url" placeholder="https://www.tiktok.com/@channel/live" value={liveSettings.tiktokUrl} onChange={e => setLiveSettings({ ...liveSettings, tiktokUrl: e.target.value })}/></label>
             <label>TikTok public status<select value={liveSettings.tiktokStatus} onChange={e => setLiveSettings({ ...liveSettings, tiktokStatus: e.target.value as 'offline' | 'live' })}><option value="offline">Offline / channel only</option><option value="live">Public LIVE available</option></select></label>
-            <p>Only mark TikTok LIVE available after an eligible adult-managed broadcast is already public. The website opens the public link; it does not relay or restream TikTok video.</p>
+            <p>Start the broadcast in the TikTok app using an eligible adult account. Then paste its public https://www.tiktok.com/@channel/live link, choose Public LIVE available and save. This website opens TikTok; it cannot launch, host or restream the broadcast.</p>
             {liveSettings.playbackUrl.trim().startsWith('https://') && <div className="broadcast-preview"><b>Playback preview</b>{youtubeEmbedUrl(liveSettings.playbackUrl) ? <iframe src={youtubeEmbedUrl(liveSettings.playbackUrl)} title="YouTube broadcast preview" allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; web-share" referrerPolicy="strict-origin-when-cross-origin" allowFullScreen style={{ width: '100%', aspectRatio: '16 / 9', border: 0, borderRadius: 10, background: '#080b12' }} /> : <video ref={livePreviewRef} controls playsInline preload="none" aria-label="Test public broadcast playback" style={{ width: '100%', maxHeight: 260, borderRadius: 10, background: '#080b12' }}>Your browser does not support video playback.</video>}<span>Test the public broadcast link here. This preview does not publish the channel.</span></div>}
             {liveSettings.playbackUrl.startsWith('https://') && <p><a className="admin-outline-button" href={liveSettings.playbackUrl} target="_blank" rel="noreferrer">Open public broadcast link</a></p>}
             <label>Channel status<select value={liveSettings.status} onChange={e => setLiveSettings({ ...liveSettings, status: e.target.value as 'offline' | 'live' })}><option value="offline">Offline / standby</option><option value="live">Publish as live</option></select></label>

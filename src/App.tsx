@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import Admin from './Admin';
 import EditorialSections from './EditorialSections';
+import CatchUpLibrary from './CatchUpLibrary';
 import ThemeToggle from './ThemeToggle';
 import { PartnershipSection, SocialChannels } from './StationOperations';
 import { Play, Radio, Menu, Search, Clock3, Globe2, Tv2, ChevronRight, X, Film, Newspaper, Trophy, GraduationCap, Music2 } from 'lucide-react';
@@ -39,6 +40,13 @@ function youtubeEmbedUrl(value?: string) {
     }
     return /^[\w-]{11}$/.test(videoId) ? `https://www.youtube-nocookie.com/embed/${videoId}?autoplay=1&playsinline=1` : undefined;
   } catch { return undefined; }
+}
+function isTikTokLiveUrl(value?: string) {
+  if (!value) return false;
+  try {
+    const url = new URL(value);
+    return url.protocol === 'https:' && ['tiktok.com', 'www.tiktok.com', 'm.tiktok.com'].includes(url.hostname.toLowerCase()) && /^\/@[^/]+\/live\/?$/.test(url.pathname);
+  } catch { return false; }
 }
 const SCHEDULE_TIME_ZONE = 'Africa/Kampala';
 function kampalaDateKey(date: Date) {
@@ -129,7 +137,7 @@ export default function App() {
     let active = true;
     fetch(API + '/api/live')
       .then(response => { if (!response.ok) throw new Error('Live channel unavailable'); return response.json(); })
-      .then((data: LiveChannel) => { if (!active) return; const tiktokUrl = safeMediaUrl(data.tiktokUrl); const tiktokStatus = data.tiktokStatus === 'live' && tiktokUrl ? 'live' : 'offline'; if (data.status === 'live' && safeMediaUrl(data.playbackUrl)) setLive({ ...data, playbackUrl: safeMediaUrl(data.playbackUrl)!, tiktokStatus, tiktokUrl: tiktokUrl || '' }); else setLive({ status: 'offline', title: data.title || 'CAT CPN TV Live', description: data.description || 'Our broadcast stream will appear here when the station is on air.', playbackUrl: '', tiktokStatus, tiktokUrl: tiktokUrl || '' }); })
+      .then((data: LiveChannel) => { if (!active) return; const tiktokUrl = safeMediaUrl(data.tiktokUrl); const tiktokStatus = data.tiktokStatus === 'live' && isTikTokLiveUrl(tiktokUrl) ? 'live' : 'offline'; if (data.status === 'live' && safeMediaUrl(data.playbackUrl)) setLive({ ...data, playbackUrl: safeMediaUrl(data.playbackUrl)!, tiktokStatus, tiktokUrl: tiktokUrl || '' }); else setLive({ status: 'offline', title: data.title || 'CAT CPN TV Live', description: data.description || 'Our broadcast stream will appear here when the station is on air.', playbackUrl: '', tiktokStatus, tiktokUrl: tiktokUrl || '' }); })
       .catch(() => { if (active) setLive({ status: 'offline', title: 'CAT CPN TV Live', description: 'Our broadcast stream will appear here when the station is on air.', playbackUrl: '', tiktokStatus: 'offline', tiktokUrl: '' }); });
     return () => { active = false; };
   }, []);
@@ -187,7 +195,7 @@ export default function App() {
       <a className="brand" href="#"><img className="brand-logo" src="/cat-cpn-tv-logo.svg" alt="" /><span>CAT CPN <b>TV</b><small>YOUR WORLD. YOUR STORIES.</small></span></a>
       <button className="menu-toggle" onClick={() => setMenuOpen(!menuOpen)} aria-label="Toggle menu" aria-expanded={menuOpen}><Menu /></button>
       <nav className={menuOpen ? 'nav open' : 'nav'}>
-        <a href="#live" onClick={() => setMenuOpen(false)}>Live TV</a><a href="#shows" onClick={() => setMenuOpen(false)}>Programmes</a><a href="#news" onClick={() => setMenuOpen(false)}>News</a><a href="#schedule" onClick={() => setMenuOpen(false)}>Schedule</a><a href="#about" onClick={() => setMenuOpen(false)}>About</a><a href="#contact" onClick={() => setMenuOpen(false)}>Contact</a><a href="/admin" onClick={() => setMenuOpen(false)}>Admin</a>
+        <a href="#live" onClick={() => setMenuOpen(false)}>Live TV</a><a href="#shows" onClick={() => setMenuOpen(false)}>Programmes</a><a href="#catch-up" onClick={() => setMenuOpen(false)}>Catch-up TV</a><a href="#news" onClick={() => setMenuOpen(false)}>News</a><a href="#schedule" onClick={() => setMenuOpen(false)}>Schedule</a><a href="#about" onClick={() => setMenuOpen(false)}>About</a><a href="#contact" onClick={() => setMenuOpen(false)}>Contact</a><a href="/admin" onClick={() => setMenuOpen(false)}>Admin</a>
       </nav>
       <a className="watch-button" href="#live"><Play size={15} fill="currentColor"/> Watch now</a>
     </header>
@@ -213,6 +221,7 @@ export default function App() {
       </section>
       <EditorialSections />
       {featuredProgramme && <section className="featured-section section" aria-label="Featured programme"><div className="featured-copy"><span className="muted-label">FEATURED ON CAT CPN TV</span><h2>{featuredProgramme.title}</h2><p>{featuredProgramme.description}</p><div className="featured-meta"><span>{featuredProgramme.category}</span><span>{featuredProgramme.time}</span></div><button type="button" className="primary-button" onClick={() => setSelectedProgramme(featuredProgramme)}><Play size={15} fill="currentColor"/> {featuredProgramme.videoUrl ? 'Watch programme' : 'Explore programme'}</button></div><div className="featured-art" style={featuredProgramme.thumbnailUrl ? { backgroundImage: 'linear-gradient(0deg,rgba(5,10,20,.55),rgba(5,10,20,.08)),url("' + featuredProgramme.thumbnailUrl + '")' } : undefined}><span>CAT CPN TV · FEATURED</span><strong>{featuredProgramme.category}</strong><div className="featured-play"><Play size={22} fill="currentColor"/></div></div></section>}
+      <CatchUpLibrary />
       <section className="live-section section" id="live"><div className="section-heading"><div><div className="eyebrow"><span className="eyebrow-line"/> THE BROADCAST</div><h2>Live on <em>CAT CPN TV</em></h2></div><span className="status-pill"><i/> {anyPlatformLive ? 'ON AIR' : 'CHANNEL STANDBY'}</span></div>
         <div className="live-panel">{live.status === 'live' && youtubeEmbedUrl(live.playbackUrl) ? <div className="live-player-wrap"><iframe src={youtubeEmbedUrl(live.playbackUrl)} title="CAT CPN TV live broadcast" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerPolicy="strict-origin-when-cross-origin" allowFullScreen style={{ width: '100%', aspectRatio: '16 / 9', border: 0, display: 'block' }} /></div> : live.status === 'live' && live.playbackUrl ? <div className="live-player-wrap"><video ref={livePlayerRef} controls playsInline autoPlay aria-label="CAT CPN TV live broadcast">Your browser does not support live video playback.</video></div> : <div className="live-visual"><div className="live-logo">CAT CPN <b>TV</b></div><div className="live-play"><Radio size={30}/></div><span className="live-label">LIVE CHANNEL</span></div>}<div className="live-info"><span className="muted-label">{live.status === 'live' ? 'NOW BROADCASTING' : 'OUR LIVE CHANNEL'}</span><h3>{live.status === 'live' ? live.title : 'We’re getting ready to go live.'}</h3><p>{live.description || (live.status === 'live' ? 'Watch the CAT CPN TV broadcast.' : 'Our broadcast stream will appear here when the station is on air.')}</p><a className="text-link" href="#schedule">View broadcast schedule <ChevronRight size={16}/></a></div></div>
         <div className="platform-live-grid" aria-label="Watch CAT CPN TV on streaming platforms">
@@ -224,7 +233,7 @@ export default function App() {
           <article className="platform-live-card tiktok-platform">
             <div className="platform-live-icon"><Music2 size={22}/></div>
             <div className="platform-live-copy"><span className="muted-label">{live.tiktokStatus === 'live' ? 'LIVE NOW' : 'SOCIAL BROADCAST'}</span><h3>TikTok LIVE</h3><p>{live.tiktokStatus === 'live' ? 'A public TikTok LIVE is available. Watch it on TikTok.' : 'TikTok LIVE updates will appear here when an eligible adult-managed broadcast is available.'}</p></div>
-            {live.tiktokUrl ? <a className="platform-live-link" href={live.tiktokUrl} target="_blank" rel="noreferrer">{live.tiktokStatus === 'live' ? 'Watch on TikTok' : 'Visit TikTok'} <ChevronRight size={15}/></a> : <span className="platform-live-pending">Channel link pending</span>}
+            <a className="platform-live-link" href={live.tiktokUrl || 'https://www.tiktok.com/@catphoenix3'} target="_blank" rel="noreferrer">{live.tiktokStatus === 'live' ? 'Watch LIVE on TikTok' : 'Visit TikTok channel'} <ChevronRight size={15}/></a>
           </article>
         </div>
       </section>

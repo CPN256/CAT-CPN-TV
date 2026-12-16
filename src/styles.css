@@ -338,3 +338,57 @@ body,.site-shell,.admin-shell{background:#090909;color:#f7f7f7}
 :root[data-theme="light"] .social-channel-copy small,:root[data-theme="light"] .social-pending-label,:root[data-theme="light"] .social-channel-note{color:#59677d}
 @media(max-width:900px){.social-channel-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:520px){.social-channel-grid{grid-template-columns:1fr}.social-channel-card{padding:13px}}
+
+
+/* Catch-up TV library */
+.catchup-section{background:#0b111e}
+.catchup-intro{max-width:560px;color:#9caabd;font-size:13px;line-height:1.75;margin:13px 0 0}
+.catchup-count{display:inline-flex;align-items:center;gap:8px;color:#a9c2f2;border:1px solid #2b4268;background:#111f34;padding:10px 13px;border-radius:30px;font-size:11px;white-space:nowrap}
+.catchup-tools{display:grid;gap:18px;margin:0 0 28px}
+.catchup-search{display:flex;align-items:center;gap:11px;max-width:520px;padding:13px 15px;border:1px solid #34445e;border-radius:6px;color:#91a7ca;background:#101a2a}
+.catchup-search input{width:100%;border:0;outline:0;background:transparent;color:#f2f5fb;font:inherit;font-size:13px}
+.catchup-search input::placeholder{color:#7d8ba2}
+.catchup-filters{display:flex;gap:9px;flex-wrap:wrap}
+.catchup-filters button{border:1px solid #34445e;background:#101a2a;color:#aab8cd;border-radius:30px;padding:9px 14px;font-size:11px;cursor:pointer}
+.catchup-filters button.active,.catchup-filters button:hover{background:#5b8cff;border-color:#5b8cff;color:#07101e}
+.catchup-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
+.catchup-card{min-width:0;overflow:hidden;border:1px solid var(--line);border-radius:8px;background:#101a2a}
+.catchup-thumb{width:100%;aspect-ratio:16/9;position:relative;display:grid;place-items:center;overflow:hidden;border:0;padding:0;background:linear-gradient(135deg,#203c64,#101b30);cursor:pointer;color:#a9c4ff}
+.catchup-thumb img{width:100%;height:100%;object-fit:cover;transition:transform .25s ease}
+.catchup-thumb:hover img{transform:scale(1.04)}
+.catchup-placeholder{display:grid;justify-items:center;gap:8px;color:#9bb8f0;font:700 11px Manrope;letter-spacing:.14em}
+.catchup-play{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:48px;height:48px;border:1px solid #ffffffb0;border-radius:50%;display:grid;place-items:center;background:#08101caa;color:white}
+.catchup-watch-label{position:absolute;right:12px;bottom:11px;padding:6px 8px;border-radius:3px;background:#080e19d9;color:#fff;font-size:9px;letter-spacing:.13em}
+.catchup-card-copy{padding:17px}
+.catchup-card-meta{display:flex;justify-content:space-between;align-items:center;gap:10px;color:#8fb0f7;font-size:9px;letter-spacing:.12em;text-transform:uppercase}
+.catchup-card-meta small{display:inline-flex;align-items:center;gap:5px;color:#8593a9;font-size:10px;letter-spacing:0;text-transform:none}
+.catchup-card h3{margin:11px 0 7px;font:700 18px Manrope;color:#f1f5fc}
+.catchup-card p{margin:0;color:#9caabd;font-size:12px;line-height:1.7;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.catchup-watch-link{display:inline-flex;align-items:center;gap:7px;margin-top:16px;padding:0;border:0;background:transparent;color:#91b3ff;font-size:11px;font-weight:700;cursor:pointer}
+.catchup-state{min-height:180px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:30px;border:1px dashed #34445e;border-radius:8px;color:#9caabd;font-size:12px}
+.catchup-state b{color:#eaf0fb;font:700 18px Manrope}
+.catchup-spinner{width:24px;height:24px;border:2px solid #34445e;border-top-color:#79a3ff;border-radius:50%;animation:catchup-spin .8s linear infinite}
+@keyframes catchup-spin{to{transform:rotate(360deg)}}
+.catchup-player-backdrop{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;padding:22px;background:#02050bdc}
+.catchup-player-dialog{width:min(900px,100%);max-height:92vh;overflow:auto;background:#0d1727;border:1px solid #34445e;border-radius:10px;box-shadow:0 25px 90px #000b}
+.catchup-player-head{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:18px 22px}
+.catchup-player-head h3{margin:6px 0 0;color:#f4f6fb;font:700 20px Manrope}
+.catchup-player-head>button{display:grid;place-items:center;width:38px;height:38px;border:1px solid #34445e;border-radius:50%;background:#142139;color:#eaf0fb;cursor:pointer}
+.catchup-video-frame{width:100%;aspect-ratio:16/9;background:#000}
+.catchup-video-frame iframe,.catchup-video-frame video{display:block;width:100%;height:100%;border:0;object-fit:contain}
+.catchup-player-description{padding:0 22px 20px;color:#aab8cd;font-size:13px;line-height:1.7}
+@media(max-width:900px){.catchup-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.catchup-grid{grid-template-columns:1fr}.catchup-heading{align-items:flex-start}.catchup-count{align-self:flex-start}.catchup-player-backdrop{padding:10px}.catchup-player-head{padding:14px}.catchup-player-head h3{font-size:16px}}
+:root[data-theme="light"] .catchup-section{background:#f4f7fc}
+:root[data-theme="light"] .catchup-card{background:#fff;border-color:#dbe3ef}
+:root[data-theme="light"] .catchup-card h3{color:#17243a}
+:root[data-theme="light"] .catchup-search,:root[data-theme="light"] .catchup-filters button{background:#fff;border-color:#d2ddeb;color:#43536c}
+:root[data-theme="light"] .catchup-search input{color:#17243a}
+:root[data-theme="light"] .catchup-filters button.active,:root[data-theme="light"] .catchup-filters button:hover{background:#5b8cff;color:#07101e;border-color:#5b8cff}
+:root[data-theme="light"] .catchup-count{background:#fff;border-color:#d2ddeb;color:#365b9d}
+:root[data-theme="light"] .catchup-state{border-color:#ccd8e8;color:#5d6c82}
+:root[data-theme="light"] .catchup-state b{color:#17243a}
+:root[data-theme="light"] .catchup-player-dialog{background:#fff;border-color:#d2ddeb}
+:root[data-theme="light"] .catchup-player-head h3{color:#17243a}
+:root[data-theme="light"] .catchup-player-head>button{background:#f2f5fa;color:#17243a;border-color:#d2ddeb}
+:root[data-theme="light"] .catchup-player-description{color:#52627a}
