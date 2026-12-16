@@ -349,6 +349,7 @@ app.patch('/api/admin/tasks/:id', requireAuth, requireRoles('admin', 'editor', '
   if (!existing) return res.status(404).json({ error: 'Task not found.' });
   const canManage = ['admin', 'editor', 'producer'].includes(req.staff!.role);
   if (!canManage && existing.assignedToEmail !== req.staff!.email.toLowerCase()) return res.status(403).json({ error: 'You can update only tasks assigned to your staff account.' });
+  if (!canManage && Object.keys(parsed.data).some(key => key !== 'status')) return res.status(403).json({ error: 'Assigned staff can update task status only.' });
   const patch = { ...parsed.data, ...(parsed.data.dueAt !== undefined ? { dueAt: parsed.data.dueAt ? new Date(parsed.data.dueAt) : null } : {}) };
   const item = await StaffTask.findByIdAndUpdate(req.params.id, patch, { new: true, runValidators: true });
   res.json({ item });
