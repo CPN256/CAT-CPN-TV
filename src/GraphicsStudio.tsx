@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ArrowLeft, Copy, Download, MonitorPlay, ShieldCheck } from 'lucide-react';
 
 type Preset = 'WORLD NEWS' | 'SPORTS UPDATE' | 'PROGRAMME TITLE' | 'WEATHER' | 'STANDBY';
