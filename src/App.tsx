@@ -176,7 +176,7 @@ export default function App() {
 
   const categories = ['ALL', ...Array.from(new Set(programmes.map(p => p.category))).sort()];
   const featuredProgramme = programmes.find(programme => programme.videoUrl) || programmes[0];
-  const anyPlatformLive = live.status === 'live' || live.tiktokStatus === 'live';
+  const anyPlatformLive = live.status === 'live';
   const filtered = programmes.filter(p => (categoryFilter === 'ALL' || p.category === categoryFilter) && (p.title + p.category + p.description).toLowerCase().includes(query.toLowerCase()));
   useEffect(() => {
     if (selectedProgramme?._id) trackView('programme', selectedProgramme._id, selectedProgramme.title);
