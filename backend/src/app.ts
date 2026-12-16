@@ -7,7 +7,7 @@ import cookieParser from 'cookie-parser';
 import bcrypt from 'bcryptjs';
 import mongoose from 'mongoose';
 import { z } from 'zod';
-import { AnalyticsCounter, LiveBroadcast, NewsArticle, Programme, User } from './models.js';
+import { AnalyticsCounter, LiveBroadcast, NewsArticle, Programme, ProductionPlan, User } from './models.js';
 import { clearSessionCookie, issueSession, requireAuth, requireRoles, setSessionCookie, type StaffRole } from './auth.js';
 
 export const app = express();
@@ -64,6 +64,25 @@ const programmeSchema = z.object({
 
 // Public view tracking stores daily aggregate counters only. It never stores IPs,
 // account identifiers, cookies, or viewer-level histories.
+
+const productionPlanInputSchema = z.object({
+  episodeTitle: z.string().max(140).default(''),
+  presenter: z.string().max(100).default(''),
+  guests: z.string().max(240).default(''),
+  recordDate: z.string().max(10).default(''),
+  openingNotes: z.string().max(2500).default(''),
+  segments: z.array(z.object({
+    id: z.string().min(1).max(80),
+    title: z.string().max(120).default(''),
+    duration: z.number().min(0).max(240),
+    presenter: z.string().max(100).default(''),
+    cue: z.string().max(300).default(''),
+    notes: z.string().max(700).default('')
+  })).max(80).default([]),
+  checks: z.record(z.boolean()).default({}),
+  expectedUpdatedAt: z.string().datetime().nullable().optional()
+});
+
 const viewSchema = z.object({
   contentType: z.enum(['programme', 'news']),
   contentId: z.string().trim().min(1).max(80),
@@ -153,6 +172,39 @@ app.get('/api/news', async (_req, res) => {
 app.get('/api/schedule', async (_req, res) => {
   const items = await Programme.find({ status: 'published', scheduledAt: { $ne: null } }).sort({ scheduledAt: 1 }).select('title category scheduledAt');
   res.json({ items });
+});
+
+
+app.get('/api/admin/production-plans', requireAuth, requireRoles('admin', 'editor', 'producer', 'presenter'), async (_req, res) => {
+  const items = await ProductionPlan.find().sort({ updatedAt: -1 }).select('-updatedBy').lean();
+  res.json({ items: items.map(item => ({ ...item, programmeId: String(item.programmeId) })) });
+});
+app.put('/api/admin/production-plans/:programmeId', requireAuth, requireRoles('admin', 'editor', 'producer', 'presenter'), async (req, res) => {
+  if (!mongoose.isValidObjectId(req.params.programmeId)) return res.status(400).json({ error: 'Invalid programme ID.' });
+  const parsed = productionPlanInputSchema.safeParse(req.body);
+  if (!parsed.success) return res.status(400).json({ error: 'Production plan details are invalid.', details: parsed.error.flatten() });
+  const programme = await Programme.findById(req.params.programmeId).select('_id');
+  if (!programme) return res.status(404).json({ error: 'Programme not found.' });
+  const existing = await ProductionPlan.findOne({ programmeId: programme._id });
+  const expected = parsed.data.expectedUpdatedAt ?? null;
+  if ((existing?.updatedAt?.toISOString() ?? null) !== expected) {
+    return res.status(409).json({ error: 'This production plan was updated by another staff member. Refresh the latest version before saving.' });
+  }
+  const { expectedUpdatedAt: _expectedUpdatedAt, ...fields } = parsed.data;
+  try {
+    const item = await ProductionPlan.findOneAndUpdate(
+      { programmeId: programme._id },
+      { ...fields, updatedBy: req.staff!.id },
+      { new: true, upsert: true, runValidators: true, setDefaultsOnInsert: true }
+    ).select('-updatedBy').lean();
+    if (!item) return res.status(500).json({ error: 'Could not save production plan.' });
+    res.json({ item: { ...item, programmeId: String(item.programmeId) } });
+  } catch (error) {
+    if (typeof error === 'object' && error !== null && 'code' in error && (error as { code?: number }).code === 11000) {
+      return res.status(409).json({ error: 'Another staff member created this plan at the same time. Refresh the latest version.' });
+    }
+    throw error;
+  }
 });
 
 app.get('/api/admin/news', requireAuth, requireRoles('admin', 'editor', 'producer', 'presenter'), async (_req, res) => {
