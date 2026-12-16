@@ -199,7 +199,10 @@ app.get('/api/news', async (_req, res) => {
   res.json({ items });
 });
 app.get('/api/schedule', async (_req, res) => {
-  const items = await Programme.find({ status: 'published', scheduledAt: { $ne: null } }).sort({ scheduledAt: 1 }).select('title category scheduledAt');
+  const items = await Programme.find({
+    status: 'published',
+    scheduledAt: { $gte: new Date() }
+  }).sort({ scheduledAt: 1 }).limit(30).select('title category scheduledAt');
   res.json({ items });
 });
 
