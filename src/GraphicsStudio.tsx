@@ -20,7 +20,7 @@ export default function GraphicsStudio() {
   const [accent, setAccent] = useState('#d71920');
   const [notice, setNotice] = useState('');
 
-  useMemo(() => {
+  useEffect(() => {
     fetch((import.meta as ImportMeta & { env?: { VITE_API_URL?: string } }).env?.VITE_API_URL || '' + '/api/auth/me', { credentials: 'include' })
       .then(response => { if (!response.ok) throw new Error('Sign in required'); return response.json(); })
       .then(data => setAuthorized(['admin', 'editor', 'producer'].includes(data.user?.role)))
