@@ -8,7 +8,7 @@ import cookieParser from 'cookie-parser';
 import bcrypt from 'bcryptjs';
 import mongoose from 'mongoose';
 import { z } from 'zod';
-import { AnalyticsCounter, LiveBroadcast, NewsArticle, Programme, ProductionPlan, StaffAnnouncement, MediaAsset, NewsSubmission, User } from './models.js';
+import { AnalyticsCounter, LiveBroadcast, NewsArticle, Programme, ProductionPlan, StaffAnnouncement, StaffTask, MediaAsset, NewsSubmission, User } from './models.js';
 import { clearSessionCookie, issueSession, requireAuth, requireRoles, setSessionCookie, type StaffRole } from './auth.js';
 
 export const app = express();
@@ -98,6 +98,22 @@ const staffAnnouncementInputSchema = z.object({
   expiresAt: z.string().datetime().nullable().optional()
 });
 const staffAnnouncementUpdateSchema = z.object({ pinned: z.boolean().optional(), archived: z.boolean().optional() }).refine(value => Object.keys(value).length > 0);
+
+const staffTaskCreateSchema = z.object({
+  title: z.string().trim().min(3).max(140),
+  details: z.string().trim().max(1200).default(''),
+  category: z.enum(['Newsroom', 'Broadcast', 'Graphics', 'Production', 'Administration', 'Other']).default('Production'),
+  priority: z.enum(['low', 'normal', 'high']).default('normal'),
+  assignedToEmail: z.string().trim().email().max(180).or(z.literal('')).default(''),
+  dueAt: z.string().datetime().nullable().optional()
+});
+const staffTaskUpdateSchema = z.object({
+  status: z.enum(['todo', 'in_progress', 'done']).optional(),
+  assignedToEmail: z.string().trim().email().max(180).or(z.literal('')).optional(),
+  priority: z.enum(['low', 'normal', 'high']).optional(),
+  dueAt: z.string().datetime().nullable().optional()
+}).refine(value => Object.keys(value).length > 0);
+
 
 
 const mediaSignSchema = z.object({
@@ -313,6 +329,35 @@ app.post('/api/admin/media/complete', requireAuth, requireRoles('admin', 'editor
     createdBy: req.staff!.id
   }, { new: true, upsert: true, runValidators: true }).select('-createdBy');
   res.status(201).json({ item });
+});
+
+app.get('/api/admin/tasks', requireAuth, requireRoles('admin', 'editor', 'producer', 'presenter'), async (_req, res) => {
+  const items = await StaffTask.find({}).sort({ status: 1, dueAt: 1, createdAt: -1 }).lean();
+  res.json({ items });
+});
+app.post('/api/admin/tasks', requireAuth, requireRoles('admin', 'editor', 'producer'), async (req, res) => {
+  const parsed = staffTaskCreateSchema.safeParse(req.body);
+  if (!parsed.success) return res.status(400).json({ error: 'Task details are invalid.', details: parsed.error.flatten() });
+  const item = await StaffTask.create({ ...parsed.data, dueAt: parsed.data.dueAt ? new Date(parsed.data.dueAt) : null, createdByEmail: req.staff!.email });
+  res.status(201).json({ item });
+});
+app.patch('/api/admin/tasks/:id', requireAuth, requireRoles('admin', 'editor', 'producer', 'presenter'), async (req, res) => {
+  if (!mongoose.isValidObjectId(req.params.id)) return res.status(400).json({ error: 'Invalid task ID.' });
+  const parsed = staffTaskUpdateSchema.safeParse(req.body);
+  if (!parsed.success) return res.status(400).json({ error: 'Task update is invalid.' });
+  const existing = await StaffTask.findById(req.params.id);
+  if (!existing) return res.status(404).json({ error: 'Task not found.' });
+  const canManage = ['admin', 'editor', 'producer'].includes(req.staff!.role);
+  if (!canManage && existing.assignedToEmail !== req.staff!.email.toLowerCase()) return res.status(403).json({ error: 'You can update only tasks assigned to your staff account.' });
+  const patch = { ...parsed.data, ...(parsed.data.dueAt !== undefined ? { dueAt: parsed.data.dueAt ? new Date(parsed.data.dueAt) : null } : {}) };
+  const item = await StaffTask.findByIdAndUpdate(req.params.id, patch, { new: true, runValidators: true });
+  res.json({ item });
+});
+app.delete('/api/admin/tasks/:id', requireAuth, requireRoles('admin', 'editor', 'producer'), async (req, res) => {
+  if (!mongoose.isValidObjectId(req.params.id)) return res.status(400).json({ error: 'Invalid task ID.' });
+  const item = await StaffTask.findByIdAndDelete(req.params.id);
+  if (!item) return res.status(404).json({ error: 'Task not found.' });
+  res.status(204).end();
 });
 
 app.get('/api/admin/announcements', requireAuth, requireRoles('admin', 'editor', 'producer', 'presenter'), async (req, res) => {
