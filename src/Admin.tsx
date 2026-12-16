@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type FormEvent } from 'react';
 import Hls from 'hls.js';
 import ThemeToggle from './ThemeToggle';
 import StationOperations from './StationOperations';
-import { Activity, CalendarDays, Clapperboard, LayoutDashboard, LogOut, Menu, Plus, Radio, Settings, Video, X, LockKeyhole } from 'lucide-react';
+import { Activity, CalendarDays, Clapperboard, LayoutDashboard, LogOut, Menu, Plus, Radio, Settings, Video, X, LockKeyhole, Search } from 'lucide-react';
 
 type Staff = { email: string; role: 'admin' | 'editor' | 'producer' | 'presenter' };
 type StaffAccount = { _id: string; email: string; role: 'admin' | 'editor' | 'producer' | 'presenter'; active: boolean };
