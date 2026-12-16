@@ -37,9 +37,9 @@ export default function EntertainmentDesk() {
     <header style={{ background: '#090a0d', color: '#fff', padding: '22px clamp(18px,5vw,64px) 54px' }}>
       <div style={{ maxWidth: 1200, margin: '0 auto' }}>
         <a href="/" style={{ display: 'inline-flex', gap: 8, alignItems: 'center', color: '#d2d2d2', textDecoration: 'none', marginBottom: 42 }}><ArrowLeft size={17}/> CAT CPN TV</a>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10, color: '#bdbdbd', fontSize: 12, fontWeight: 800, letterSpacing: 2 }}><Clapperboard size={19}/> CAT CPN TV · EDUCATION</div>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10, color: '#bdbdbd', fontSize: 12, fontWeight: 800, letterSpacing: 2 }}><Clapperboard size={19}/> CAT CPN TV · ENTERTAINMENT</div>
         <h1 style={{ fontSize: 'clamp(42px,8vw,82px)', lineHeight: 0.98, letterSpacing: '-3px', margin: '18px 0' }}>Watch.<br/><span style={{ color: '#bdbdbd' }}>Feel the moment.</span></h1>
-        <p style={{ maxWidth: 650, color: '#c4c5c8', lineHeight: 1.7, fontSize: 16 }}>Entertainmental reporting, learning programmes and useful ideas from CAT CPN TV. Explore published content selected by our newsroom.</p>
+        <p style={{ maxWidth: 650, color: '#c4c5c8', lineHeight: 1.7, fontSize: 16 }}>Entertainment reporting, music, culture and programmes from CAT CPN TV. Explore published content selected by our newsroom.</p>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, marginTop: 24 }}>
           <a href="/guide" style={{ background: '#fff', color: '#111', padding: '12px 17px', borderRadius: 6, fontWeight: 800, textDecoration: 'none', display: 'inline-flex', gap: 8, alignItems: 'center' }}><CalendarDays size={16}/> TV Guide</a>
           <a href="/reporter" style={{ border: '1px solid #777', color: '#fff', padding: '12px 17px', borderRadius: 6, fontWeight: 700, textDecoration: 'none' }}>Submit an entertainment story</a>
@@ -54,7 +54,7 @@ export default function EntertainmentDesk() {
       {loading ? <p>Loading entertainment coverage…</p> : error ? <p role="status">{error}</p> : sortedStories.length ? <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%,290px),1fr))', gap: 20 }}>
         {sortedStories.map(story => <article key={story._id} style={{ background: '#fff', border: '1px solid #e2e2df', borderRadius: 10, overflow: 'hidden' }}>
           {safeImage(story.imageUrl) ? <img src={safeImage(story.imageUrl)} alt="" loading="lazy" style={{ width: '100%', aspectRatio: '16/9', objectFit: 'cover' }}/> : <div style={{ aspectRatio: '16/9', display: 'grid', placeItems: 'center', background: '#e8e8e5' }}><Film size={38} color="#777"/></div>}
-          <div style={{ padding: 18 }}><div style={{ color: '#666', fontSize: 11, fontWeight: 800, letterSpacing: 1 }}>EDUCATION{story.publishedAt ? ' · ' + new Date(story.publishedAt).toLocaleDateString() : ''}</div><h3 style={{ fontSize: 21, lineHeight: 1.25, margin: '10px 0' }}>{story.title}</h3><p style={{ color: '#555', lineHeight: 1.6 }}>{story.summary}</p><button type="button" onClick={() => setSelected(story)} style={{ border: 0, background: 'transparent', padding: 0, fontWeight: 800, cursor: 'pointer' }}>Read story →</button></div>
+          <div style={{ padding: 18 }}><div style={{ color: '#666', fontSize: 11, fontWeight: 800, letterSpacing: 1 }}>ENTERTAINMENT{story.publishedAt ? ' · ' + new Date(story.publishedAt).toLocaleDateString() : ''}</div><h3 style={{ fontSize: 21, lineHeight: 1.25, margin: '10px 0' }}>{story.title}</h3><p style={{ color: '#555', lineHeight: 1.6 }}>{story.summary}</p><button type="button" onClick={() => setSelected(story)} style={{ border: 0, background: 'transparent', padding: 0, fontWeight: 800, cursor: 'pointer' }}>Read story →</button></div>
         </article>)}
       </div> : <div style={{ background: '#fff', border: '1px dashed #ccc', borderRadius: 10, padding: 32, textAlign: 'center' }}><Film size={30} color="#777"/><h3>Entertainment stories are coming soon</h3><p style={{ color: '#666' }}>Published entertainment stories from the CAT CPN TV newsroom will appear here.</p></div>}
       <section style={{ marginTop: 52 }}>
@@ -65,7 +65,7 @@ export default function EntertainmentDesk() {
           </article>)}
         </div> : <p style={{ color: '#666' }}>Entertainment programmes will appear here when published in the station content manager.</p>}
       </section>
-      <p style={{ color: '#777', fontSize: 12, lineHeight: 1.6, marginTop: 36 }}>Entertainmental material should be reviewed for accuracy, clearly identify its sources where appropriate, and respect the rights of creators and contributors.</p>
+      <p style={{ color: '#777', fontSize: 12, lineHeight: 1.6, marginTop: 36 }}>Entertainment coverage should be accurate, respect performers and contributors, and use music, images and video only with appropriate permission.</p>
     </div>
     {selected && <div role="dialog" aria-modal="true" aria-label={selected.title} onMouseDown={event => { if (event.target === event.currentTarget) setSelected(null); }} style={{ position: 'fixed', inset: 0, zIndex: 1000, background: '#000b', display: 'grid', placeItems: 'center', padding: 16 }}>
       <article style={{ width: 'min(760px,100%)', maxHeight: '90vh', overflow: 'auto', background: '#fff', color: '#111', borderRadius: 10, padding: 'clamp(18px,4vw,32px)' }}>
