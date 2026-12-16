@@ -88,3 +88,18 @@ const productionPlanSchema = new Schema({
 }, { timestamps: true });
 export type ProductionPlanDocument = InferSchemaType<typeof productionPlanSchema> & mongoose.Document;
 export const ProductionPlan = mongoose.models.ProductionPlan || mongoose.model('ProductionPlan', productionPlanSchema);
+
+
+// Private staff announcements shared across station devices.
+const staffAnnouncementSchema = new Schema({
+  title: { type: String, required: true, trim: true, maxlength: 120 },
+  body: { type: String, required: true, trim: true, maxlength: 3000 },
+  priority: { type: String, enum: ['normal', 'important', 'urgent'], default: 'normal' },
+  audience: { type: String, enum: ['all', 'admin', 'editor', 'producer', 'presenter'], default: 'all' },
+  expiresAt: { type: Date, default: null },
+  pinned: { type: Boolean, default: false },
+  archived: { type: Boolean, default: false },
+  createdBy: { type: Schema.Types.ObjectId, ref: 'User', required: true }
+}, { timestamps: true });
+staffAnnouncementSchema.index({ archived: 1, pinned: -1, createdAt: -1 });
+export const StaffAnnouncement = mongoose.models.StaffAnnouncement || mongoose.model('StaffAnnouncement', staffAnnouncementSchema);
