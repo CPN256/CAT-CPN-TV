@@ -25,7 +25,7 @@ export default function BusinessTechDesk() {
       fetch(API + '/api/videos').then(response => { if (!response.ok) throw new Error('Programme service unavailable'); return response.json(); })
     ]).then(([newsData, videoData]) => {
       setStories((Array.isArray(newsData.items) ? newsData.items : []).filter((item: BusinessTechStory) => ['business','technology','science','innovation'].includes(item.category?.toLowerCase())));
-      setProgrammes((Array.isArray(videoData.items) ? videoData.items : []).filter((item: BusinessTechProgramme) => item.['business','technology','science','innovation'].includes(category?.toLowerCase()) && (!item.contentType || item.contentType === 'programme')));
+      setProgrammes((Array.isArray(videoData.items) ? videoData.items : []).filter((item: BusinessTechProgramme) => ['business','technology','science','innovation'].includes(item.category?.toLowerCase()) && (!item.contentType || item.contentType === 'programme')));
     }).catch(() => setError('The Business & Technology desk is temporarily unavailable. Please try again.'))
       .finally(() => setLoading(false));
   };
@@ -37,12 +37,12 @@ export default function BusinessTechDesk() {
     <header style={{ background: '#090a0d', color: '#fff', padding: '22px clamp(18px,5vw,64px) 54px' }}>
       <div style={{ maxWidth: 1200, margin: '0 auto' }}>
         <a href="/" style={{ display: 'inline-flex', gap: 8, alignItems: 'center', color: '#d2d2d2', textDecoration: 'none', marginBottom: 42 }}><ArrowLeft size={17}/> CAT CPN TV</a>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10, color: '#bdbdbd', fontSize: 12, fontWeight: 800, letterSpacing: 2 }}><Cpu size={19}/> CAT CPN TV · EDUCATION</div>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10, color: '#bdbdbd', fontSize: 12, fontWeight: 800, letterSpacing: 2 }}><Cpu size={19}/> CAT CPN TV · BUSINESS & TECHNOLOGY</div>
         <h1 style={{ fontSize: 'clamp(42px,8vw,82px)', lineHeight: 0.98, letterSpacing: '-3px', margin: '18px 0' }}>Learn.<br/><span style={{ color: '#bdbdbd' }}>Explore more.</span></h1>
         <p style={{ maxWidth: 650, color: '#c4c5c8', lineHeight: 1.7, fontSize: 16 }}>Business reporting, technology, science and innovation coverage from CAT CPN TV. Explore published stories and programmes selected by our newsroom.</p>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, marginTop: 24 }}>
           <a href="/guide" style={{ background: '#fff', color: '#111', padding: '12px 17px', borderRadius: 6, fontWeight: 800, textDecoration: 'none', display: 'inline-flex', gap: 8, alignItems: 'center' }}><CalendarDays size={16}/> TV Guide</a>
-          <a href="/reporter" style={{ border: '1px solid #777', color: '#fff', padding: '12px 17px', borderRadius: 6, fontWeight: 700, textDecoration: 'none' }}>Submit an business-tech story</a>
+          <a href="/reporter" style={{ border: '1px solid #777', color: '#fff', padding: '12px 17px', borderRadius: 6, fontWeight: 700, textDecoration: 'none' }}>Submit a business or technology story</a>
         </div>
       </div>
     </header>
@@ -61,15 +61,15 @@ export default function BusinessTechDesk() {
         <div style={{ color: '#666', fontSize: 11, letterSpacing: 2, fontWeight: 800 }}>DISCOVER & INNOVATE</div><h2 style={{ fontSize: 30, margin: '7px 0 20px' }}>Business & Technology programmes</h2>
         {programmes.length ? <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%,260px),1fr))', gap: 16 }}>
           {programmes.map((item, index) => <article key={item._id || item.title + index} style={{ background: '#fff', border: '1px solid #e2e2df', borderRadius: 10, padding: 18 }}>
-            <div style={{ display: 'flex', gap: 10, alignItems: 'center', color: '#666' }}><Tv2 size={18}/><span style={{ fontSize: 11, fontWeight: 800, letterSpacing: 1 }}>EDUCATION PROGRAMME</span></div><h3 style={{ fontSize: 20 }}>{item.title}</h3><p style={{ color: '#555', lineHeight: 1.6 }}>{item.description || 'A CAT CPN TV Business & Technology programme.'}</p>{item.scheduledAt && <p style={{ color: '#666', fontSize: 13 }}>{new Date(item.scheduledAt).toLocaleString()}</p>}<a href="/vod" style={{ color: '#111', fontWeight: 800 }}>Explore On Demand →</a>
+            <div style={{ display: 'flex', gap: 10, alignItems: 'center', color: '#666' }}><Tv2 size={18}/><span style={{ fontSize: 11, fontWeight: 800, letterSpacing: 1 }}>BUSINESS & TECHNOLOGY PROGRAMME</span></div><h3 style={{ fontSize: 20 }}>{item.title}</h3><p style={{ color: '#555', lineHeight: 1.6 }}>{item.description || 'A CAT CPN TV Business & Technology programme.'}</p>{item.scheduledAt && <p style={{ color: '#666', fontSize: 13 }}>{new Date(item.scheduledAt).toLocaleString()}</p>}<a href="/vod" style={{ color: '#111', fontWeight: 800 }}>Explore On Demand →</a>
           </article>)}
         </div> : <p style={{ color: '#666' }}>Business & Technology programmes will appear here when published in the station content manager.</p>}
       </section>
-      <p style={{ color: '#777', fontSize: 12, lineHeight: 1.6, marginTop: 36 }}>Business & Technologyal material should be reviewed for accuracy, clearly identify its sources where appropriate, and respect the rights of creators and contributors.</p>
+      <p style={{ color: '#777', fontSize: 12, lineHeight: 1.6, marginTop: 36 }}>Verify business and technology claims with reliable sources, clearly distinguish reporting from opinion, and respect creators' rights.</p>
     </div>
     {selected && <div role="dialog" aria-modal="true" aria-label={selected.title} onMouseDown={event => { if (event.target === event.currentTarget) setSelected(null); }} style={{ position: 'fixed', inset: 0, zIndex: 1000, background: '#000b', display: 'grid', placeItems: 'center', padding: 16 }}>
       <article style={{ width: 'min(760px,100%)', maxHeight: '90vh', overflow: 'auto', background: '#fff', color: '#111', borderRadius: 10, padding: 'clamp(18px,4vw,32px)' }}>
-        <button type="button" onClick={() => setSelected(null)} style={{ float: 'right', border: '1px solid #ccc', borderRadius: 6, padding: '7px 12px', background: '#fff' }}>Close</button><div style={{ color: '#666', fontSize: 11, fontWeight: 800, letterSpacing: 1 }}>CAT CPN TV · EDUCATION</div><h2 style={{ fontSize: 30, lineHeight: 1.2 }}>{selected.title}</h2><p style={{ color: '#666' }}>{selected.publishedAt ? new Date(selected.publishedAt).toLocaleDateString() : ''}</p><div style={{ whiteSpace: 'pre-wrap', lineHeight: 1.75 }}>{selected.content}</div>
+        <button type="button" onClick={() => setSelected(null)} style={{ float: 'right', border: '1px solid #ccc', borderRadius: 6, padding: '7px 12px', background: '#fff' }}>Close</button><div style={{ color: '#666', fontSize: 11, fontWeight: 800, letterSpacing: 1 }}>CAT CPN TV · BUSINESS & TECHNOLOGY</div><h2 style={{ fontSize: 30, lineHeight: 1.2 }}>{selected.title}</h2><p style={{ color: '#666' }}>{selected.publishedAt ? new Date(selected.publishedAt).toLocaleDateString() : ''}</p><div style={{ whiteSpace: 'pre-wrap', lineHeight: 1.75 }}>{selected.content}</div>
       </article>
     </div>}
   </main>;
