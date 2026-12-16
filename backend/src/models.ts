@@ -3,7 +3,7 @@ import mongoose, { Schema, type InferSchemaType } from 'mongoose';
 const userSchema = new Schema({
   email: { type: String, required: true, unique: true, lowercase: true, trim: true },
   passwordHash: { type: String, required: true, select: false },
-  role: { type: String, enum: ['admin', 'editor', 'producer', 'presenter'], required: true, default: 'editor' },
+  role: { type: String, enum: ['admin', 'editor', 'producer', 'presenter', 'reporter'], required: true, default: 'editor' },
   active: { type: Boolean, default: true }
 }, { timestamps: true });
 
@@ -116,3 +116,39 @@ const mediaAssetSchema = new Schema({
   createdBy: { type: Schema.Types.ObjectId, ref: 'User', required: true }
 }, { timestamps: true });
 export const MediaAsset = mongoose.models.MediaAsset || mongoose.model('MediaAsset', mediaAssetSchema);
+
+
+// Private field-report submissions. These records are never exposed by the public news API.
+const submissionAttachmentSchema = new Schema({
+  publicId: { type: String, required: true, maxlength: 220 },
+  secureUrl: { type: String, required: true },
+  resourceType: { type: String, enum: ['image', 'video'], required: true },
+  caption: { type: String, trim: true, maxlength: 240, default: '' },
+  credit: { type: String, trim: true, maxlength: 160, default: '' }
+}, { _id: false });
+const submissionDecisionSchema = new Schema({
+  status: { type: String, enum: ['submitted', 'in_review', 'changes_requested', 'approved', 'rejected'], required: true },
+  note: { type: String, trim: true, maxlength: 1200, default: '' },
+  decidedBy: { type: Schema.Types.ObjectId, ref: 'User', required: true },
+  decidedAt: { type: Date, required: true, default: Date.now }
+}, { _id: false });
+const newsSubmissionSchema = new Schema({
+  title: { type: String, required: true, trim: true, maxlength: 150 },
+  category: { type: String, required: true, enum: ['News', 'Business', 'Technology', 'Sports', 'Culture', 'Entertainment', 'Community', 'Other'], default: 'News' },
+  summary: { type: String, trim: true, maxlength: 280, default: '' },
+  draftContent: { type: String, trim: true, maxlength: 12000, default: '' },
+  locationLabel: { type: String, trim: true, maxlength: 160, default: '' },
+  eventDate: { type: Date, default: null },
+  sourceNotes: { type: String, trim: true, maxlength: 3000, default: '' },
+  sourceLinks: { type: [String], default: [] },
+  attachments: { type: [submissionAttachmentSchema], default: [] },
+  reporterId: { type: Schema.Types.ObjectId, ref: 'User', required: true, index: true },
+  status: { type: String, enum: ['draft', 'submitted', 'in_review', 'changes_requested', 'approved', 'rejected'], default: 'draft', index: true },
+  editorNotes: { type: String, trim: true, maxlength: 1200, default: '' },
+  reviewedBy: { type: Schema.Types.ObjectId, ref: 'User', default: null },
+  reviewedAt: { type: Date, default: null },
+  decisionHistory: { type: [submissionDecisionSchema], default: [] }
+}, { timestamps: true });
+newsSubmissionSchema.index({ status: 1, updatedAt: -1 });
+export type NewsSubmissionDocument = InferSchemaType<typeof newsSubmissionSchema> & mongoose.Document;
+export const NewsSubmission = mongoose.models.NewsSubmission || mongoose.model('NewsSubmission', newsSubmissionSchema);
