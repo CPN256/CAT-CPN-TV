@@ -508,7 +508,7 @@ body,.site-shell,.admin-shell{background:#090909;color:#f7f7f7}
 .production-intro{max-width:620px;margin:8px 0 0;color:var(--muted);font-size:12px;line-height:1.65}
 .production-workspace .admin-panel-heading h2{display:flex;align-items:center;gap:9px}
 .production-workspace .admin-panel-heading h2 svg,.production-section-head h3 svg{color:#60a5fa}
-.production-toolbar{display:grid;grid-template-columns:minmax(0,1fr) minmax(180px,260px);gap:16px;align-items:end;margin:20px 0 10px}
+.production-toolbar{display:grid;grid-template-columns:minmax(0,1fr) minmax(180px,260px) auto;gap:16px;align-items:end;margin:20px 0 10px}
 .production-toolbar>label,.production-form-grid label,.production-segment-fields label{display:grid;gap:7px;color:var(--muted);font-size:11px;font-weight:700}
 .production-toolbar select,.production-form-grid input,.production-form-grid textarea,.production-segment-fields input,.production-segment-fields textarea{width:100%;min-width:0;padding:11px 12px;border:1px solid var(--line);border-radius:6px;background:#111a2a;color:#edf2fa;font:inherit;font-size:12px}
 .production-progress{display:grid;grid-template-columns:1fr auto;gap:7px;align-items:center}
