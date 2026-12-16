@@ -642,3 +642,50 @@ body,.site-shell,.admin-shell{background:#090909;color:#f7f7f7}
 .schedule-view-switch button{border:1px solid var(--line);border-radius:5px;background:#101a2a;color:#aab8ce;padding:9px 13px;font:600 10px Manrope;cursor:pointer}
 .schedule-view-switch button.active{border-color:#b6404a;background:#351923;color:#fff}
 .schedule-view-switch button:focus-visible{outline:2px solid #91b5ff;outline-offset:3px}
+
+/* Dual-platform broadcast controls */
+.platform-setup-card {
+  display: grid;
+  gap: 14px;
+  padding: 16px;
+  border: 1px solid var(--border, rgba(255,255,255,.14));
+  border-radius: 14px;
+  background: rgba(255,255,255,.025);
+}
+.platform-setup-heading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.platform-setup-heading > div { flex: 1; min-width: 0; }
+.platform-setup-heading h3 { margin: 3px 0; }
+.platform-setup-heading p { margin: 0; color: var(--muted, #9aa3b2); font-size: .88rem; }
+.platform-mark {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  flex: 0 0 42px;
+  border-radius: 12px;
+  font-size: 1.35rem;
+  font-weight: 800;
+}
+.youtube-mark { color: #fff; background: #e62117; }
+.tiktok-mark { color: #fff; background: #171717; border: 1px solid rgba(255,255,255,.2); }
+.platform-quick-links { display: flex; flex-wrap: wrap; gap: 9px; }
+.platform-status-note {
+  padding: 11px 12px;
+  border-radius: 9px;
+  background: rgba(255,255,255,.045);
+  color: var(--muted, #9aa3b2);
+  font-size: .88rem;
+  line-height: 1.5;
+}
+.platform-status-note b { color: var(--text, inherit); }
+@media (max-width: 560px) {
+  .platform-setup-card { padding: 12px; }
+  .platform-setup-heading { align-items: flex-start; flex-wrap: wrap; }
+  .platform-setup-heading > .admin-status { margin-left: 54px; }
+  .platform-quick-links > a { flex: 1 1 100%; justify-content: center; text-align: center; }
+}
+
