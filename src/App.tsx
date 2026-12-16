@@ -245,7 +245,7 @@ export default function App() {
               <h3>YouTube LIVE</h3>
               <p>{live.status === 'live' ? 'The public broadcast is configured. Watch in the player above or open the YouTube stream.' : 'The main CAT CPN TV broadcast is currently offline. Follow the channel for programme announcements.'}</p>
             </div>
-            <a className="platform-live-link" href={live.status === 'live' ? live.playbackUrl : 'https://www.youtube.com/@cat-cpntv'} target="_blank" rel="noreferrer">{live.status === 'live' ? 'Open YouTube broadcast' : 'Follow on YouTube'} <ChevronRight size={15}/></a>
+            <span className="platform-live-link platform-inline-note">{live.status === 'live' ? 'Watch in the CAT CPN TV player above' : 'YouTube player will appear here when the channel is live'}</span>
           </article>
           <article className="platform-live-card tiktok-platform">
             <div className="platform-live-icon"><Music2 size={22}/></div>
@@ -254,7 +254,7 @@ export default function App() {
               <h3>TikTok LIVE</h3>
               <p>{live.tiktokStatus === 'live' ? 'A public TikTok LIVE destination has been added. Open TikTok to watch; availability is controlled by TikTok.' : 'No public TikTok LIVE link is currently announced. Follow CAT CPN for short clips and LIVE announcements.'}</p>
             </div>
-            <a className="platform-live-link" href={live.tiktokStatus === 'live' && isTikTokLiveUrl(live.tiktokUrl) ? live.tiktokUrl! : 'https://www.tiktok.com/@catphoenix3'} target="_blank" rel="noreferrer">{live.tiktokStatus === 'live' ? 'Open TikTok LIVE' : 'Follow on TikTok'} <ChevronRight size={15}/></a>
+            <span className="platform-live-link platform-inline-note">{live.tiktokStatus === 'live' ? 'TikTok LIVE link received · in-site LIVE player is not currently supported by TikTok' : 'TikTok LIVE will be shown here if an official embeddable player becomes available'}</span>
           </article>
         </div>
       </section>
