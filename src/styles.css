@@ -469,3 +469,35 @@ body,.site-shell,.admin-shell{background:#090909;color:#f7f7f7}
 :root[data-theme="light"] .advertising-metrics b{color:#2563eb}
 :root[data-theme="light"] .advertising-form input,:root[data-theme="light"] .advertising-form select,:root[data-theme="light"] .advertising-form textarea,:root[data-theme="light"] .advertising-list-head select,:root[data-theme="light"] .advertising-campaign-main select{background:#f8fafc;color:#17243a;border-color:#cbd5e1}
 @media(max-width:640px){.advertising-metrics{gap:7px}.advertising-metrics>div{display:grid;justify-items:start;padding:10px}.advertising-metrics span{font-size:8px}.advertising-metrics b{font-size:19px}.advertising-form-grid{grid-template-columns:1fr}.advertising-notes{grid-column:auto}.advertising-list-head{align-items:flex-start;flex-direction:column}.advertising-list-head label{width:100%;justify-content:space-between}.advertising-list-head select{flex:1}.advertising-campaign-main{flex-direction:column}.advertising-campaign-main label{width:100%}.advertising-campaign-main select{width:100%}}
+
+
+/* Media library asset catalogue */
+.media-library{margin-top:22px}
+.media-library .admin-panel-heading h2{display:flex;align-items:center;gap:9px}
+.media-library .admin-panel-heading h2 svg{color:#60a5fa}
+.media-library-intro{margin:8px 0 0;color:var(--muted);font-size:12px;line-height:1.6}
+.media-library-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:17px 0}
+.media-library-metrics>div{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;border:1px solid var(--line);border-radius:7px;background:#111a2a}
+.media-library-metrics span{color:var(--muted);font-size:9px;font-weight:800;letter-spacing:.1em}
+.media-library-metrics b{color:#60a5fa;font-size:21px}
+.media-library-toolbar{display:flex;gap:10px;margin:15px 0}
+.media-library-toolbar label{display:flex;align-items:center;gap:8px;flex:1;padding:0 11px;border:1px solid var(--line);border-radius:6px;color:var(--muted)}
+.media-library-toolbar input,.media-library-toolbar select{width:100%;min-width:0;padding:10px 0;border:0;outline:0;background:transparent;color:var(--text);font:inherit;font-size:12px}
+.media-library-toolbar select{width:auto;min-width:145px;padding:10px;border:1px solid var(--line);border-radius:6px;background:#111a2a}
+.media-library-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}
+.media-library-card{overflow:hidden;border:1px solid var(--line);border-radius:8px;background:var(--surface,#101a2a)}
+.media-library-thumb{position:relative;display:grid;place-items:center;aspect-ratio:16/9;background:#0b1220}
+.media-library-thumb>img{width:100%;height:100%;object-fit:cover}
+.media-library-thumb>.admin-status{position:absolute;top:8px;right:8px}
+.media-library-placeholder{display:grid;justify-items:center;gap:6px;color:#8292aa;font-size:10px}
+.media-library-card-body{padding:12px}
+.media-library-card-body h3{margin:5px 0 11px;color:var(--text);font-size:13px;line-height:1.4}
+.media-library-links{display:grid;gap:8px}
+.media-library-links a{display:flex;align-items:center;gap:6px;color:#60a5fa;font-size:11px;text-decoration:none}
+.media-library-links a:hover{text-decoration:underline}
+.media-missing{color:var(--muted);font-size:10px}
+.media-library-note{margin:15px 0 0;color:var(--muted);font-size:10px;line-height:1.65}
+:root[data-theme="light"] .media-library-metrics>div,:root[data-theme="light"] .media-library-card{background:#fff;border-color:#dbe3ef}
+:root[data-theme="light"] .media-library-toolbar select{background:#f8fafc;color:#17243a;border-color:#cbd5e1}
+@media(max-width:900px){.media-library-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:580px){.media-library-grid{grid-template-columns:1fr}.media-library-metrics{gap:7px}.media-library-metrics>div{display:grid;justify-items:start;padding:9px}.media-library-metrics span{font-size:8px}.media-library-metrics b{font-size:19px}.media-library-toolbar{flex-direction:column}.media-library-toolbar select{width:100%}}
