@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import Admin from './Admin';
 import EditorialSections from './EditorialSections';
 import ThemeToggle from './ThemeToggle';
+import { PartnershipSection, SocialChannels } from './StationOperations';
 import { Play, Radio, Menu, Search, Clock3, Globe2, Tv2, ChevronRight, X, Film, Newspaper, Trophy, GraduationCap, Music2 } from 'lucide-react';
 import Hls from 'hls.js';
 
@@ -234,7 +235,9 @@ export default function App() {
       </section>
       <section className="section newsroom-section" id="news"><div className="section-heading"><div><div className="eyebrow"><span className="eyebrow-line"/> THE LATEST</div><h2>News from <em>our newsroom.</em></h2><p className="programme-source-note">Stories published by CAT CPN TV.</p></div></div>{news.length > 0 ? <div className="public-news-grid">{news.map(article => <article className="public-news-card" key={article._id}>{safeMediaUrl(article.imageUrl) && <img src={safeMediaUrl(article.imageUrl)} alt="" loading="lazy"/>}<div className="public-news-meta">{article.category}{article.publishedAt && <span>{new Date(article.publishedAt).toLocaleDateString()}</span>}</div><h3>{article.title}</h3><p>{article.summary}</p><details><summary>Read story</summary><div className="public-news-content">{article.content}</div></details></article>)}</div> : <p className="empty-state">No news articles have been published yet. Check back soon.</p>}</section>
       <section className="schedule-band" id="schedule"><div className="schedule-icon"><Tv2 size={25}/></div><div className="schedule-content"><span className="muted-label">THE CAT CPN TV CHANNEL GUIDE</span><h2>What’s coming up</h2><p>Browse upcoming broadcasts and plan what to watch next. All times are East Africa Time (Uganda · UTC+3).</p>{schedule.length > 0 ? <div className="public-schedule-list">{schedule.map((item, index) => <div className="schedule-entry" key={item.title + item.scheduledAt}>{(index === 0 || scheduleDay(schedule[index - 1].scheduledAt) !== scheduleDay(item.scheduledAt)) && <h3 className="schedule-day-heading">{scheduleDay(item.scheduledAt)}</h3>}<article className="public-schedule-item"><time className="public-schedule-date" dateTime={item.scheduledAt}>{scheduleClock(item.scheduledAt)}</time><div><b>{item.title}</b><span>{item.category} · {scheduleDate(item.scheduledAt)}</span></div></article></div>)}</div> : <p className="schedule-placeholder">No upcoming programmes have been scheduled yet. Check back soon.</p>}</div><a className="schedule-note" href="#shows">EXPLORE PROGRAMMES <ChevronRight size={17}/></a></section>
+      <PartnershipSection />
       <section className="about-section section" id="about"><div className="eyebrow"><span className="eyebrow-line"/> OUR MISSION</div><h2>A wider view.<br/><em>A world of voices.</em></h2><p>CAT CPN TV is an independent digital television project built to connect audiences through informative, creative and entertaining programmes. Made in Uganda. Made for a worldwide audience.</p><div className="about-stats"><div><strong>ON DEMAND</strong><span>Recorded programmes</span></div><div><strong>GLOBAL</strong><span>Our audience</span></div><div><strong>UGANDA</strong><span>Our home</span></div></div></section>
+      <SocialChannels />
       <section className="contact-section section" id="contact">
         <div className="contact-card">
           <div className="contact-copy">
