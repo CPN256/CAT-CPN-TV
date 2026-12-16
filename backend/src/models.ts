@@ -147,6 +147,7 @@ const newsSubmissionSchema = new Schema({
   editorNotes: { type: String, trim: true, maxlength: 1200, default: '' },
   reviewedBy: { type: Schema.Types.ObjectId, ref: 'User', default: null },
   reviewedAt: { type: Date, default: null },
+  articleId: { type: Schema.Types.ObjectId, ref: 'NewsArticle', default: null },
   decisionHistory: { type: [submissionDecisionSchema], default: [] }
 }, { timestamps: true });
 newsSubmissionSchema.index({ status: 1, updatedAt: -1 });
