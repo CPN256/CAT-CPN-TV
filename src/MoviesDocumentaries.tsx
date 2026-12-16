@@ -5,7 +5,6 @@ import Hls from 'hls.js';
 type Episode = {
   _id?: string;
   contentType?: 'programme' | 'movie' | 'documentary';
-  contentType?: 'programme' | 'movie' | 'documentary';
   title: string;
   category: string;
   description?: string;
