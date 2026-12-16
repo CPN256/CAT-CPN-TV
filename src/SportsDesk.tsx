@@ -34,7 +34,7 @@ export default function SportsDesk() {
 
   const sortedStories = useMemo(() => [...stories].sort((a, b) => new Date(b.publishedAt || 0).getTime() - new Date(a.publishedAt || 0).getTime()), [stories]);
 
-  return <main style={{ minHeight: '100vh', background: '#f5f5f3', color: '#111', fontFamily: 'inherit' }}>
+  return <main className="section-page sports-page" style={{ minHeight: '100vh', background: '#f5f5f3', color: '#111', fontFamily: 'inherit' }}>
     <header style={{ background: '#090a0d', color: '#fff', padding: '22px clamp(18px,5vw,64px) 54px' }}>
       <div style={{ maxWidth: 1200, margin: '0 auto' }}>
         <a href="/" style={{ display: 'inline-flex', gap: 8, alignItems: 'center', color: '#d2d2d2', textDecoration: 'none', marginBottom: 42 }}><ArrowLeft size={17}/> CAT CPN TV</a>
