@@ -52,3 +52,29 @@ export default function StationOperations() {
     <div className="station-standby"><RadioTower size={20}/><div><b>Standby and incident procedure</b><p>If a stream fails, stop announcing it as live, return the public channel to OFFLINE in Live broadcast settings, and publish an update only after the producer verifies the replacement stream.</p></div></div>
   </section>;
 }
+
+
+const socialDestinations = [
+  { name: 'WhatsApp', detail: 'Messages and enquiries', icon: 'WA', href: '' },
+  { name: 'TikTok', detail: 'Short clips and LIVE updates', icon: 'TT', href: '' },
+  { name: 'YouTube', detail: 'Programmes and live broadcasts', icon: 'YT', href: 'https://www.youtube.com/@cat-cpntv' },
+  { name: 'Facebook', detail: 'News and community updates', icon: 'f', href: '' },
+  { name: 'Instagram', detail: 'Behind the scenes and highlights', icon: 'IG', href: '' },
+  { name: 'X', detail: 'Breaking updates and announcements', icon: '𝕏', href: '' },
+  { name: 'LinkedIn', detail: 'Professional and business updates', icon: 'in', href: '' },
+  { name: 'Telegram', detail: 'Channel announcements', icon: 'TG', href: '' },
+];
+
+export function SocialChannels() {
+  return <section className="section social-channels-section" id="social">
+    <div className="section-heading"><div><div className="eyebrow"><span className="eyebrow-line"/> FOLLOW THE NETWORK</div><h2>CAT CPN TV <em>across your platforms.</em></h2><p className="programme-source-note">Follow our official channels for programmes, news, clips and station announcements. Only verified links are clickable.</p></div></div>
+    <div className="social-channel-grid">
+      {socialDestinations.map(channel => <div className={channel.href ? 'social-channel-card is-linked' : 'social-channel-card is-pending'} key={channel.name}>
+        <span className={'social-channel-icon social-icon-' + channel.name.toLowerCase().replace(/[^a-z]/g, '')}>{channel.icon}</span>
+        <span className="social-channel-copy"><b>{channel.name}</b><small>{channel.detail}</small></span>
+        {channel.href ? <a href={channel.href} target="_blank" rel="noreferrer" aria-label={'Open official CAT CPN TV ' + channel.name}>Visit <span aria-hidden="true">↗</span></a> : <span className="social-pending-label">Link to be added</span>}
+      </div>)}
+    </div>
+    <p className="social-channel-note">CAT CPN TV's YouTube channel is linked above. WhatsApp, TikTok, Facebook, Instagram, X, LinkedIn and Telegram will be activated when their official public links are confirmed.</p>
+  </section>;
+}
