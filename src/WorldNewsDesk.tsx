@@ -42,7 +42,7 @@ export default function WorldNewsDesk() {
         <p style={{ maxWidth: 650, color: '#c4c5c8', lineHeight: 1.7, fontSize: 16 }}>International and regional reporting from Uganda, Africa and around the world. Explore verified stories and programmes published by the CAT CPN TV newsroom.</p>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, marginTop: 24 }}>
           <a href="/guide" style={{ background: '#fff', color: '#111', padding: '12px 17px', borderRadius: 6, fontWeight: 800, textDecoration: 'none', display: 'inline-flex', gap: 8, alignItems: 'center' }}><CalendarDays size={16}/> TV Guide</a>
-          <a href="/reporter" style={{ border: '1px solid #777', color: '#fff', padding: '12px 17px', borderRadius: 6, fontWeight: 700, textDecoration: 'none' }}>Submit an world-news story</a>
+          <a href="/reporter" style={{ border: '1px solid #777', color: '#fff', padding: '12px 17px', borderRadius: 6, fontWeight: 700, textDecoration: 'none' }}>Submit a world news story</a>
         </div>
       </div>
     </header>
@@ -65,7 +65,7 @@ export default function WorldNewsDesk() {
           </article>)}
         </div> : <p style={{ color: '#666' }}>World News programmes will appear here when published in the station content manager.</p>}
       </section>
-      <p style={{ color: '#777', fontSize: 12, lineHeight: 1.6, marginTop: 36 }}>World Newsal material should be reviewed for accuracy, clearly identify its sources where appropriate, and respect the rights of creators and contributors.</p>
+      <p style={{ color: '#777', fontSize: 12, lineHeight: 1.6, marginTop: 36 }}>International reporting must be checked against reliable sources, identify dates and locations clearly, and distinguish confirmed facts from developing reports.</p>
     </div>
     {selected && <div role="dialog" aria-modal="true" aria-label={selected.title} onMouseDown={event => { if (event.target === event.currentTarget) setSelected(null); }} style={{ position: 'fixed', inset: 0, zIndex: 1000, background: '#000b', display: 'grid', placeItems: 'center', padding: 16 }}>
       <article style={{ width: 'min(760px,100%)', maxHeight: '90vh', overflow: 'auto', background: '#fff', color: '#111', borderRadius: 10, padding: 'clamp(18px,4vw,32px)' }}>
