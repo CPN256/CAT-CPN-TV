@@ -157,7 +157,7 @@ export default function Admin() {
       if (liveSettings.tiktokStatus === 'live') {
         let parsedTikTokUrl: URL;
         try { parsedTikTokUrl = new URL(tiktokUrl); } catch { throw new Error('Add the public TikTok LIVE URL before marking TikTok as LIVE.'); }
-        if (parsedTikTokUrl.protocol !== 'https:' || !['tiktok.com', 'www.tiktok.com', 'm.tiktok.com'].includes(parsedTikTokUrl.hostname.toLowerCase()) || !/^\\/@[^/]+\\/live\\/?$/.test(parsedTikTokUrl.pathname)) {
+        if (parsedTikTokUrl.protocol !== 'https:' || !['tiktok.com', 'www.tiktok.com', 'm.tiktok.com'].includes(parsedTikTokUrl.hostname.toLowerCase()) || !/^\/@[^/]+\/live\/?$/.test(parsedTikTokUrl.pathname)) {
           throw new Error('Use the public TikTok LIVE link in the format https://www.tiktok.com/@channel/live. Keep TikTok offline until the LIVE is already public.');
         }
       } else if (tiktokUrl) {
@@ -167,7 +167,7 @@ export default function Admin() {
       }
       const data = await api('/api/admin/live', { method: 'PUT', body: JSON.stringify({ ...liveSettings, tiktokUrl }) });
       setLiveSettings({ title: data.item.title, description: data.item.description || '', status: data.item.status, playbackUrl: data.item.playbackUrl || '', tiktokStatus: data.item.tiktokStatus === 'live' ? 'live' : 'offline', tiktokUrl: data.item.tiktokUrl || '' });
-      setNotice(data.item.status === 'live' ? 'Broadcast settings saved. The channel is marked LIVE.' : 'Channel taken offline. Public playback has been disabled.');
+      setNotice(data.item.tiktokStatus === 'live' ? 'TikTok LIVE destination saved. The website link is ready; the broadcast itself is managed in TikTok.' : data.item.status === 'live' ? 'Broadcast settings saved. The channel is marked LIVE.' : 'Channel taken offline. Public playback has been disabled.');
     } catch (e) { setError(e instanceof Error ? e.message : 'Could not save broadcast settings.'); }
     finally { setBusy(false); }
   }
