@@ -432,3 +432,40 @@ body,.site-shell,.admin-shell{background:#090909;color:#f7f7f7}
 :root[data-theme="light"] .analytics-total strong{color:#2563eb}
 :root[data-theme="light"] .analytics-chart{border-color:#dbe3ef;background:#f8fafc}
 @media(max-width:640px){.analytics-controls{width:100%}.analytics-controls select{flex:1}.analytics-total{max-width:none}}
+
+
+/* Advertising and sponsorship campaign planner */
+.advertising-manager{margin-top:22px}
+.advertising-manager .admin-panel-heading h2{display:flex;align-items:center;gap:9px}
+.advertising-manager .admin-panel-heading h2 svg{color:#60a5fa}
+.advertising-intro{max-width:560px;margin:8px 0 0;color:var(--muted);font-size:12px;line-height:1.6}
+.advertising-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:18px 0}
+.advertising-metrics>div{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 15px;border:1px solid var(--line);border-radius:7px;background:#111a2a}
+.advertising-metrics span{color:var(--muted);font-size:9px;font-weight:800;letter-spacing:.1em}
+.advertising-metrics b{color:#60a5fa;font:800 22px Manrope}
+.advertising-form{padding:18px;border:1px solid var(--line);border-radius:9px;background:rgba(127,153,190,.035)}
+.advertising-form h3,.advertising-list-head h3{display:flex;align-items:center;gap:8px;margin:0 0 16px;color:var(--text);font-size:15px}
+.advertising-form h3 svg,.advertising-list-head h3 svg{color:#60a5fa}
+.advertising-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.advertising-form label,.advertising-list-head label,.advertising-campaign-main label{display:grid;gap:6px;color:var(--muted);font-size:11px;font-weight:700}
+.advertising-form input,.advertising-form select,.advertising-form textarea,.advertising-list-head select,.advertising-campaign-main select{width:100%;min-width:0;padding:10px 11px;border:1px solid var(--line);border-radius:6px;background:#111a2a;color:#edf2fa;font:inherit;font-size:12px}
+.advertising-form textarea{min-height:76px;resize:vertical}
+.advertising-notes{grid-column:1/-1}
+.advertising-form>.admin-add-button{display:inline-flex;align-items:center;gap:7px;margin-top:14px}
+.advertising-list-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:23px 0 13px}
+.advertising-list-head h3{margin:0}
+.advertising-list-head label{display:flex;align-items:center;gap:8px}
+.advertising-list-head select,.advertising-campaign-main select{width:auto;min-width:130px}
+.advertising-campaign-list{display:grid;gap:10px}
+.advertising-campaign{padding:15px;border:1px solid var(--line);border-radius:8px;background:var(--surface,#101a2a)}
+.advertising-campaign-main{display:flex;align-items:flex-start;justify-content:space-between;gap:14px}
+.advertising-campaign-main h4{margin:5px 0;color:var(--text);font-size:15px}
+.advertising-campaign-main p{margin:0;color:var(--muted);font-size:12px}
+.advertising-campaign-main label{min-width:145px}
+.advertising-dates,.advertising-notes-copy{margin:10px 0 0;color:var(--muted);font-size:11px;line-height:1.6}
+.advertising-delete{display:inline-flex;align-items:center;gap:5px;margin-top:10px;padding:5px 0;border:0;background:transparent;color:#f87171;font:700 10px inherit;cursor:pointer}
+.advertising-disclaimer{margin:15px 0 0;color:var(--muted);font-size:10px;line-height:1.65}
+:root[data-theme="light"] .advertising-metrics>div,:root[data-theme="light"] .advertising-form,:root[data-theme="light"] .advertising-campaign{background:#fff;border-color:#dbe3ef}
+:root[data-theme="light"] .advertising-metrics b{color:#2563eb}
+:root[data-theme="light"] .advertising-form input,:root[data-theme="light"] .advertising-form select,:root[data-theme="light"] .advertising-form textarea,:root[data-theme="light"] .advertising-list-head select,:root[data-theme="light"] .advertising-campaign-main select{background:#f8fafc;color:#17243a;border-color:#cbd5e1}
+@media(max-width:640px){.advertising-metrics{gap:7px}.advertising-metrics>div{display:grid;justify-items:start;padding:10px}.advertising-metrics span{font-size:8px}.advertising-metrics b{font-size:19px}.advertising-form-grid{grid-template-columns:1fr}.advertising-notes{grid-column:auto}.advertising-list-head{align-items:flex-start;flex-direction:column}.advertising-list-head label{width:100%;justify-content:space-between}.advertising-list-head select{flex:1}.advertising-campaign-main{flex-direction:column}.advertising-campaign-main label{width:100%}.advertising-campaign-main select{width:100%}}
