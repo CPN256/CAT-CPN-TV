@@ -111,7 +111,7 @@ export default function MoviesDocumentaries() {
     }));
   }, [filtered]);
 
-  return <main style={{ minHeight: '100vh', background: '#090a0d', color: '#f7f7f7', padding: '22px clamp(16px,4vw,56px) 64px', fontFamily: 'inherit' }}>
+  return <main className="section-page movies-page" style={{ minHeight: '100vh', background: '#090a0d', color: '#f7f7f7', padding: '22px clamp(16px,4vw,56px) 64px', fontFamily: 'inherit' }}>
     <div style={{ maxWidth: 1240, margin: '0 auto' }}>
       <a href="/" style={{ display: 'inline-flex', gap: 8, alignItems: 'center', color: '#c7c7c7', textDecoration: 'none', marginBottom: 28 }}><ArrowLeft size={17}/> Back to CAT CPN TV</a>
       <header style={{ borderBottom: '1px solid #303238', paddingBottom: 26, marginBottom: 26 }}>
