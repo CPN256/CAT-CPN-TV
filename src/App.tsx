@@ -128,7 +128,14 @@ export default function App() {
       .then(response => { if (!response.ok) throw new Error('Schedule unavailable'); return response.json(); })
       .then((data: { items?: ScheduleProgramme[] }) => {
         if (!active || !Array.isArray(data.items)) return;
-        const upcoming = data.items.filter(item => item.scheduledAt && new Date(item.scheduledAt).getTime() >= Date.now());
+        const now = Date.now();
+        const upcoming = data.items
+          .filter(item => {
+            if (!item || typeof item.title !== 'string' || !item.title.trim() || !item.scheduledAt) return false;
+            const scheduledTime = new Date(item.scheduledAt).getTime();
+            return Number.isFinite(scheduledTime) && scheduledTime >= now;
+          })
+          .sort((a, b) => new Date(a.scheduledAt).getTime() - new Date(b.scheduledAt).getTime());
         setSchedule(upcoming);
       })
       .catch(() => { if (active) setSchedule([]); });
