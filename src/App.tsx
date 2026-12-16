@@ -12,6 +12,7 @@ import SportsDesk from './SportsDesk';
 import EducationDesk from './EducationDesk';
 import BusinessTechDesk from './BusinessTechDesk';
 import WorldNewsDesk from './WorldNewsDesk';
+import CommunityDesk from './CommunityDesk';
 import KidsFamilyDesk from './KidsFamilyDesk';
 import EntertainmentDesk from './EntertainmentDesk';
 import LegalPages from './LegalPages';
@@ -106,6 +107,7 @@ export default function App() {
   if (window.location.pathname === '/education') return <EducationDesk />;
   if (window.location.pathname === '/business-tech') return <BusinessTechDesk />;
   if (window.location.pathname === '/world-news') return <WorldNewsDesk />;
+  if (window.location.pathname === '/community') return <CommunityDesk />;
   if (window.location.pathname === '/kids-family') return <KidsFamilyDesk />;
   if (window.location.pathname === '/entertainment') return <EntertainmentDesk />;
   if (window.location.pathname === '/editorial-desk') return <ReporterPortal reviewOnly />;
@@ -246,7 +248,7 @@ export default function App() {
       <a className="brand" href="#"><img className="brand-logo" src="/cat-cpn-tv-logo.svg" alt="" /><span>CAT CPN <b>TV</b><small>YOUR WORLD. YOUR STORIES.</small></span></a>
       <button className="menu-toggle" onClick={() => setMenuOpen(!menuOpen)} aria-label="Toggle menu" aria-expanded={menuOpen}><Menu /></button>
       <nav className={menuOpen ? 'nav open' : 'nav'}>
-        <a href="#live" onClick={() => setMenuOpen(false)}>Live TV</a><a href="#news" onClick={() => setMenuOpen(false)}>News</a><a href="#shows" onClick={() => setMenuOpen(false)}>Shows</a><a href="/sports" onClick={() => setMenuOpen(false)}>Sports</a><a href="/education" onClick={() => setMenuOpen(false)}>Education</a><a href="/business-tech" onClick={() => setMenuOpen(false)}>Business & Technology</a><a href="/world-news" onClick={() => setMenuOpen(false)}>World News</a><a href="/kids-family" onClick={() => setMenuOpen(false)}>Kids & Family</a><a href="/entertainment" onClick={() => setMenuOpen(false)}>Entertainment</a><a href="/vod" onClick={() => setMenuOpen(false)}>On Demand</a><a href="/movies" onClick={() => setMenuOpen(false)}>Movies & Docs</a><a href="#catch-up" onClick={() => setMenuOpen(false)}>Catch-up</a><a href="/guide" onClick={() => setMenuOpen(false)}>TV Guide</a><a href="#about" onClick={() => setMenuOpen(false)}>About</a><a href="#contact" onClick={() => setMenuOpen(false)}>Contact</a><a href="/reporter" onClick={() => setMenuOpen(false)}>Reporter Portal</a><a href="/admin" onClick={() => setMenuOpen(false)}>Admin</a>
+        <a href="#live" onClick={() => setMenuOpen(false)}>Live TV</a><a href="#news" onClick={() => setMenuOpen(false)}>News</a><a href="#shows" onClick={() => setMenuOpen(false)}>Shows</a><a href="/sports" onClick={() => setMenuOpen(false)}>Sports</a><a href="/education" onClick={() => setMenuOpen(false)}>Education</a><a href="/business-tech" onClick={() => setMenuOpen(false)}>Business & Technology</a><a href="/world-news" onClick={() => setMenuOpen(false)}>World News</a><a href="/community" onClick={() => setMenuOpen(false)}>Community</a><a href="/kids-family" onClick={() => setMenuOpen(false)}>Kids & Family</a><a href="/entertainment" onClick={() => setMenuOpen(false)}>Entertainment</a><a href="/vod" onClick={() => setMenuOpen(false)}>On Demand</a><a href="/movies" onClick={() => setMenuOpen(false)}>Movies & Docs</a><a href="#catch-up" onClick={() => setMenuOpen(false)}>Catch-up</a><a href="/guide" onClick={() => setMenuOpen(false)}>TV Guide</a><a href="#about" onClick={() => setMenuOpen(false)}>About</a><a href="#contact" onClick={() => setMenuOpen(false)}>Contact</a><a href="/reporter" onClick={() => setMenuOpen(false)}>Reporter Portal</a><a href="/admin" onClick={() => setMenuOpen(false)}>Admin</a>
       </nav>
       <a className="watch-button" href="#live"><Play size={15} fill="currentColor"/> Watch now</a>
     </header>
