@@ -8,7 +8,7 @@ import cookieParser from 'cookie-parser';
 import bcrypt from 'bcryptjs';
 import mongoose from 'mongoose';
 import { z } from 'zod';
-import { AnalyticsCounter, LiveBroadcast, NewsArticle, Programme, ProductionPlan, StaffAnnouncement, MediaAsset, User } from './models.js';
+import { AnalyticsCounter, LiveBroadcast, NewsArticle, Programme, ProductionPlan, StaffAnnouncement, MediaAsset, NewsSubmission, User } from './models.js';
 import { clearSessionCookie, issueSession, requireAuth, requireRoles, setSessionCookie, type StaffRole } from './auth.js';
 
 export const app = express();
@@ -49,8 +49,8 @@ const liveSchema = z.object({
 }).refine(value => value.status !== 'live' || Boolean(value.playbackUrl), { message: 'Add a secure YouTube/HLS playback URL before marking YouTube live.' })
   .refine(value => value.tiktokStatus !== 'live' || Boolean(value.tiktokUrl), { message: 'Add a public TikTok viewing URL before marking TikTok live.' });
 const loginSchema = z.object({ email: z.string().email().max(254), password: z.string().min(1).max(200) });
-const staffSchema = z.object({ email: z.string().email().max(254), password: z.string().min(14).max(200), role: z.enum(['editor', 'producer', 'presenter']) });
-const staffUpdateSchema = z.object({ role: z.enum(['admin', 'editor', 'producer', 'presenter']).optional(), active: z.boolean().optional() }).refine(value => Object.keys(value).length > 0);
+const staffSchema = z.object({ email: z.string().email().max(254), password: z.string().min(14).max(200), role: z.enum(['editor', 'producer', 'presenter', 'reporter']) });
+const staffUpdateSchema = z.object({ role: z.enum(['admin', 'editor', 'producer', 'presenter', 'reporter']).optional(), active: z.boolean().optional() }).refine(value => Object.keys(value).length > 0);
 const newsSchema = z.object({
   title: z.string().trim().min(4).max(150),
   category: z.enum(['News', 'Business', 'Technology', 'Sports', 'Culture', 'Entertainment', 'Community', 'Other']).default('News'),
@@ -243,11 +243,11 @@ app.put('/api/admin/production-plans/:programmeId', requireAuth, requireRoles('a
 // Staff notices are private and visible only to signed-in staff in the selected audience.
 
 // Cloudinary signed uploads: API secrets remain on the server.
-app.get('/api/admin/media', requireAuth, requireRoles('admin', 'editor', 'producer'), async (_req, res) => {
+app.get('/api/admin/media', requireAuth, requireRoles('admin', 'editor', 'producer', 'reporter'), async (_req, res) => {
   const items = await MediaAsset.find().sort({ createdAt: -1 }).limit(100).select('-createdBy').lean();
   res.json({ items });
 });
-app.post('/api/admin/media/sign', requireAuth, requireRoles('admin', 'editor', 'producer'), async (req, res) => {
+app.post('/api/admin/media/sign', requireAuth, requireRoles('admin', 'editor', 'producer', 'reporter'), async (req, res) => {
   const parsed = mediaSignSchema.safeParse(req.body);
   if (!parsed.success) return res.status(400).json({ error: 'Media details are invalid.' });
   const { resourceType, mimeType, bytes } = parsed.data;
@@ -275,7 +275,7 @@ app.post('/api/admin/media/sign', requireAuth, requireRoles('admin', 'editor', '
   const signature = createHash('sha1').update(signatureBase + apiSecret).digest('hex');
   res.json({ cloudName, apiKey, timestamp, signature, publicId, resourceType, allowedFormats });
 });
-app.post('/api/admin/media/complete', requireAuth, requireRoles('admin', 'editor', 'producer'), async (req, res) => {
+app.post('/api/admin/media/complete', requireAuth, requireRoles('admin', 'editor', 'producer', 'reporter'), async (req, res) => {
   const parsed = mediaCompleteSchema.safeParse(req.body);
   if (!parsed.success) return res.status(400).json({ error: 'Uploaded media details are invalid.' });
   const cloudName = process.env.CLOUDINARY_CLOUD_NAME;
@@ -340,6 +340,105 @@ app.delete('/api/admin/announcements/:id', requireAuth, requireRoles('admin'), a
   const item = await StaffAnnouncement.findByIdAndDelete(req.params.id);
   if (!item) return res.status(404).json({ error: 'Announcement not found.' });
   res.status(204).end();
+});
+
+
+const submissionInputSchema = z.object({
+  title: z.string().trim().min(4).max(150),
+  category: z.enum(['News', 'Business', 'Technology', 'Sports', 'Culture', 'Entertainment', 'Community', 'Other']).default('News'),
+  summary: z.string().trim().max(280).default(''),
+  draftContent: z.string().trim().max(12000).default(''),
+  locationLabel: z.string().trim().max(160).default(''),
+  eventDate: z.string().datetime().nullable().optional(),
+  sourceNotes: z.string().trim().max(3000).default(''),
+  sourceLinks: z.array(z.string().url().refine(value => new URL(value).protocol === 'https:')).max(12).default([]),
+  attachments: z.array(z.object({
+    publicId: z.string().min(5).max(220),
+    caption: z.string().trim().max(240).default(''),
+    credit: z.string().trim().max(160).default('')
+  })).max(12).default([]),
+  submit: z.boolean().default(false)
+});
+const submissionReviewSchema = z.object({
+  status: z.enum(['in_review', 'changes_requested', 'approved', 'rejected']),
+  note: z.string().trim().max(1200).default('')
+});
+
+// Reporters can read and edit only their own private submissions.
+app.get('/api/reporter/submissions', requireAuth, requireRoles('reporter'), async (req, res) => {
+  const items = await NewsSubmission.find({ reporterId: req.staff!.id }).sort({ updatedAt: -1 }).lean();
+  res.json({ items });
+});
+app.post('/api/reporter/submissions', requireAuth, requireRoles('reporter'), async (req, res) => {
+  const parsed = submissionInputSchema.safeParse(req.body);
+  if (!parsed.success) return res.status(400).json({ error: 'Submission details are invalid.', details: parsed.error.flatten() });
+  if (parsed.data.submit && parsed.data.draftContent.trim().length < 20) return res.status(400).json({ error: 'Add at least 20 characters of story draft before submitting.' });
+  const assets = parsed.data.attachments.length
+    ? await MediaAsset.find({ publicId: { $in: parsed.data.attachments.map(item => item.publicId) }, createdBy: req.staff!.id }).lean()
+    : [];
+  if (assets.length !== parsed.data.attachments.length) return res.status(400).json({ error: 'One or more attachments are not verified uploads belonging to this reporter.' });
+  const byId = new Map(assets.map(asset => [asset.publicId, asset]));
+  const attachments = parsed.data.attachments.map(item => {
+    const asset = byId.get(item.publicId)!;
+    return { publicId: asset.publicId, secureUrl: asset.secureUrl, resourceType: asset.resourceType, caption: item.caption, credit: item.credit };
+  });
+  const item = await NewsSubmission.create({
+    title: parsed.data.title, category: parsed.data.category, summary: parsed.data.summary,
+    draftContent: parsed.data.draftContent, locationLabel: parsed.data.locationLabel,
+    eventDate: parsed.data.eventDate ? new Date(parsed.data.eventDate) : null,
+    sourceNotes: parsed.data.sourceNotes, sourceLinks: parsed.data.sourceLinks,
+    attachments, reporterId: req.staff!.id, status: parsed.data.submit ? 'submitted' : 'draft'
+  });
+  res.status(201).json({ item });
+});
+app.patch('/api/reporter/submissions/:id', requireAuth, requireRoles('reporter'), async (req, res) => {
+  if (!mongoose.isValidObjectId(req.params.id)) return res.status(400).json({ error: 'Invalid submission ID.' });
+  const parsed = submissionInputSchema.safeParse(req.body);
+  if (!parsed.success) return res.status(400).json({ error: 'Submission details are invalid.', details: parsed.error.flatten() });
+  if (parsed.data.submit && parsed.data.draftContent.trim().length < 20) return res.status(400).json({ error: 'Add at least 20 characters of story draft before submitting.' });
+  const existing = await NewsSubmission.findOne({ _id: req.params.id, reporterId: req.staff!.id });
+  if (!existing) return res.status(404).json({ error: 'Submission not found.' });
+  if (!['draft', 'changes_requested'].includes(existing.status)) return res.status(409).json({ error: 'This submission is locked while it is under review or after an editorial decision.' });
+  const assets = parsed.data.attachments.length
+    ? await MediaAsset.find({ publicId: { $in: parsed.data.attachments.map(item => item.publicId) }, createdBy: req.staff!.id }).lean()
+    : [];
+  if (assets.length !== parsed.data.attachments.length) return res.status(400).json({ error: 'One or more attachments are not verified uploads belonging to this reporter.' });
+  const byId = new Map(assets.map(asset => [asset.publicId, asset]));
+  existing.set({
+    title: parsed.data.title, category: parsed.data.category, summary: parsed.data.summary,
+    draftContent: parsed.data.draftContent, locationLabel: parsed.data.locationLabel,
+    eventDate: parsed.data.eventDate ? new Date(parsed.data.eventDate) : null,
+    sourceNotes: parsed.data.sourceNotes, sourceLinks: parsed.data.sourceLinks,
+    attachments: parsed.data.attachments.map(item => {
+      const asset = byId.get(item.publicId)!;
+      return { publicId: asset.publicId, secureUrl: asset.secureUrl, resourceType: asset.resourceType, caption: item.caption, credit: item.credit };
+    }),
+    status: parsed.data.submit ? 'submitted' : 'draft'
+  });
+  await existing.save();
+  res.json({ item: existing });
+});
+app.get('/api/admin/submissions', requireAuth, requireRoles('admin', 'editor', 'producer'), async (req, res) => {
+  const status = typeof req.query.status === 'string' ? req.query.status : '';
+  const allowed = ['draft', 'submitted', 'in_review', 'changes_requested', 'approved', 'rejected'];
+  if (status && !allowed.includes(status)) return res.status(400).json({ error: 'Invalid submission status filter.' });
+  const items = await NewsSubmission.find(status ? { status } : {}).sort({ updatedAt: -1 }).populate('reporterId', 'email').lean();
+  res.json({ items });
+});
+app.patch('/api/admin/submissions/:id/review', requireAuth, requireRoles('admin', 'editor', 'producer'), async (req, res) => {
+  if (!mongoose.isValidObjectId(req.params.id)) return res.status(400).json({ error: 'Invalid submission ID.' });
+  const parsed = submissionReviewSchema.safeParse(req.body);
+  if (!parsed.success) return res.status(400).json({ error: 'Editorial decision is invalid.', details: parsed.error.flatten() });
+  const item = await NewsSubmission.findById(req.params.id);
+  if (!item) return res.status(404).json({ error: 'Submission not found.' });
+  if (!['submitted', 'in_review', 'changes_requested'].includes(item.status)) return res.status(409).json({ error: 'This submission is no longer awaiting editorial review.' });
+  item.status = parsed.data.status;
+  item.editorNotes = parsed.data.note;
+  item.reviewedBy = req.staff!.id as any;
+  item.reviewedAt = new Date();
+  item.decisionHistory.push({ status: parsed.data.status, note: parsed.data.note, decidedBy: req.staff!.id as any, decidedAt: new Date() } as any);
+  await item.save();
+  res.json({ item });
 });
 
 app.get('/api/admin/news', requireAuth, requireRoles('admin', 'editor', 'producer', 'presenter'), async (_req, res) => {
