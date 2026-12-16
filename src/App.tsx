@@ -224,7 +224,7 @@ export default function App() {
           <article className="platform-live-card tiktok-platform">
             <div className="platform-live-icon"><Music2 size={22}/></div>
             <div className="platform-live-copy"><span className="muted-label">{live.tiktokStatus === 'live' ? 'LIVE NOW' : 'SOCIAL BROADCAST'}</span><h3>TikTok LIVE</h3><p>{live.tiktokStatus === 'live' ? 'A public TikTok LIVE is available. Watch it on TikTok.' : 'TikTok LIVE updates will appear here when an eligible adult-managed broadcast is available.'}</p></div>
-            {live.tiktokUrl ? <a className="platform-live-link" href={live.tiktokUrl} target="_blank" rel="noreferrer">{live.tiktokStatus === 'live' ? 'Watch on TikTok' : 'Visit TikTok'} <ChevronRight size={15}/></a> : <span className="platform-live-pending">Channel link pending</span>}
+            <a className="platform-live-link" href={live.tiktokUrl || 'https://www.tiktok.com/@catphoenix3'} target="_blank" rel="noreferrer">{live.tiktokStatus === 'live' ? 'Watch LIVE on TikTok' : 'Visit TikTok channel'} <ChevronRight size={15}/></a>
           </article>
         </div>
       </section>
