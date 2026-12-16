@@ -319,3 +319,22 @@ body,.site-shell,.admin-shell{background:#090909;color:#f7f7f7}
 :root[data-theme="light"] .partnership-card h3,:root[data-theme="light"] .station-ops-card h3,:root[data-theme="light"] .lineup-list b,:root[data-theme="light"] .station-readiness-head h3,:root[data-theme="light"] .station-standby b{color:#172033}
 :root[data-theme="light"] .partnership-card p,:root[data-theme="light"] .partnership-card small,:root[data-theme="light"] .station-ops-card p,:root[data-theme="light"] .station-ops-card li,:root[data-theme="light"] .lineup-list small,:root[data-theme="light"] .station-checklist label,:root[data-theme="light"] .station-ops-footnote,:root[data-theme="light"] .station-standby p,:root[data-theme="light"] .partnership-note span{color:#59677d}
 @media(max-width:760px){.partnership-grid{grid-template-columns:1fr}.station-ops-grid{grid-template-columns:1fr}.station-checklist{grid-template-columns:1fr}.partnership-note{align-items:flex-start;flex-direction:column}.partnership-note .text-link{white-space:normal}}
+
+
+/* Official social channel directory */
+.social-channels-section{padding-top:54px;padding-bottom:58px}
+.social-channel-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:24px}
+.social-channel-card{display:flex;align-items:center;gap:12px;min-width:0;padding:15px;border:1px solid var(--line);border-radius:12px;background:var(--surface,#101a2a)}
+.social-channel-icon{width:42px;height:42px;flex:0 0 42px;display:grid;place-items:center;border-radius:12px;background:rgba(37,99,235,.14);color:#60a5fa;font-size:13px;font-weight:900}
+.social-channel-copy{display:grid;gap:3px;min-width:0;flex:1}
+.social-channel-copy b{color:var(--text,#f4f6fb);font-size:13px}
+.social-channel-copy small{color:var(--muted,#9aa8bd);font-size:10px;line-height:1.4}
+.social-channel-card>a{color:#60a5fa;font-size:11px;font-weight:800;text-decoration:none;white-space:nowrap}
+.social-channel-card>a:hover{text-decoration:underline}
+.social-pending-label{color:var(--muted,#9aa8bd);font-size:10px;white-space:nowrap}
+.social-channel-note{margin-top:16px;color:var(--muted,#9aa8bd);font-size:11px;line-height:1.6}
+:root[data-theme="light"] .social-channel-card{background:#fff;border-color:#d8e1ef}
+:root[data-theme="light"] .social-channel-copy b{color:#172033}
+:root[data-theme="light"] .social-channel-copy small,:root[data-theme="light"] .social-pending-label,:root[data-theme="light"] .social-channel-note{color:#59677d}
+@media(max-width:900px){.social-channel-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.social-channel-grid{grid-template-columns:1fr}.social-channel-card{padding:13px}}
