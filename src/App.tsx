@@ -4,6 +4,7 @@ import ReporterPortal from './ReporterPortal';
 import NewsroomDashboard from './NewsroomDashboard';
 import GraphicsStudio from './GraphicsStudio';
 import BroadcastControlRoom from './BroadcastControlRoom';
+import CollaborationCentre from './CollaborationCentre';
 import LegalPages from './LegalPages';
 import EditorialSections from './EditorialSections';
 import CatchUpLibrary from './CatchUpLibrary';
@@ -88,6 +89,7 @@ export default function App() {
   if (window.location.pathname === '/newsroom') return <NewsroomDashboard />;
   if (window.location.pathname === '/graphics') return <GraphicsStudio />;
   if (window.location.pathname === '/control-room') return <BroadcastControlRoom />;
+  if (window.location.pathname === '/collaboration') return <CollaborationCentre />;
   if (window.location.pathname === '/editorial-desk') return <ReporterPortal reviewOnly />;
   if (['/privacy', '/terms', '/copyright', '/editorial', '/contact-policy'].includes(window.location.pathname)) return <LegalPages />;
   const [menuOpen, setMenuOpen] = useState(false);
