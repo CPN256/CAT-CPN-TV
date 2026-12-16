@@ -55,7 +55,7 @@ export default function StationOperations() {
 
 
 const socialDestinations = [
-  { name: 'WhatsApp', detail: 'Messages and enquiries', icon: 'WA', href: '' },
+  { name: 'WhatsApp', detail: 'Messages and enquiries', icon: 'WA', href: 'https://wa.me/256750713834' },
   { name: 'TikTok', detail: 'Short clips and LIVE updates', icon: 'TT', href: 'https://www.tiktok.com/@catphoenix3' },
   { name: 'YouTube', detail: 'Programmes and live broadcasts', icon: 'YT', href: 'https://www.youtube.com/@cat-cpntv' },
   { name: 'Facebook', detail: 'News and community updates', icon: 'f', href: 'https://www.fb.com/l/6lp1kJRRR' },
@@ -75,6 +75,6 @@ export function SocialChannels() {
         {channel.href ? <a href={channel.href} target="_blank" rel="noreferrer" aria-label={'Open official CAT CPN TV ' + channel.name}>Visit <span aria-hidden="true">↗</span></a> : <span className="social-pending-label">Link to be added</span>}
       </div>)}
     </div>
-    <p className="social-channel-note">CAT CPN TV's YouTube channel is linked above. WhatsApp and LinkedIn will be activated when their official public links are confirmed.</p>
+    <p className="social-channel-note">CAT CPN TV's YouTube channel is linked above. LinkedIn will be activated when its official public link is confirmed.</p>
   </section>;
 }
