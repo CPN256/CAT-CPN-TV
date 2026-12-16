@@ -11,6 +11,9 @@ type Episode = {
   thumbnailUrl?: string;
   scheduledAt?: string | null;
   createdAt?: string;
+  seriesTitle?: string;
+  seasonNumber?: number;
+  episodeNumber?: number;
 };
 
 const API = (import.meta as ImportMeta & { env?: { VITE_API_URL?: string } }).env?.VITE_API_URL || '';
@@ -95,6 +98,17 @@ export default function VideoOnDemand() {
     (category === 'ALL' || item.category === category) &&
     (item.title + ' ' + item.category + ' ' + (item.description || '')).toLowerCase().includes(query.trim().toLowerCase())
   ), [episodes, category, query]);
+  const seriesGroups = useMemo(() => {
+    const groups = new Map<string, Episode[]>();
+    for (const episode of filtered) {
+      const name = episode.seriesTitle?.trim() || 'Featured programmes';
+      groups.set(name, [...(groups.get(name) || []), episode]);
+    }
+    return Array.from(groups.entries()).map(([name, items]) => ({
+      name,
+      episodes: items.sort((a, b) => (a.seasonNumber || 1) - (b.seasonNumber || 1) || (a.episodeNumber || 1) - (b.episodeNumber || 1))
+    }));
+  }, [filtered]);
 
   return <main style={{ minHeight: '100vh', background: '#090a0d', color: '#f7f7f7', padding: '22px clamp(16px,4vw,56px) 64px', fontFamily: 'inherit' }}>
     <div style={{ maxWidth: 1240, margin: '0 auto' }}>
@@ -116,19 +130,27 @@ export default function VideoOnDemand() {
 
       {loading ? <p style={{ color: '#b8bbc2', padding: '30px 0' }}>Loading the video library…</p>
         : error ? <p role="status" style={{ color: '#f2b5b5', padding: '30px 0' }}>{error}</p>
-        : filtered.length ? <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill,minmax(min(100%,260px),1fr))', gap: 20 }}>
-          {filtered.map((item, index) => <article key={item._id || item.videoUrl || item.title + index} style={{ overflow: 'hidden', border: '1px solid #2e3036', borderRadius: 12, background: '#13151a' }}>
-            <button type="button" onClick={() => setSelected(item)} aria-label={'Watch ' + item.title} style={{ width: '100%', display: 'block', position: 'relative', aspectRatio: '16 / 9', padding: 0, border: 0, background: '#24262c', cursor: 'pointer', overflow: 'hidden' }}>
-              {safeHttps(item.thumbnailUrl) ? <img src={safeHttps(item.thumbnailUrl)} alt="" loading="lazy" style={{ width: '100%', height: '100%', objectFit: 'cover' }}/> : <div style={{ height: '100%', display: 'grid', placeItems: 'center', color: '#8f929a' }}><Film size={42}/></div>}
-              <span style={{ position: 'absolute', inset: 0, display: 'grid', placeItems: 'center' }}><span style={{ display: 'grid', placeItems: 'center', width: 52, height: 52, borderRadius: 99, background: '#ffffffed', color: '#111' }}><Play size={22} fill="currentColor"/></span></span>
-            </button>
-            <div style={{ padding: 16 }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, color: '#b8bbc2', fontSize: 11, textTransform: 'uppercase', letterSpacing: 1 }}><span>{item.category}</span>{item.scheduledAt && <span style={{ display: 'inline-flex', gap: 5, alignItems: 'center', textTransform: 'none', letterSpacing: 0 }}><Clock3 size={12}/>{new Intl.DateTimeFormat(undefined,{dateStyle:'medium'}).format(new Date(item.scheduledAt))}</span>}</div>
-              <h2 style={{ fontSize: 19, lineHeight: 1.3, margin: '10px 0 7px' }}>{item.title}</h2>
-              {item.description && <p style={{ color: '#b8bbc2', fontSize: 13, lineHeight: 1.6, margin: '0 0 14px' }}>{item.description}</p>}
-              <button type="button" onClick={() => setSelected(item)} style={{ border: 0, borderRadius: 6, background: '#f1f1f1', color: '#111', padding: '9px 13px', fontWeight: 800, fontSize: 12, display: 'inline-flex', alignItems: 'center', gap: 7, cursor: 'pointer' }}><Play size={13} fill="currentColor"/> WATCH NOW</button>
+        : filtered.length ? <div style={{ display: 'grid', gap: 34 }}>
+          {seriesGroups.map(group => <section key={group.name}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 12, marginBottom: 15, borderBottom: '1px solid #303238', paddingBottom: 10 }}>
+              <h2 style={{ margin: 0, fontSize: 24 }}>{group.name}</h2>
+              <span style={{ color: '#aeb0b6', fontSize: 12 }}>{group.episodes.length} {group.episodes.length === 1 ? 'episode' : 'episodes'}</span>
             </div>
-          </article>)}
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill,minmax(min(100%,260px),1fr))', gap: 20 }}>
+              {group.episodes.map((item, index) => <article key={item._id || item.videoUrl || item.title + index} style={{ overflow: 'hidden', border: '1px solid #2e3036', borderRadius: 12, background: '#13151a' }}>
+                <button type="button" onClick={() => setSelected(item)} aria-label={'Watch ' + item.title} style={{ width: '100%', display: 'block', position: 'relative', aspectRatio: '16 / 9', padding: 0, border: 0, background: '#24262c', cursor: 'pointer', overflow: 'hidden' }}>
+                  {safeHttps(item.thumbnailUrl) ? <img src={safeHttps(item.thumbnailUrl)} alt="" loading="lazy" style={{ width: '100%', height: '100%', objectFit: 'cover' }}/> : <div style={{ height: '100%', display: 'grid', placeItems: 'center', color: '#8f929a' }}><Film size={42}/></div>}
+                  <span style={{ position: 'absolute', inset: 0, display: 'grid', placeItems: 'center' }}><span style={{ display: 'grid', placeItems: 'center', width: 52, height: 52, borderRadius: 99, background: '#ffffffed', color: '#111' }}><Play size={22} fill="currentColor"/></span></span>
+                </button>
+                <div style={{ padding: 16 }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, color: '#b8bbc2', fontSize: 11, textTransform: 'uppercase', letterSpacing: 1 }}><span>{item.category}</span><span>S{item.seasonNumber || 1} · E{item.episodeNumber || 1}</span></div>
+                  <h3 style={{ fontSize: 19, lineHeight: 1.3, margin: '10px 0 7px' }}>{item.title}</h3>
+                  {item.description && <p style={{ color: '#b8bbc2', fontSize: 13, lineHeight: 1.6, margin: '0 0 14px' }}>{item.description}</p>}
+                  <button type="button" onClick={() => setSelected(item)} style={{ border: 0, borderRadius: 6, background: '#f1f1f1', color: '#111', padding: '9px 13px', fontWeight: 800, fontSize: 12, display: 'inline-flex', alignItems: 'center', gap: 7, cursor: 'pointer' }}><Play size={13} fill="currentColor"/> WATCH EPISODE</button>
+                </div>
+              </article>)}
+            </div>
+          </section>)}
         </div> : <div style={{ textAlign: 'center', padding: '64px 20px', border: '1px dashed #3b3d43', borderRadius: 12, color: '#b8bbc2' }}><Film size={34}/><h2 style={{ color: '#f7f7f7' }}>{episodes.length ? 'No matching programmes' : 'The library is getting ready'}</h2><p>{episodes.length ? 'Try another search or category.' : 'Published programmes with a video link will appear here.'}</p></div>}
     </div>
 
