@@ -140,7 +140,7 @@ export default function MoviesDocumentaries() {
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill,minmax(min(100%,260px),1fr))', gap: 20 }}>
               {group.episodes.map((item, index) => <article key={item._id || item.videoUrl || item.title + index} style={{ overflow: 'hidden', border: '1px solid #2e3036', borderRadius: 12, background: '#13151a' }}>
                 <button type="button" onClick={() => setSelected(item)} aria-label={'Watch ' + item.title} style={{ width: '100%', display: 'block', position: 'relative', aspectRatio: '16 / 9', padding: 0, border: 0, background: '#24262c', cursor: 'pointer', overflow: 'hidden' }}>
-                  {safeHttps(item.thumbnailUrl) ? <img src={safeHttps(item.thumbnailUrl)} alt="" loading="lazy" style={{ width: '100%', height: '100%', objectFit: 'cover' }}/> : <div style={{ height: '100%', display: 'grid', placeItems: 'center', color: '#8f929a' }}><Film size={42}/></div>}
+                  {safeHttps(item.thumbnailUrl) ? <img src={safeHttps(item.thumbnailUrl)} alt="" loading="lazy" style={{ width: '100%', height: '100%', objectFit: 'cover' }}/> : <div className={'film-art-fallback ' + (item.contentType === 'documentary' ? 'is-documentary' : 'is-movie')}><Film size={34}/><span>{item.contentType === 'documentary' ? 'DOCUMENTARY' : 'FEATURE FILM'}</span><b>{item.category}</b></div>}
                   <span style={{ position: 'absolute', inset: 0, display: 'grid', placeItems: 'center' }}><span style={{ display: 'grid', placeItems: 'center', width: 52, height: 52, borderRadius: 99, background: '#ffffffed', color: '#111' }}><Play size={22} fill="currentColor"/></span></span>
                 </button>
                 <div style={{ padding: 16 }}>
