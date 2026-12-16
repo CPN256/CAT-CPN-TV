@@ -51,3 +51,16 @@ const liveBroadcastSchema = new Schema({
 
 export type LiveBroadcastDocument = InferSchemaType<typeof liveBroadcastSchema> & mongoose.Document;
 export const LiveBroadcast = mongoose.models.LiveBroadcast || mongoose.model('LiveBroadcast', liveBroadcastSchema);
+
+
+// Anonymous aggregate content views. No viewer identifiers or IP addresses are stored.
+const analyticsCounterSchema = new Schema({
+  contentType: { type: String, enum: ['programme', 'news'], required: true },
+  contentId: { type: String, required: true, maxlength: 80 },
+  title: { type: String, required: true, maxlength: 150 },
+  day: { type: String, required: true, match: /^\\d{4}-\\d{2}-\\d{2}$/ },
+  views: { type: Number, default: 0, min: 0 }
+}, { timestamps: true });
+analyticsCounterSchema.index({ contentType: 1, contentId: 1, day: 1 }, { unique: true });
+analyticsCounterSchema.index({ day: 1 });
+export const AnalyticsCounter = mongoose.models.AnalyticsCounter || mongoose.model('AnalyticsCounter', analyticsCounterSchema);
