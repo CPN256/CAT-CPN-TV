@@ -529,7 +529,7 @@ app.post('/api/admin/submissions/:id/create-news-draft', requireAuth, requireRol
     if (existing) return res.json({ item: existing, alreadyCreated: true });
   }
   if (submission.draftContent.trim().length < 20) return res.status(400).json({ error: 'The approved story needs at least 20 characters of article text.' });
-  const leadImage = submission.attachments.find(file => file.resourceType === 'image' && file.secureUrl.startsWith('https://'));
+  const leadImage = submission.attachments.find((file: { resourceType: string; secureUrl: string }) => file.resourceType === 'image' && file.secureUrl.startsWith('https://'));
   const article = await NewsArticle.create({
     title: submission.title,
     category: submission.category,
