@@ -215,7 +215,7 @@ export default function App() {
       <a className="brand" href="#"><img className="brand-logo" src="/cat-cpn-tv-logo.svg" alt="" /><span>CAT CPN <b>TV</b><small>YOUR WORLD. YOUR STORIES.</small></span></a>
       <button className="menu-toggle" onClick={() => setMenuOpen(!menuOpen)} aria-label="Toggle menu" aria-expanded={menuOpen}><Menu /></button>
       <nav className={menuOpen ? 'nav open' : 'nav'}>
-        <a href="#live" onClick={() => setMenuOpen(false)}>Live TV</a><a href="#news" onClick={() => setMenuOpen(false)}>News</a><a href="#shows" onClick={() => setMenuOpen(false)}>Shows</a><a href="#sports" onClick={() => setMenuOpen(false)}>Sports</a><a href="#catch-up" onClick={() => setMenuOpen(false)}>Catch-up</a><a href="#schedule" onClick={() => setMenuOpen(false)}>TV Guide</a><a href="#about" onClick={() => setMenuOpen(false)}>About</a><a href="#contact" onClick={() => setMenuOpen(false)}>Contact</a><a href="/admin" onClick={() => setMenuOpen(false)}>Admin</a>
+        <a href="#live" onClick={() => setMenuOpen(false)}>Live TV</a><a href="#news" onClick={() => setMenuOpen(false)}>News</a><a href="#shows" onClick={() => setMenuOpen(false)}>Shows</a><a href="#shows" onClick={() => setMenuOpen(false)}>Sports</a><a href="#catch-up" onClick={() => setMenuOpen(false)}>Catch-up</a><a href="#schedule" onClick={() => setMenuOpen(false)}>TV Guide</a><a href="#about" onClick={() => setMenuOpen(false)}>About</a><a href="#contact" onClick={() => setMenuOpen(false)}>Contact</a><a href="/admin" onClick={() => setMenuOpen(false)}>Admin</a>
       </nav>
       <a className="watch-button" href="#live"><Play size={15} fill="currentColor"/> Watch now</a>
     </header>
