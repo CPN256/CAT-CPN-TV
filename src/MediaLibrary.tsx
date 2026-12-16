@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Film, Image as ImageIcon, Search, ExternalLink, Upload, Copy, RefreshCw } from 'lucide-react';
 
 type MediaProgramme = {
