@@ -38,7 +38,11 @@
 .news-modal .news-body-input{min-height:180px}
 .public-news-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
 .public-news-card{min-width:0;background:#101a2a;border:1px solid var(--line);border-radius:8px;overflow:hidden;padding:18px}
-.public-news-card>img{display:block;width:calc(100% + 36px);height:170px;object-fit:cover;margin:-18px -18px 17px}
+.public-news-image{position:relative;width:calc(100% + 36px);height:170px;margin:-18px -18px 17px;overflow:hidden;background:#160b10}
+.public-news-image img{display:block;width:100%;height:100%;object-fit:cover}
+.public-news-image.image-fallback{display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at 75% 20%,rgba(229,31,43,.32),transparent 48%),linear-gradient(135deg,#26090d,#11131a 65%,#08090d)}
+.public-news-image.image-fallback::before{content:attr(data-category);color:#fff;font-size:clamp(12px,2vw,18px);font-weight:900;letter-spacing:.12em;text-align:center;padding:24px;text-shadow:0 2px 12px #000}
+.public-news-image.image-fallback::after{content:"CAT CPN TV • NEWSROOM";position:absolute;left:16px;top:14px;color:#ff454e;font-size:9px;font-weight:900;letter-spacing:.16em}
 .public-news-meta{display:flex;justify-content:space-between;gap:12px;color:#8fb0f7;font-size:9px;letter-spacing:.12em;text-transform:uppercase}
 .public-news-meta span{color:#8290a5;letter-spacing:0;text-transform:none}
 .public-news-card h3{font:700 18px/1.35 Manrope;margin:12px 0 8px;color:#f0f4fc}
