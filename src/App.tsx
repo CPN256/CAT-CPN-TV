@@ -1,17 +1,19 @@
 import { useEffect, useRef, useState } from 'react';
 import Admin from './Admin';
 import EditorialSections from './EditorialSections';
+import CatchUpLibrary from './CatchUpLibrary';
 import ThemeToggle from './ThemeToggle';
 import { PartnershipSection, SocialChannels } from './StationOperations';
 import { Play, Radio, Menu, Search, Clock3, Globe2, Tv2, ChevronRight, X, Film, Newspaper, Trophy, GraduationCap, Music2 } from 'lucide-react';
 import Hls from 'hls.js';
 
-type Programme = { title: string; category: string; description?: string; scheduledAt?: string | null; videoUrl?: string; thumbnailUrl?: string };
+type Programme = { _id?: string; title: string; category: string; description?: string; scheduledAt?: string | null; videoUrl?: string; thumbnailUrl?: string };
 type ScheduleProgramme = { title: string; category: string; scheduledAt: string };
 type NewsArticle = { _id: string; title: string; category: string; summary: string; content: string; imageUrl?: string; publishedAt?: string };
 type LiveChannel = { status: 'offline' | 'live'; title: string; description: string; playbackUrl: string; tiktokStatus?: 'offline' | 'live'; tiktokUrl?: string };
-type DisplayProgramme = { category: string; title: string; description: string; time: string; tone: string; videoUrl?: string; thumbnailUrl?: string };
+type DisplayProgramme = { _id?: string; category: string; title: string; description: string; time: string; tone: string; videoUrl?: string; thumbnailUrl?: string };
 const API = (import.meta as ImportMeta & { env?: { VITE_API_URL?: string } }).env?.VITE_API_URL || '';
+function trackView(contentType: 'programme' | 'news', contentId: string | undefined, title: string) { if (!contentId) return; void fetch(API + '/api/analytics/view', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ contentType, contentId, title }) }).catch(() => undefined); }
 const fallbackProgrammes: DisplayProgramme[] = [
   { category: 'NEWS', title: 'The World in Focus', description: 'Stories and perspectives shaping the world.', time: 'Daily · 7:00 PM', tone: 'news' },
   { category: 'CULTURE', title: 'The Culture Lounge', description: 'Music, people, creativity and culture.', time: 'Fridays · 8:30 PM', tone: 'culture' },
@@ -39,6 +41,13 @@ function youtubeEmbedUrl(value?: string) {
     }
     return /^[\w-]{11}$/.test(videoId) ? `https://www.youtube-nocookie.com/embed/${videoId}?autoplay=1&playsinline=1` : undefined;
   } catch { return undefined; }
+}
+function isTikTokLiveUrl(value?: string) {
+  if (!value) return false;
+  try {
+    const url = new URL(value);
+    return url.protocol === 'https:' && ['tiktok.com', 'www.tiktok.com', 'm.tiktok.com'].includes(url.hostname.toLowerCase()) && /^\/@[^/]+\/live\/?$/.test(url.pathname);
+  } catch { return false; }
 }
 const SCHEDULE_TIME_ZONE = 'Africa/Kampala';
 function kampalaDateKey(date: Date) {
@@ -92,6 +101,7 @@ export default function App() {
       .then((data: { items?: Programme[] }) => {
         if (!active || !Array.isArray(data.items)) return;
         const published = data.items.map(item => ({
+          _id: item._id,
           category: item.category.toUpperCase(),
           title: item.title,
           description: item.description || 'Discover this programme on CAT CPN TV.',
@@ -118,7 +128,14 @@ export default function App() {
       .then(response => { if (!response.ok) throw new Error('Schedule unavailable'); return response.json(); })
       .then((data: { items?: ScheduleProgramme[] }) => {
         if (!active || !Array.isArray(data.items)) return;
-        const upcoming = data.items.filter(item => item.scheduledAt && new Date(item.scheduledAt).getTime() >= Date.now());
+        const now = Date.now();
+        const upcoming = data.items
+          .filter(item => {
+            if (!item || typeof item.title !== 'string' || !item.title.trim() || !item.scheduledAt) return false;
+            const scheduledTime = new Date(item.scheduledAt).getTime();
+            return Number.isFinite(scheduledTime) && scheduledTime >= now;
+          })
+          .sort((a, b) => new Date(a.scheduledAt).getTime() - new Date(b.scheduledAt).getTime());
         setSchedule(upcoming);
       })
       .catch(() => { if (active) setSchedule([]); });
@@ -129,7 +146,7 @@ export default function App() {
     let active = true;
     fetch(API + '/api/live')
       .then(response => { if (!response.ok) throw new Error('Live channel unavailable'); return response.json(); })
-      .then((data: LiveChannel) => { if (!active) return; const tiktokUrl = safeMediaUrl(data.tiktokUrl); const tiktokStatus = data.tiktokStatus === 'live' && tiktokUrl ? 'live' : 'offline'; if (data.status === 'live' && safeMediaUrl(data.playbackUrl)) setLive({ ...data, playbackUrl: safeMediaUrl(data.playbackUrl)!, tiktokStatus, tiktokUrl: tiktokUrl || '' }); else setLive({ status: 'offline', title: data.title || 'CAT CPN TV Live', description: data.description || 'Our broadcast stream will appear here when the station is on air.', playbackUrl: '', tiktokStatus, tiktokUrl: tiktokUrl || '' }); })
+      .then((data: LiveChannel) => { if (!active) return; const tiktokUrl = safeMediaUrl(data.tiktokUrl); const tiktokStatus = data.tiktokStatus === 'live' && isTikTokLiveUrl(tiktokUrl) ? 'live' : 'offline'; if (data.status === 'live' && safeMediaUrl(data.playbackUrl)) setLive({ ...data, playbackUrl: safeMediaUrl(data.playbackUrl)!, tiktokStatus, tiktokUrl: tiktokUrl || '' }); else setLive({ status: 'offline', title: data.title || 'CAT CPN TV Live', description: data.description || 'Our broadcast stream will appear here when the station is on air.', playbackUrl: '', tiktokStatus, tiktokUrl: tiktokUrl || '' }); })
       .catch(() => { if (active) setLive({ status: 'offline', title: 'CAT CPN TV Live', description: 'Our broadcast stream will appear here when the station is on air.', playbackUrl: '', tiktokStatus: 'offline', tiktokUrl: '' }); });
     return () => { active = false; };
   }, []);
@@ -159,8 +176,12 @@ export default function App() {
 
   const categories = ['ALL', ...Array.from(new Set(programmes.map(p => p.category))).sort()];
   const featuredProgramme = programmes.find(programme => programme.videoUrl) || programmes[0];
-  const anyPlatformLive = live.status === 'live' || live.tiktokStatus === 'live';
+  const anyPlatformLive = live.status === 'live';
   const filtered = programmes.filter(p => (categoryFilter === 'ALL' || p.category === categoryFilter) && (p.title + p.category + p.description).toLowerCase().includes(query.toLowerCase()));
+  useEffect(() => {
+    if (selectedProgramme?._id) trackView('programme', selectedProgramme._id, selectedProgramme.title);
+  }, [selectedProgramme]);
+
   useEffect(() => {
     const video = playerRef.current;
     const source = selectedProgramme?.videoUrl;
@@ -187,7 +208,7 @@ export default function App() {
       <a className="brand" href="#"><img className="brand-logo" src="/cat-cpn-tv-logo.svg" alt="" /><span>CAT CPN <b>TV</b><small>YOUR WORLD. YOUR STORIES.</small></span></a>
       <button className="menu-toggle" onClick={() => setMenuOpen(!menuOpen)} aria-label="Toggle menu" aria-expanded={menuOpen}><Menu /></button>
       <nav className={menuOpen ? 'nav open' : 'nav'}>
-        <a href="#live" onClick={() => setMenuOpen(false)}>Live TV</a><a href="#shows" onClick={() => setMenuOpen(false)}>Programmes</a><a href="#news" onClick={() => setMenuOpen(false)}>News</a><a href="#schedule" onClick={() => setMenuOpen(false)}>Schedule</a><a href="#about" onClick={() => setMenuOpen(false)}>About</a><a href="#contact" onClick={() => setMenuOpen(false)}>Contact</a><a href="/admin" onClick={() => setMenuOpen(false)}>Admin</a>
+        <a href="#live" onClick={() => setMenuOpen(false)}>Live TV</a><a href="#shows" onClick={() => setMenuOpen(false)}>Programmes</a><a href="#catch-up" onClick={() => setMenuOpen(false)}>Catch-up TV</a><a href="#news" onClick={() => setMenuOpen(false)}>News</a><a href="#schedule" onClick={() => setMenuOpen(false)}>Schedule</a><a href="#about" onClick={() => setMenuOpen(false)}>About</a><a href="#contact" onClick={() => setMenuOpen(false)}>Contact</a><a href="/admin" onClick={() => setMenuOpen(false)}>Admin</a>
       </nav>
       <a className="watch-button" href="#live"><Play size={15} fill="currentColor"/> Watch now</a>
     </header>
@@ -213,18 +234,27 @@ export default function App() {
       </section>
       <EditorialSections />
       {featuredProgramme && <section className="featured-section section" aria-label="Featured programme"><div className="featured-copy"><span className="muted-label">FEATURED ON CAT CPN TV</span><h2>{featuredProgramme.title}</h2><p>{featuredProgramme.description}</p><div className="featured-meta"><span>{featuredProgramme.category}</span><span>{featuredProgramme.time}</span></div><button type="button" className="primary-button" onClick={() => setSelectedProgramme(featuredProgramme)}><Play size={15} fill="currentColor"/> {featuredProgramme.videoUrl ? 'Watch programme' : 'Explore programme'}</button></div><div className="featured-art" style={featuredProgramme.thumbnailUrl ? { backgroundImage: 'linear-gradient(0deg,rgba(5,10,20,.55),rgba(5,10,20,.08)),url("' + featuredProgramme.thumbnailUrl + '")' } : undefined}><span>CAT CPN TV · FEATURED</span><strong>{featuredProgramme.category}</strong><div className="featured-play"><Play size={22} fill="currentColor"/></div></div></section>}
+      <CatchUpLibrary />
       <section className="live-section section" id="live"><div className="section-heading"><div><div className="eyebrow"><span className="eyebrow-line"/> THE BROADCAST</div><h2>Live on <em>CAT CPN TV</em></h2></div><span className="status-pill"><i/> {anyPlatformLive ? 'ON AIR' : 'CHANNEL STANDBY'}</span></div>
         <div className="live-panel">{live.status === 'live' && youtubeEmbedUrl(live.playbackUrl) ? <div className="live-player-wrap"><iframe src={youtubeEmbedUrl(live.playbackUrl)} title="CAT CPN TV live broadcast" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerPolicy="strict-origin-when-cross-origin" allowFullScreen style={{ width: '100%', aspectRatio: '16 / 9', border: 0, display: 'block' }} /></div> : live.status === 'live' && live.playbackUrl ? <div className="live-player-wrap"><video ref={livePlayerRef} controls playsInline autoPlay aria-label="CAT CPN TV live broadcast">Your browser does not support live video playback.</video></div> : <div className="live-visual"><div className="live-logo">CAT CPN <b>TV</b></div><div className="live-play"><Radio size={30}/></div><span className="live-label">LIVE CHANNEL</span></div>}<div className="live-info"><span className="muted-label">{live.status === 'live' ? 'NOW BROADCASTING' : 'OUR LIVE CHANNEL'}</span><h3>{live.status === 'live' ? live.title : 'We’re getting ready to go live.'}</h3><p>{live.description || (live.status === 'live' ? 'Watch the CAT CPN TV broadcast.' : 'Our broadcast stream will appear here when the station is on air.')}</p><a className="text-link" href="#schedule">View broadcast schedule <ChevronRight size={16}/></a></div></div>
-        <div className="platform-live-grid" aria-label="Watch CAT CPN TV on streaming platforms">
+        <div className="platform-live-grid" aria-label="CAT CPN TV streaming platforms">
           <article className="platform-live-card youtube-platform">
             <div className="platform-live-icon"><Play size={22} fill="currentColor"/></div>
-            <div className="platform-live-copy"><span className="muted-label">MAIN BROADCAST</span><h3>YouTube LIVE</h3><p>{live.status === 'live' ? 'The CAT CPN TV broadcast is available on our website player above.' : 'Follow our official channel for scheduled broadcasts and programme updates.'}</p></div>
-            <a className="platform-live-link" href="https://www.youtube.com/@cat-cpntv" target="_blank" rel="noreferrer">Open YouTube <ChevronRight size={15}/></a>
+            <div className="platform-live-copy">
+              <span className="platform-status-label"><i className={live.status === 'live' ? 'platform-status-dot is-live' : 'platform-status-dot'}/>{live.status === 'live' ? 'BROADCAST AVAILABLE' : 'CHANNEL UPDATES'}</span>
+              <h3>YouTube LIVE</h3>
+              <p>{live.status === 'live' ? 'The public broadcast is configured. Watch directly in the CAT CPN TV player above.' : 'The main CAT CPN TV broadcast is currently offline. Follow the channel for programme announcements.'}</p>
+            </div>
+            <span className="platform-live-link platform-inline-note">{live.status === 'live' ? 'Watch in the CAT CPN TV player above' : 'YouTube player will appear here when the channel is live'}</span>
           </article>
           <article className="platform-live-card tiktok-platform">
             <div className="platform-live-icon"><Music2 size={22}/></div>
-            <div className="platform-live-copy"><span className="muted-label">{live.tiktokStatus === 'live' ? 'LIVE NOW' : 'SOCIAL BROADCAST'}</span><h3>TikTok LIVE</h3><p>{live.tiktokStatus === 'live' ? 'A public TikTok LIVE is available. Watch it on TikTok.' : 'TikTok LIVE updates will appear here when an eligible adult-managed broadcast is available.'}</p></div>
-            {live.tiktokUrl ? <a className="platform-live-link" href={live.tiktokUrl} target="_blank" rel="noreferrer">{live.tiktokStatus === 'live' ? 'Watch on TikTok' : 'Visit TikTok'} <ChevronRight size={15}/></a> : <span className="platform-live-pending">Channel link pending</span>}
+            <div className="platform-live-copy">
+              <span className="platform-status-label"><i className={live.tiktokStatus === 'live' ? 'platform-status-dot is-live' : 'platform-status-dot'}/>{live.tiktokStatus === 'live' ? 'PUBLIC LIVE LINK' : 'CHANNEL UPDATES'}</span>
+              <h3>TikTok LIVE</h3>
+              <p>{live.tiktokStatus === 'live' ? 'A public TikTok LIVE has been announced. This page will show its status; TikTok does not currently provide an official external LIVE player for embedding here.' : 'No public TikTok LIVE link is currently announced. Follow CAT CPN for short clips and LIVE announcements.'}</p>
+            </div>
+            <span className="platform-live-link platform-inline-note">{live.tiktokStatus === 'live' ? 'TikTok LIVE status only · no official in-site LIVE player available' : 'TikTok LIVE will be shown here if an official embeddable player becomes available'}</span>
           </article>
         </div>
       </section>
@@ -233,20 +263,23 @@ export default function App() {
         <div className="programme-grid">{filtered.map((p,i) => <article className="programme-card" key={p.title}><div className={'programme-art '+p.tone} style={p.thumbnailUrl ? { backgroundImage: 'linear-gradient(0deg,rgba(5,10,20,.25),rgba(5,10,20,.05)),url("' + p.thumbnailUrl + '")', backgroundSize: 'cover', backgroundPosition: 'center' } : undefined}><span>0{i+1}</span><div className="art-word">{p.category}</div><button className="art-play" type="button" aria-label={p.videoUrl ? `Play ${p.title}` : `View ${p.title}`} onClick={() => setSelectedProgramme(p)}><Play size={17} fill="currentColor"/></button></div><div className="programme-meta">{p.category}<span><Clock3 size={13}/>{p.time}</span></div><h3>{p.title}</h3><p>{p.description}</p></article>)}</div>
         {filtered.length === 0 && <p className="empty-state">No programmes match that search.</p>}
       </section>
-      <section className="section newsroom-section" id="news"><div className="section-heading"><div><div className="eyebrow"><span className="eyebrow-line"/> THE LATEST</div><h2>News from <em>our newsroom.</em></h2><p className="programme-source-note">Stories published by CAT CPN TV.</p></div></div>{news.length > 0 ? <div className="public-news-grid">{news.map(article => <article className="public-news-card" key={article._id}>{safeMediaUrl(article.imageUrl) && <img src={safeMediaUrl(article.imageUrl)} alt="" loading="lazy"/>}<div className="public-news-meta">{article.category}{article.publishedAt && <span>{new Date(article.publishedAt).toLocaleDateString()}</span>}</div><h3>{article.title}</h3><p>{article.summary}</p><details><summary>Read story</summary><div className="public-news-content">{article.content}</div></details></article>)}</div> : <p className="empty-state">No news articles have been published yet. Check back soon.</p>}</section>
-      <section className="schedule-band" id="schedule"><div className="schedule-icon"><Tv2 size={25}/></div><div className="schedule-content"><span className="muted-label">THE CAT CPN TV CHANNEL GUIDE</span><h2>What’s coming up</h2><p>Browse upcoming broadcasts and plan what to watch next. All times are East Africa Time (Uganda · UTC+3).</p>{schedule.length > 0 ? <div className="public-schedule-list">{schedule.map((item, index) => <div className="schedule-entry" key={item.title + item.scheduledAt}>{(index === 0 || scheduleDay(schedule[index - 1].scheduledAt) !== scheduleDay(item.scheduledAt)) && <h3 className="schedule-day-heading">{scheduleDay(item.scheduledAt)}</h3>}<article className="public-schedule-item"><time className="public-schedule-date" dateTime={item.scheduledAt}>{scheduleClock(item.scheduledAt)}</time><div><b>{item.title}</b><span>{item.category} · {scheduleDate(item.scheduledAt)}</span></div></article></div>)}</div> : <p className="schedule-placeholder">No upcoming programmes have been scheduled yet. Check back soon.</p>}</div><a className="schedule-note" href="#shows">EXPLORE PROGRAMMES <ChevronRight size={17}/></a></section>
+      <section className="section newsroom-section" id="news"><div className="section-heading"><div><div className="eyebrow"><span className="eyebrow-line"/> THE LATEST</div><h2>News from <em>our newsroom.</em></h2><p className="programme-source-note">Stories published by CAT CPN TV.</p></div></div>{news.length > 0 ? <div className="public-news-grid">{news.map(article => <article className="public-news-card" key={article._id}>{safeMediaUrl(article.imageUrl) && <div className="public-news-image" data-category={article.category}><img src={safeMediaUrl(article.imageUrl)} alt="" loading="lazy" decoding="async" referrerPolicy="no-referrer" onError={event => { event.currentTarget.parentElement?.classList.add("image-fallback"); event.currentTarget.remove(); }}/></div>}<div className="public-news-meta">{article.category}{article.publishedAt && <span>{new Date(article.publishedAt).toLocaleDateString()}</span>}</div><h3>{article.title}</h3><p>{article.summary}</p><details onToggle={event => { if (event.currentTarget.open) trackView('news', article._id, article.title); }}><summary>Read story</summary><div className="public-news-content">{article.content}</div></details></article>)}</div> : <p className="empty-state">No news articles have been published yet. Check back soon.</p>}</section>
+      <section className="schedule-band" id="schedule"><div className="schedule-icon"><Tv2 size={25}/></div><div className="schedule-content"><span className="muted-label">THE CAT CPN TV CHANNEL GUIDE</span><h2>What’s coming up</h2><p>Browse upcoming broadcasts and plan what to watch next. All times are East Africa Time (Uganda · UTC+3).</p><div className="guide-status-grid"><article className={live.status === 'live' ? 'guide-status-card is-live' : 'guide-status-card'}><span className="guide-status-label">{live.status === 'live' ? '● ON AIR NOW' : '○ CURRENTLY OFF AIR'}</span><b>{live.title || 'CAT CPN TV Live'}</b><span>{live.status === 'live' ? live.description : 'The live channel is waiting for its next broadcast.'}</span></article><article className="guide-status-card guide-next-card"><span className="guide-status-label">COMING UP NEXT</span>{schedule.length > 0 ? <><b>{schedule[0].title}</b><span>{schedule[0].category} · {scheduleClock(schedule[0].scheduledAt)} EAT</span></> : <><b>Programme to be announced</b><span>Check back for the next scheduled broadcast.</span></>}</article></div>{schedule.length > 0 ? <div className="public-schedule-list"><h3 className="guide-list-heading">UPCOMING PROGRAMMES</h3>{schedule.map((item, index) => <div className="schedule-entry" key={item.title + item.scheduledAt}>{(index === 0 || scheduleDay(schedule[index - 1].scheduledAt) !== scheduleDay(item.scheduledAt)) && <h3 className="schedule-day-heading">{scheduleDay(item.scheduledAt)}</h3>}<article className="public-schedule-item"><time className="public-schedule-date" dateTime={item.scheduledAt}>{scheduleClock(item.scheduledAt)}</time><div><b>{item.title}</b><span>{item.category} · {scheduleDate(item.scheduledAt)}</span></div></article></div>)}</div> : <p className="schedule-placeholder">No upcoming programmes have been scheduled yet. Check back soon.</p>}</div><a className="schedule-note" href="#shows">EXPLORE PROGRAMMES <ChevronRight size={17}/></a></section>
       <PartnershipSection />
       <section className="about-section section" id="about"><div className="eyebrow"><span className="eyebrow-line"/> OUR MISSION</div><h2>A wider view.<br/><em>A world of voices.</em></h2><p>CAT CPN TV is an independent digital television project built to connect audiences through informative, creative and entertaining programmes. Made in Uganda. Made for a worldwide audience.</p><div className="about-stats"><div><strong>ON DEMAND</strong><span>Recorded programmes</span></div><div><strong>GLOBAL</strong><span>Our audience</span></div><div><strong>UGANDA</strong><span>Our home</span></div></div></section>
       <SocialChannels />
       <section className="contact-section section" id="contact">
         <div className="contact-card">
           <div className="contact-copy">
-            <div className="eyebrow"><span className="eyebrow-line"/> STAY CONNECTED</div>
-            <h2>Keep your world <em>in view.</em></h2>
-            <p>Follow CAT CPN TV for programme announcements, new stories and updates from our growing station.</p>
+            <div className="eyebrow"><span className="eyebrow-line"/> CONTACT</div>
+            <h2>Contact <em>CAT CPN TV.</em></h2>
             <div className="contact-actions">
-              <a className="primary-button" href="https://www.youtube.com/@cat-cpntv" target="_blank" rel="noreferrer"><Play size={15} fill="currentColor"/> Visit our YouTube channel</a>
-              <a className="text-link" href="/admin">Station team access <ChevronRight size={16}/></a>
+              <a className="primary-button contact-whatsapp" href="https://wa.me/256750713834" target="_blank" rel="noreferrer" aria-label="WhatsApp CAT CPN TV at +256 750 713 834">
+                <img src="https://cdn.simpleicons.org/whatsapp/25D366" alt="" /> +256 750 713 834
+              </a>
+              <a className="text-link" href="https://www.youtube.com/@cat-cpntv" target="_blank" rel="noreferrer" aria-label="Open CAT CPN TV YouTube channel">
+                <img className="contact-youtube-icon" src="https://cdn.simpleicons.org/youtube/FF0033" alt="" /> YouTube
+              </a>
             </div>
           </div>
           <div className="contact-side">

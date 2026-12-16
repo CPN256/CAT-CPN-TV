@@ -1,4 +1,5 @@
 import 'dotenv/config';
+import { createHash, randomUUID } from 'node:crypto';
 import express from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
@@ -7,7 +8,7 @@ import cookieParser from 'cookie-parser';
 import bcrypt from 'bcryptjs';
 import mongoose from 'mongoose';
 import { z } from 'zod';
-import { LiveBroadcast, NewsArticle, Programme, User } from './models.js';
+import { AnalyticsCounter, LiveBroadcast, NewsArticle, Programme, ProductionPlan, StaffAnnouncement, MediaAsset, User } from './models.js';
 import { clearSessionCookie, issueSession, requireAuth, requireRoles, setSessionCookie, type StaffRole } from './auth.js';
 
 export const app = express();
@@ -68,6 +69,88 @@ const programmeSchema = z.object({
   thumbnailUrl: z.string().url().or(z.literal('')).optional()
 });
 
+// Public view tracking stores daily aggregate counters only. It never stores IPs,
+// account identifiers, cookies, or viewer-level histories.
+
+const productionPlanInputSchema = z.object({
+  episodeTitle: z.string().max(140).default(''),
+  presenter: z.string().max(100).default(''),
+  guests: z.string().max(240).default(''),
+  recordDate: z.string().max(10).default(''),
+  openingNotes: z.string().max(2500).default(''),
+  segments: z.array(z.object({
+    id: z.string().min(1).max(80),
+    title: z.string().max(120).default(''),
+    duration: z.number().min(0).max(240),
+    presenter: z.string().max(100).default(''),
+    cue: z.string().max(300).default(''),
+    notes: z.string().max(700).default('')
+  })).max(80).default([]),
+  checks: z.record(z.boolean()).default({}),
+  expectedUpdatedAt: z.string().datetime().nullable().optional()
+});
+
+const staffAnnouncementInputSchema = z.object({
+  title: z.string().trim().min(4).max(120),
+  body: z.string().trim().min(5).max(3000),
+  priority: z.enum(['normal', 'important', 'urgent']).default('normal'),
+  audience: z.enum(['all', 'admin', 'editor', 'producer', 'presenter']).default('all'),
+  expiresAt: z.string().datetime().nullable().optional()
+});
+const staffAnnouncementUpdateSchema = z.object({ pinned: z.boolean().optional(), archived: z.boolean().optional() }).refine(value => Object.keys(value).length > 0);
+
+
+const mediaSignSchema = z.object({
+  resourceType: z.enum(['image', 'video']),
+  fileName: z.string().trim().min(1).max(180),
+  mimeType: z.string().trim().min(3).max(100),
+  bytes: z.number().int().positive()
+});
+const mediaCompleteSchema = z.object({
+  publicId: z.string().min(5).max(220),
+  resourceType: z.enum(['image', 'video']),
+  originalFilename: z.string().trim().min(1).max(180)
+});
+
+const viewSchema = z.object({
+  contentType: z.enum(['programme', 'news']),
+  contentId: z.string().trim().min(1).max(80),
+  title: z.string().trim().min(1).max(150)
+});
+app.post('/api/analytics/view', async (req, res) => {
+  const parsed = viewSchema.safeParse(req.body);
+  if (!parsed.success) return res.status(400).json({ error: 'View event is invalid.' });
+  const { contentType, contentId, title } = parsed.data;
+  const published = contentType === 'programme'
+    ? await Programme.exists({ _id: contentId, status: 'published' })
+    : await NewsArticle.exists({ _id: contentId, status: 'published' });
+  if (!published) return res.status(404).json({ error: 'Published content was not found.' });
+  const day = new Date().toISOString().slice(0, 10);
+  await AnalyticsCounter.updateOne(
+    { contentType, contentId, day },
+    { $inc: { views: 1 }, $set: { title } },
+    { upsert: true }
+  );
+  res.status(202).json({ ok: true });
+});
+app.get('/api/admin/analytics', requireAuth, requireRoles('admin', 'producer'), async (req, res) => {
+  const days = Math.min(90, Math.max(7, Number(req.query.days) || 30));
+  const since = new Date(Date.now() - (days - 1) * 86400000).toISOString().slice(0, 10);
+  const rows = await AnalyticsCounter.find({ day: { $gte: since } }).sort({ day: 1 }).select('contentType contentId title day views -_id').lean();
+  const totalViews = rows.reduce((sum, row) => sum + row.views, 0);
+  const dailyMap = new Map<string, number>();
+  const contentMap = new Map<string, { contentType: string; contentId: string; title: string; views: number }>();
+  for (const row of rows) {
+    dailyMap.set(row.day, (dailyMap.get(row.day) || 0) + row.views);
+    const key = row.contentType + ':' + row.contentId;
+    const current = contentMap.get(key) || { contentType: row.contentType, contentId: row.contentId, title: row.title, views: 0 };
+    current.views += row.views;
+    current.title = row.title;
+    contentMap.set(key, current);
+  }
+  res.json({ days, totalViews, daily: Array.from(dailyMap, ([day, views]) => ({ day, views })), topContent: Array.from(contentMap.values()).sort((a, b) => b.views - a.views).slice(0, 10), privacy: 'Anonymous daily aggregates only; no viewer identifiers or IP addresses are stored.' });
+});
+
 app.get('/api/health', (_req, res) => res.json({ ok: true, service: 'CAT CPN TV API', database: mongoose.connection.readyState === 1 ? 'connected' : 'disconnected' }));
 
 app.post('/api/auth/login', async (req, res) => {
@@ -116,8 +199,147 @@ app.get('/api/news', async (_req, res) => {
   res.json({ items });
 });
 app.get('/api/schedule', async (_req, res) => {
-  const items = await Programme.find({ status: 'published', scheduledAt: { $ne: null } }).sort({ scheduledAt: 1 }).select('title category scheduledAt');
+  const items = await Programme.find({
+    status: 'published',
+    scheduledAt: { $gte: new Date() }
+  }).sort({ scheduledAt: 1 }).limit(30).select('title category scheduledAt');
   res.json({ items });
+});
+
+
+app.get('/api/admin/production-plans', requireAuth, requireRoles('admin', 'editor', 'producer', 'presenter'), async (_req, res) => {
+  const items = await ProductionPlan.find().sort({ updatedAt: -1 }).select('-updatedBy').lean();
+  res.json({ items: items.map(item => ({ ...item, programmeId: String(item.programmeId) })) });
+});
+app.put('/api/admin/production-plans/:programmeId', requireAuth, requireRoles('admin', 'editor', 'producer', 'presenter'), async (req, res) => {
+  if (!mongoose.isValidObjectId(req.params.programmeId)) return res.status(400).json({ error: 'Invalid programme ID.' });
+  const parsed = productionPlanInputSchema.safeParse(req.body);
+  if (!parsed.success) return res.status(400).json({ error: 'Production plan details are invalid.', details: parsed.error.flatten() });
+  const programme = await Programme.findById(req.params.programmeId).select('_id');
+  if (!programme) return res.status(404).json({ error: 'Programme not found.' });
+  const existing = await ProductionPlan.findOne({ programmeId: programme._id });
+  const expected = parsed.data.expectedUpdatedAt ?? null;
+  if ((existing?.updatedAt?.toISOString() ?? null) !== expected) {
+    return res.status(409).json({ error: 'This production plan was updated by another staff member. Refresh the latest version before saving.' });
+  }
+  const { expectedUpdatedAt: _expectedUpdatedAt, ...fields } = parsed.data;
+  try {
+    await ProductionPlan.findOneAndUpdate(
+      { programmeId: programme._id },
+      { ...fields, updatedBy: req.staff!.id },
+      { new: true, upsert: true, runValidators: true, setDefaultsOnInsert: true }
+    ).select('-updatedBy');
+    const savedPlan = await ProductionPlan.findOne({ programmeId: programme._id }).select('-updatedBy').lean();
+    if (!savedPlan) return res.status(500).json({ error: 'Could not save production plan.' });
+    res.json({ item: savedPlan });
+  } catch (error) {
+    if (typeof error === 'object' && error !== null && 'code' in error && (error as { code?: number }).code === 11000) {
+      return res.status(409).json({ error: 'Another staff member created this plan at the same time. Refresh the latest version.' });
+    }
+    throw error;
+  }
+});
+
+// Staff notices are private and visible only to signed-in staff in the selected audience.
+
+// Cloudinary signed uploads: API secrets remain on the server.
+app.get('/api/admin/media', requireAuth, requireRoles('admin', 'editor', 'producer'), async (_req, res) => {
+  const items = await MediaAsset.find().sort({ createdAt: -1 }).limit(100).select('-createdBy').lean();
+  res.json({ items });
+});
+app.post('/api/admin/media/sign', requireAuth, requireRoles('admin', 'editor', 'producer'), async (req, res) => {
+  const parsed = mediaSignSchema.safeParse(req.body);
+  if (!parsed.success) return res.status(400).json({ error: 'Media details are invalid.' });
+  const { resourceType, mimeType, bytes } = parsed.data;
+  const maxBytes = resourceType === 'image' ? 15 * 1024 * 1024 : 100 * 1024 * 1024;
+  const allowed = resourceType === 'image'
+    ? ['image/jpeg', 'image/png', 'image/webp', 'image/gif']
+    : ['video/mp4', 'video/quicktime', 'video/webm', 'video/x-m4v'];
+  if (!allowed.includes(mimeType) || bytes > maxBytes) {
+    return res.status(400).json({ error: resourceType === 'image' ? 'Choose JPG, PNG, WEBP or GIF up to 15 MB.' : 'Choose MP4, MOV, WEBM or M4V video up to 100 MB.' });
+  }
+  const cloudName = process.env.CLOUDINARY_CLOUD_NAME;
+  const apiKey = process.env.CLOUDINARY_API_KEY;
+  const apiSecret = process.env.CLOUDINARY_API_SECRET;
+  if (!cloudName || !apiKey || !apiSecret) return res.status(503).json({ error: 'Media storage is not configured yet. Add the Cloudinary environment variables to the API deployment.' });
+  const timestamp = Math.floor(Date.now() / 1000);
+  const publicId = 'cat-cpn-tv/' + randomUUID();
+  const allowedFormats = resourceType === 'image' ? 'jpg,jpeg,png,webp,gif' : 'mp4,mov,webm,m4v';
+  const params: Record<string, string> = {
+    allowed_formats: allowedFormats,
+    overwrite: 'false',
+    public_id: publicId,
+    timestamp: String(timestamp)
+  };
+  const signatureBase = Object.keys(params).sort().map(key => key + '=' + params[key]).join('&');
+  const signature = createHash('sha1').update(signatureBase + apiSecret).digest('hex');
+  res.json({ cloudName, apiKey, timestamp, signature, publicId, resourceType, allowedFormats });
+});
+app.post('/api/admin/media/complete', requireAuth, requireRoles('admin', 'editor', 'producer'), async (req, res) => {
+  const parsed = mediaCompleteSchema.safeParse(req.body);
+  if (!parsed.success) return res.status(400).json({ error: 'Uploaded media details are invalid.' });
+  const cloudName = process.env.CLOUDINARY_CLOUD_NAME;
+  const apiKey = process.env.CLOUDINARY_API_KEY;
+  const apiSecret = process.env.CLOUDINARY_API_SECRET;
+  if (!cloudName || !apiKey || !apiSecret) return res.status(503).json({ error: 'Media storage is not configured.' });
+  if (!parsed.data.publicId.startsWith('cat-cpn-tv/')) return res.status(400).json({ error: 'Media upload reference is invalid.' });
+  const endpoint = 'https://api.cloudinary.com/v1_1/' + encodeURIComponent(cloudName) + '/resources/' + parsed.data.resourceType + '/upload/' + encodeURIComponent(parsed.data.publicId);
+  const providerResponse = await fetch(endpoint, {
+    headers: { Authorization: 'Basic ' + Buffer.from(apiKey + ':' + apiSecret).toString('base64') }
+  });
+  if (!providerResponse.ok) return res.status(400).json({ error: 'The storage provider could not verify the uploaded file.' });
+  const remote = await providerResponse.json() as {
+    public_id?: string; secure_url?: string; resource_type?: string;
+    format?: string; bytes?: number; original_filename?: string
+  };
+  const maxBytes = parsed.data.resourceType === 'image' ? 15 * 1024 * 1024 : 100 * 1024 * 1024;
+  const allowedFormats = parsed.data.resourceType === 'image'
+    ? ['jpg', 'jpeg', 'png', 'webp', 'gif']
+    : ['mp4', 'mov', 'webm', 'm4v'];
+  if (remote.public_id !== parsed.data.publicId ||
+      remote.resource_type !== parsed.data.resourceType ||
+      !remote.secure_url?.startsWith('https://res.cloudinary.com/') ||
+      !remote.format || !allowedFormats.includes(remote.format.toLowerCase()) ||
+      !remote.bytes || remote.bytes > maxBytes) {
+    return res.status(400).json({ error: 'The uploaded file did not pass media validation.' });
+  }
+  const item = await MediaAsset.findOneAndUpdate({ publicId: remote.public_id }, {
+    publicId: remote.public_id,
+    secureUrl: remote.secure_url,
+    resourceType: remote.resource_type,
+    format: remote.format,
+    bytes: remote.bytes,
+    originalFilename: parsed.data.originalFilename.slice(0, 180),
+    createdBy: req.staff!.id
+  }, { new: true, upsert: true, runValidators: true }).select('-createdBy');
+  res.status(201).json({ item });
+});
+
+app.get('/api/admin/announcements', requireAuth, requireRoles('admin', 'editor', 'producer', 'presenter'), async (req, res) => {
+  const now = new Date();
+  const items = await StaffAnnouncement.find({ archived: false, $or: [{ expiresAt: null }, { expiresAt: { $gt: now } }], $and: [{ $or: [{ audience: 'all' }, { audience: req.staff!.role }] }] })
+    .sort({ pinned: -1, createdAt: -1 }).select('-createdBy').lean();
+  res.json({ items });
+});
+app.post('/api/admin/announcements', requireAuth, requireRoles('admin', 'editor', 'producer'), async (req, res) => {
+  const parsed = staffAnnouncementInputSchema.safeParse(req.body);
+  if (!parsed.success) return res.status(400).json({ error: 'Announcement details are invalid.', details: parsed.error.flatten() });
+  const item = await StaffAnnouncement.create({ ...parsed.data, expiresAt: parsed.data.expiresAt ? new Date(parsed.data.expiresAt) : null, createdBy: req.staff!.id });
+  res.status(201).json({ item: { ...item.toObject(), createdBy: undefined } });
+});
+app.patch('/api/admin/announcements/:id', requireAuth, requireRoles('admin', 'editor', 'producer'), async (req, res) => {
+  if (!mongoose.isValidObjectId(req.params.id)) return res.status(400).json({ error: 'Invalid announcement ID.' });
+  const parsed = staffAnnouncementUpdateSchema.safeParse(req.body);
+  if (!parsed.success) return res.status(400).json({ error: 'Announcement update is invalid.' });
+  const item = await StaffAnnouncement.findByIdAndUpdate(req.params.id, parsed.data, { new: true, runValidators: true }).select('-createdBy');
+  if (!item) return res.status(404).json({ error: 'Announcement not found.' });
+  res.json({ item });
+});
+app.delete('/api/admin/announcements/:id', requireAuth, requireRoles('admin'), async (req, res) => {
+  if (!mongoose.isValidObjectId(req.params.id)) return res.status(400).json({ error: 'Invalid announcement ID.' });
+  const item = await StaffAnnouncement.findByIdAndDelete(req.params.id);
+  if (!item) return res.status(404).json({ error: 'Announcement not found.' });
+  res.status(204).end();
 });
 
 app.get('/api/admin/news', requireAuth, requireRoles('admin', 'editor', 'producer', 'presenter'), async (_req, res) => {

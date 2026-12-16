@@ -51,3 +51,68 @@ const liveBroadcastSchema = new Schema({
 
 export type LiveBroadcastDocument = InferSchemaType<typeof liveBroadcastSchema> & mongoose.Document;
 export const LiveBroadcast = mongoose.models.LiveBroadcast || mongoose.model('LiveBroadcast', liveBroadcastSchema);
+
+
+// Anonymous aggregate content views. No viewer identifiers or IP addresses are stored.
+const analyticsCounterSchema = new Schema({
+  contentType: { type: String, enum: ['programme', 'news'], required: true },
+  contentId: { type: String, required: true, maxlength: 80 },
+  title: { type: String, required: true, maxlength: 150 },
+  day: { type: String, required: true, match: /^\\d{4}-\\d{2}-\\d{2}$/ },
+  views: { type: Number, default: 0, min: 0 }
+}, { timestamps: true });
+analyticsCounterSchema.index({ contentType: 1, contentId: 1, day: 1 }, { unique: true });
+analyticsCounterSchema.index({ day: 1 });
+export const AnalyticsCounter = mongoose.models.AnalyticsCounter || mongoose.model('AnalyticsCounter', analyticsCounterSchema);
+
+
+// Shared presenter and production plans, keyed by programme for access across staff devices.
+const productionSegmentSchema = new Schema({
+  id: { type: String, required: true, maxlength: 80 },
+  title: { type: String, trim: true, maxlength: 120, default: '' },
+  duration: { type: Number, min: 0, max: 240, default: 3 },
+  presenter: { type: String, trim: true, maxlength: 100, default: '' },
+  cue: { type: String, trim: true, maxlength: 300, default: '' },
+  notes: { type: String, trim: true, maxlength: 700, default: '' }
+}, { _id: false });
+const productionPlanSchema = new Schema({
+  programmeId: { type: Schema.Types.ObjectId, ref: 'Programme', required: true, unique: true, index: true },
+  episodeTitle: { type: String, trim: true, maxlength: 140, default: '' },
+  presenter: { type: String, trim: true, maxlength: 100, default: '' },
+  guests: { type: String, trim: true, maxlength: 240, default: '' },
+  recordDate: { type: String, maxlength: 10, default: '' },
+  openingNotes: { type: String, trim: true, maxlength: 2500, default: '' },
+  segments: { type: [productionSegmentSchema], default: [] },
+  checks: { type: Schema.Types.Mixed, default: {} },
+  updatedBy: { type: Schema.Types.ObjectId, ref: 'User', required: true }
+}, { timestamps: true });
+export type ProductionPlanDocument = InferSchemaType<typeof productionPlanSchema> & mongoose.Document;
+export const ProductionPlan = mongoose.models.ProductionPlan || mongoose.model('ProductionPlan', productionPlanSchema);
+
+
+// Private staff announcements shared across station devices.
+const staffAnnouncementSchema = new Schema({
+  title: { type: String, required: true, trim: true, maxlength: 120 },
+  body: { type: String, required: true, trim: true, maxlength: 3000 },
+  priority: { type: String, enum: ['normal', 'important', 'urgent'], default: 'normal' },
+  audience: { type: String, enum: ['all', 'admin', 'editor', 'producer', 'presenter'], default: 'all' },
+  expiresAt: { type: Date, default: null },
+  pinned: { type: Boolean, default: false },
+  archived: { type: Boolean, default: false },
+  createdBy: { type: Schema.Types.ObjectId, ref: 'User', required: true }
+}, { timestamps: true });
+staffAnnouncementSchema.index({ archived: 1, pinned: -1, createdAt: -1 });
+export const StaffAnnouncement = mongoose.models.StaffAnnouncement || mongoose.model('StaffAnnouncement', staffAnnouncementSchema);
+
+
+// Verified media assets stored by the configured Cloudinary account.
+const mediaAssetSchema = new Schema({
+  publicId: { type: String, required: true, unique: true, index: true },
+  secureUrl: { type: String, required: true },
+  resourceType: { type: String, enum: ['image', 'video'], required: true },
+  format: { type: String, required: true, maxlength: 12 },
+  bytes: { type: Number, required: true, min: 1 },
+  originalFilename: { type: String, required: true, maxlength: 180 },
+  createdBy: { type: Schema.Types.ObjectId, ref: 'User', required: true }
+}, { timestamps: true });
+export const MediaAsset = mongoose.models.MediaAsset || mongoose.model('MediaAsset', mediaAssetSchema);
