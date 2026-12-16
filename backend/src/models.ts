@@ -64,3 +64,27 @@ const analyticsCounterSchema = new Schema({
 analyticsCounterSchema.index({ contentType: 1, contentId: 1, day: 1 }, { unique: true });
 analyticsCounterSchema.index({ day: 1 });
 export const AnalyticsCounter = mongoose.models.AnalyticsCounter || mongoose.model('AnalyticsCounter', analyticsCounterSchema);
+
+
+// Shared presenter and production plans, keyed by programme for access across staff devices.
+const productionSegmentSchema = new Schema({
+  id: { type: String, required: true, maxlength: 80 },
+  title: { type: String, trim: true, maxlength: 120, default: '' },
+  duration: { type: Number, min: 0, max: 240, default: 3 },
+  presenter: { type: String, trim: true, maxlength: 100, default: '' },
+  cue: { type: String, trim: true, maxlength: 300, default: '' },
+  notes: { type: String, trim: true, maxlength: 700, default: '' }
+}, { _id: false });
+const productionPlanSchema = new Schema({
+  programmeId: { type: Schema.Types.ObjectId, ref: 'Programme', required: true, unique: true, index: true },
+  episodeTitle: { type: String, trim: true, maxlength: 140, default: '' },
+  presenter: { type: String, trim: true, maxlength: 100, default: '' },
+  guests: { type: String, trim: true, maxlength: 240, default: '' },
+  recordDate: { type: String, maxlength: 10, default: '' },
+  openingNotes: { type: String, trim: true, maxlength: 2500, default: '' },
+  segments: { type: [productionSegmentSchema], default: [] },
+  checks: { type: Schema.Types.Mixed, default: {} },
+  updatedBy: { type: Schema.Types.ObjectId, ref: 'User', required: true }
+}, { timestamps: true });
+export type ProductionPlanDocument = InferSchemaType<typeof productionPlanSchema> & mongoose.Document;
+export const ProductionPlan = mongoose.models.ProductionPlan || mongoose.model('ProductionPlan', productionPlanSchema);
