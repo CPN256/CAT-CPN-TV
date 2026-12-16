@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useState, type CSSProperties } from 'react';
 import { Activity, FileText, Clock3, Newspaper, RefreshCw, ShieldCheck, Users } from 'lucide-react';
 
 const API = (import.meta as ImportMeta & { env?: { VITE_API_URL?: string } }).env?.VITE_API_URL || '';
@@ -17,9 +17,9 @@ async function request(path:string) {
   if(!response.ok) throw new Error(data.error||'Could not load newsroom data.');
   return data;
 }
-const card:React.CSSProperties={background:'#fff',border:'1px solid #e5e7eb',borderRadius:15,padding:18};
-const link:React.CSSProperties={display:'inline-flex',alignItems:'center',gap:7,padding:'10px 13px',borderRadius:9,background:'#17191f',color:'#fff',textDecoration:'none',fontWeight:700,fontSize:13};
-const muted:React.CSSProperties={color:'#687080',fontSize:13};
+const card:CSSProperties={background:'#fff',border:'1px solid #e5e7eb',borderRadius:15,padding:18};
+const link:CSSProperties={display:'inline-flex',alignItems:'center',gap:7,padding:'10px 13px',borderRadius:9,background:'#17191f',color:'#fff',textDecoration:'none',fontWeight:700,fontSize:13};
+const muted:CSSProperties={color:'#687080',fontSize:13};
 export default function NewsroomDashboard(){
   const [staff,setStaff]=useState<Staff|null>(null);
   const [data,setData]=useState<Overview|null>(null);
