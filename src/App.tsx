@@ -256,12 +256,15 @@ export default function App() {
       <section className="contact-section section" id="contact">
         <div className="contact-card">
           <div className="contact-copy">
-            <div className="eyebrow"><span className="eyebrow-line"/> STAY CONNECTED</div>
-            <h2>Keep your world <em>in view.</em></h2>
-            <p>Follow CAT CPN TV for programme announcements, new stories and updates from our growing station.</p>
+            <div className="eyebrow"><span className="eyebrow-line"/> CONTACT</div>
+            <h2>Contact <em>CAT CPN TV.</em></h2>
             <div className="contact-actions">
-              <a className="primary-button" href="https://www.youtube.com/@cat-cpntv" target="_blank" rel="noreferrer"><Play size={15} fill="currentColor"/> Visit our YouTube channel</a>
-              <a className="text-link" href="/admin">Station team access <ChevronRight size={16}/></a>
+              <a className="primary-button contact-whatsapp" href="https://wa.me/256750713834" target="_blank" rel="noreferrer" aria-label="WhatsApp CAT CPN TV at +256 750 713 834">
+                <img src="https://cdn.simpleicons.org/whatsapp/25D366" alt="" /> +256 750 713 834
+              </a>
+              <a className="text-link" href="https://www.youtube.com/@cat-cpntv" target="_blank" rel="noreferrer" aria-label="Open CAT CPN TV YouTube channel">
+                <img className="contact-youtube-icon" src="https://cdn.simpleicons.org/youtube/FF0033" alt="" /> YouTube
+              </a>
             </div>
           </div>
           <div className="contact-side">
