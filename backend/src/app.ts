@@ -243,7 +243,7 @@ app.put('/api/admin/production-plans/:programmeId', requireAuth, requireRoles('a
 // Staff notices are private and visible only to signed-in staff in the selected audience.
 
 // Cloudinary signed uploads: API secrets remain on the server.
-app.get('/api/admin/media', requireAuth, requireRoles('admin', 'editor', 'producer', 'reporter'), async (_req, res) => {
+app.get('/api/admin/media', requireAuth, requireRoles('admin', 'editor', 'producer'), async (_req, res) => {
   const items = await MediaAsset.find().sort({ createdAt: -1 }).limit(100).select('-createdBy').lean();
   res.json({ items });
 });
