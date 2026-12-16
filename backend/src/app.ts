@@ -15,18 +15,24 @@ export const app = express();
 app.set('trust proxy', 1);
 export default app;
 const helmetMiddleware = helmet as unknown as () => express.RequestHandler;
-const origin = process.env.FRONTEND_ORIGIN || 'http://localhost:5173';
-const allowedOrigin = new URL(origin).origin;
+const allowedOrigins = new Set(
+  (process.env.FRONTEND_ORIGIN || 'http://localhost:5173')
+    .split(',')
+    .map(value => new URL(value.trim()).origin)
+);
 
 app.use(helmetMiddleware());
-app.use(cors({ origin: allowedOrigin, credentials: true }));
+app.use(cors({
+  origin: (requestOrigin, callback) => callback(null, !requestOrigin || allowedOrigins.has(requestOrigin)),
+  credentials: true
+}));
 app.use(express.json({ limit: '100kb' }));
 app.use(cookieParser());
 app.use('/api', rateLimit({ windowMs: 15 * 60 * 1000, limit: 120, standardHeaders: 'draft-7', legacyHeaders: false }));
 app.use('/api/auth/login', rateLimit({ windowMs: 15 * 60 * 1000, limit: 8, standardHeaders: 'draft-7', legacyHeaders: false }));
 
 app.use('/api', (req, res, next) => {
-  if (['POST', 'PUT', 'PATCH', 'DELETE'].includes(req.method) && req.headers.origin && req.headers.origin !== allowedOrigin) {
+  if (['POST', 'PUT', 'PATCH', 'DELETE'].includes(req.method) && req.headers.origin && !allowedOrigins.has(req.headers.origin)) {
     return res.status(403).json({ error: 'Request origin is not allowed.' });
   }
   next();
