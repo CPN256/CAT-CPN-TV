@@ -59,7 +59,7 @@ const stories: Story[] = [
     date: 'Culture feature',
     source: 'Music In Africa',
     url: 'https://www.musicinafrica.net/magazine/femua-guide-ivory-coasts-favourite-music-celebration',
-    image: 'https://www.musicinafrica.net/sites/default/files/styles/article_slider_large/public/images/article/202305/didi-b.jpg?itok=YGYdWsuu',
+    image: 'https://musicinafrica.net/wp-content/uploads/2023/05/didi-b.jpg',
     imageCredit: 'Didi B at FEMUA — Music In Africa'
   }
 ];
