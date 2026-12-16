@@ -15,7 +15,7 @@ type Recording = {
 
 const API = (import.meta as ImportMeta & { env?: { VITE_API_URL?: string } }).env?.VITE_API_URL || '';
 
-function publicHttpsUrl(value?: string) {
+function publicHttpsUrl(value?: string | null) {
   if (!value) return '';
   try {
     const url = new URL(value);
