@@ -9,6 +9,7 @@ import ProgrammeGuide from './ProgrammeGuide';
 import VideoOnDemand from './VideoOnDemand';
 import MoviesDocumentaries from './MoviesDocumentaries';
 import SportsDesk from './SportsDesk';
+import EducationDesk from './EducationDesk';
 import LegalPages from './LegalPages';
 import EditorialSections from './EditorialSections';
 import CatchUpLibrary from './CatchUpLibrary';
@@ -98,6 +99,7 @@ export default function App() {
   if (window.location.pathname === '/vod') return <VideoOnDemand />;
   if (window.location.pathname === '/movies') return <MoviesDocumentaries />;
   if (window.location.pathname === '/sports') return <SportsDesk />;
+  if (window.location.pathname === '/education') return <EducationDesk />;
   if (window.location.pathname === '/editorial-desk') return <ReporterPortal reviewOnly />;
   if (['/privacy', '/terms', '/copyright', '/editorial', '/contact-policy'].includes(window.location.pathname)) return <LegalPages />;
   const [menuOpen, setMenuOpen] = useState(false);
@@ -236,7 +238,7 @@ export default function App() {
       <a className="brand" href="#"><img className="brand-logo" src="/cat-cpn-tv-logo.svg" alt="" /><span>CAT CPN <b>TV</b><small>YOUR WORLD. YOUR STORIES.</small></span></a>
       <button className="menu-toggle" onClick={() => setMenuOpen(!menuOpen)} aria-label="Toggle menu" aria-expanded={menuOpen}><Menu /></button>
       <nav className={menuOpen ? 'nav open' : 'nav'}>
-        <a href="#live" onClick={() => setMenuOpen(false)}>Live TV</a><a href="#news" onClick={() => setMenuOpen(false)}>News</a><a href="#shows" onClick={() => setMenuOpen(false)}>Shows</a><a href="/sports" onClick={() => setMenuOpen(false)}>Sports</a><a href="/vod" onClick={() => setMenuOpen(false)}>On Demand</a><a href="/movies" onClick={() => setMenuOpen(false)}>Movies & Docs</a><a href="#catch-up" onClick={() => setMenuOpen(false)}>Catch-up</a><a href="/guide" onClick={() => setMenuOpen(false)}>TV Guide</a><a href="#about" onClick={() => setMenuOpen(false)}>About</a><a href="#contact" onClick={() => setMenuOpen(false)}>Contact</a><a href="/reporter" onClick={() => setMenuOpen(false)}>Reporter Portal</a><a href="/admin" onClick={() => setMenuOpen(false)}>Admin</a>
+        <a href="#live" onClick={() => setMenuOpen(false)}>Live TV</a><a href="#news" onClick={() => setMenuOpen(false)}>News</a><a href="#shows" onClick={() => setMenuOpen(false)}>Shows</a><a href="/sports" onClick={() => setMenuOpen(false)}>Sports</a><a href="/education" onClick={() => setMenuOpen(false)}>Education</a><a href="/vod" onClick={() => setMenuOpen(false)}>On Demand</a><a href="/movies" onClick={() => setMenuOpen(false)}>Movies & Docs</a><a href="#catch-up" onClick={() => setMenuOpen(false)}>Catch-up</a><a href="/guide" onClick={() => setMenuOpen(false)}>TV Guide</a><a href="#about" onClick={() => setMenuOpen(false)}>About</a><a href="#contact" onClick={() => setMenuOpen(false)}>Contact</a><a href="/reporter" onClick={() => setMenuOpen(false)}>Reporter Portal</a><a href="/admin" onClick={() => setMenuOpen(false)}>Admin</a>
       </nav>
       <a className="watch-button" href="#live"><Play size={15} fill="currentColor"/> Watch now</a>
     </header>
@@ -256,7 +258,7 @@ export default function App() {
           <a className="network-pillar" href="#news"><span className="network-pillar-icon"><Newspaper size={21}/></span><span><b>World & local news</b><small>Stories that matter</small></span><ChevronRight size={16}/></a>
           <a className="network-pillar" href="#shows"><span className="network-pillar-icon"><Trophy size={21}/></span><span><b>Sports & events</b><small>Moments worth sharing</small></span><ChevronRight size={16}/></a>
           <a className="network-pillar" href="#shows"><span className="network-pillar-icon"><Film size={21}/></span><span><b>Shows & entertainment</b><small>Watch on your time</small></span><ChevronRight size={16}/></a>
-          <a className="network-pillar" href="#shows"><span className="network-pillar-icon"><GraduationCap size={21}/></span><span><b>Learning & culture</b><small>Ideas without borders</small></span><ChevronRight size={16}/></a>
+          <a className="network-pillar" href="/education"><span className="network-pillar-icon"><GraduationCap size={21}/></span><span><b>Learning & culture</b><small>Ideas without borders</small></span><ChevronRight size={16}/></a>
           <a className="network-pillar" href="#shows"><span className="network-pillar-icon"><Music2 size={21}/></span><span><b>Music & lifestyle</b><small>Discover new voices</small></span><ChevronRight size={16}/></a>
         </div>
       </section>
