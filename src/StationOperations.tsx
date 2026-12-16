@@ -55,25 +55,22 @@ export default function StationOperations() {
 
 
 const socialDestinations = [
-  { name: 'WhatsApp', detail: 'Messages and enquiries', icon: 'WA', href: 'https://wa.me/256750713834' },
-  { name: 'TikTok', detail: 'Short clips and LIVE updates', icon: 'TT', href: 'https://www.tiktok.com/@catphoenix3' },
-  { name: 'YouTube', detail: 'Programmes and live broadcasts', icon: 'YT', href: 'https://www.youtube.com/@cat-cpntv' },
-  { name: 'Facebook', detail: 'News and community updates', icon: 'f', href: 'https://www.fb.com/l/6lp1kJRRR' },
-  { name: 'Instagram', detail: 'Behind the scenes and highlights', icon: 'IG', href: 'https://instagram.com/catphoenix3' },
-  { name: 'X', detail: 'Breaking updates and announcements', icon: '𝕏', href: 'https://x.com/CatPhoenix256' },
-  { name: 'Telegram', detail: 'Channel announcements', icon: 'TG', href: 'https://t.me/Catcpn' },
+  { name: 'WhatsApp', icon: 'https://cdn.simpleicons.org/whatsapp/25D366', href: 'https://wa.me/256750713834' },
+  { name: 'TikTok', icon: 'https://cdn.simpleicons.org/tiktok/FFFFFF', href: 'https://www.tiktok.com/@catphoenix3' },
+  { name: 'YouTube', icon: 'https://cdn.simpleicons.org/youtube/FF0033', href: 'https://www.youtube.com/@cat-cpntv' },
+  { name: 'Facebook', icon: 'https://cdn.simpleicons.org/facebook/0866FF', href: 'https://www.fb.com/l/6lp1kJRRR' },
+  { name: 'Instagram', icon: 'https://cdn.simpleicons.org/instagram/E4405F', href: 'https://instagram.com/catphoenix3' },
+  { name: 'X', icon: 'https://cdn.simpleicons.org/x/FFFFFF', href: 'https://x.com/CatPhoenix256' },
+  { name: 'Telegram', icon: 'https://cdn.simpleicons.org/telegram/26A5E4', href: 'https://t.me/Catcpn' },
 ];
 
 export function SocialChannels() {
-  return <section className="section social-channels-section" id="social">
-    <div className="section-heading"><div><div className="eyebrow"><span className="eyebrow-line"/> FOLLOW THE NETWORK</div><h2>CAT CPN TV <em>across your platforms.</em></h2><p className="programme-source-note">Follow our official channels for programmes, news, clips and station announcements. Only verified links are clickable.</p></div></div>
+  return <section className="section social-channels-section" id="social" aria-label="CAT CPN TV social and contact links">
+    <div className="section-heading"><div><div className="eyebrow"><span className="eyebrow-line"/> CONNECT WITH THE NETWORK</div><h2>CAT CPN TV <em>online.</em></h2></div></div>
     <div className="social-channel-grid">
-      {socialDestinations.map(channel => <div className={channel.href ? 'social-channel-card is-linked' : 'social-channel-card is-pending'} key={channel.name}>
-        <span className={'social-channel-icon social-icon-' + channel.name.toLowerCase().replace(/[^a-z]/g, '')}>{channel.icon}</span>
-        <span className="social-channel-copy"><b>{channel.name}</b><small>{channel.detail}</small></span>
-        {channel.href ? <a href={channel.href} target="_blank" rel="noreferrer" aria-label={'Open official CAT CPN TV ' + channel.name}>Visit <span aria-hidden="true">↗</span></a> : <span className="social-pending-label">Link to be added</span>}
-      </div>)}
+      {socialDestinations.map(channel => <a className="social-channel-card is-linked" key={channel.name} href={channel.href} target="_blank" rel="noreferrer" aria-label={'Open CAT CPN TV on ' + channel.name} title={channel.name}>
+        <img className="social-brand-icon" src={channel.icon} alt={channel.name} loading="eager" decoding="async" />
+      </a>)}
     </div>
-    <p className="social-channel-note">CAT CPN TV's official social channels are listed above.</p>
   </section>;
 }
