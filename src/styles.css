@@ -723,3 +723,16 @@ body,.site-shell,.admin-shell{background:#090909;color:#f7f7f7}
   .platform-live-card .platform-live-link { width: 100%; }
 }
 
+/* Keep platform viewing information inside the CAT CPN TV site */
+.platform-live-card .platform-inline-note {
+  display: block;
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 9px;
+  background: rgba(255,255,255,.055);
+  color: var(--muted, #aab2bf);
+  font-size: .82rem;
+  line-height: 1.5;
+  cursor: default;
+}
+
