@@ -224,13 +224,14 @@ app.put('/api/admin/production-plans/:programmeId', requireAuth, requireRoles('a
   }
   const { expectedUpdatedAt: _expectedUpdatedAt, ...fields } = parsed.data;
   try {
-    const item = await ProductionPlan.findOneAndUpdate(
+    await ProductionPlan.findOneAndUpdate(
       { programmeId: programme._id },
       { ...fields, updatedBy: req.staff!.id },
       { new: true, upsert: true, runValidators: true, setDefaultsOnInsert: true }
-    ).select('-updatedBy').lean();
-    if (!item) return res.status(500).json({ error: 'Could not save production plan.' });
-    res.json({ item: { ...item, programmeId: String(item.programmeId) } });
+    ).select('-updatedBy');
+    const savedPlan = await ProductionPlan.findOne({ programmeId: programme._id }).select('-updatedBy').lean();
+    if (!savedPlan) return res.status(500).json({ error: 'Could not save production plan.' });
+    res.json({ item: { ...savedPlan, programmeId: String(savedPlan.programmeId) } });
   } catch (error) {
     if (typeof error === 'object' && error !== null && 'code' in error && (error as { code?: number }).code === 11000) {
       return res.status(409).json({ error: 'Another staff member created this plan at the same time. Refresh the latest version.' });
