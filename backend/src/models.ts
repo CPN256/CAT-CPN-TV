@@ -103,3 +103,16 @@ const staffAnnouncementSchema = new Schema({
 }, { timestamps: true });
 staffAnnouncementSchema.index({ archived: 1, pinned: -1, createdAt: -1 });
 export const StaffAnnouncement = mongoose.models.StaffAnnouncement || mongoose.model('StaffAnnouncement', staffAnnouncementSchema);
+
+
+// Verified media assets stored by the configured Cloudinary account.
+const mediaAssetSchema = new Schema({
+  publicId: { type: String, required: true, unique: true, index: true },
+  secureUrl: { type: String, required: true },
+  resourceType: { type: String, enum: ['image', 'video'], required: true },
+  format: { type: String, required: true, maxlength: 12 },
+  bytes: { type: Number, required: true, min: 1 },
+  originalFilename: { type: String, required: true, maxlength: 180 },
+  createdBy: { type: Schema.Types.ObjectId, ref: 'User', required: true }
+}, { timestamps: true });
+export const MediaAsset = mongoose.models.MediaAsset || mongoose.model('MediaAsset', mediaAssetSchema);
