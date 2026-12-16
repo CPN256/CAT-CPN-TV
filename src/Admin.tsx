@@ -8,7 +8,7 @@ import MediaLibrary from './MediaLibrary';
 import MediaAssetPicker from './MediaAssetPicker';
 import ProductionWorkspace from './ProductionWorkspace';
 import StaffAnnouncements from './StaffAnnouncements';
-import { Activity, Megaphone, Film, CalendarDays, Clapperboard, LayoutDashboard, LogOut, Menu, Plus, Radio, Settings, Video, X, LockKeyhole, Search, FileText, MonitorPlay, Users, Tv2 } from 'lucide-react';
+import { Activity, Megaphone, Film, CalendarDays, Clapperboard, LayoutDashboard, LogOut, Menu, Plus, Radio, Settings, Video, X, LockKeyhole, Search, FileText, MonitorPlay, Users, Tv2, Cpu, Globe2 } from 'lucide-react';
 
 type Staff = { email: string; role: 'admin' | 'editor' | 'producer' | 'presenter' | 'reporter' };
 type StaffAccount = { _id: string; email: string; role: 'admin' | 'editor' | 'producer' | 'presenter' | 'reporter'; active: boolean };
