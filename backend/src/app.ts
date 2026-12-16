@@ -425,6 +425,33 @@ app.get('/api/admin/submissions', requireAuth, requireRoles('admin', 'editor', '
   const items = await NewsSubmission.find(status ? { status } : {}).sort({ updatedAt: -1 }).populate('reporterId', 'email').lean();
   res.json({ items });
 });
+const submissionAssignmentSchema = z.object({
+  reporterId: z.string().regex(/^[a-f0-9]{24}$/i).nullable(),
+  note: z.string().trim().max(600).default(''),
+  dueAt: z.string().datetime().nullable().optional()
+});
+app.get('/api/admin/reporters', requireAuth, requireRoles('admin', 'editor', 'producer'), async (_req, res) => {
+  const items = await User.find({ role: 'reporter', active: true }).select('email').sort({ email: 1 }).lean();
+  res.json({ items });
+});
+app.patch('/api/admin/submissions/:id/assignment', requireAuth, requireRoles('admin', 'editor', 'producer'), async (req, res) => {
+  if (!mongoose.isValidObjectId(req.params.id)) return res.status(400).json({ error: 'Invalid submission ID.' });
+  const parsed = submissionAssignmentSchema.safeParse(req.body);
+  if (!parsed.success) return res.status(400).json({ error: 'Assignment details are invalid.' });
+  const submission = await NewsSubmission.findById(req.params.id);
+  if (!submission) return res.status(404).json({ error: 'Submission not found.' });
+  if (!['submitted', 'in_review', 'changes_requested', 'approved'].includes(submission.status)) return res.status(409).json({ error: 'Only submitted stories can be assigned.' });
+  if (parsed.data.reporterId) {
+    const reporter = await User.findOne({ _id: parsed.data.reporterId, role: 'reporter', active: true }).select('_id');
+    if (!reporter) return res.status(400).json({ error: 'Choose an active reporter account.' });
+    submission.assignedTo = reporter._id as any;
+  } else submission.assignedTo = null as any;
+  submission.assignmentNote = parsed.data.note;
+  submission.dueAt = parsed.data.dueAt ? new Date(parsed.data.dueAt) : null;
+  await submission.save();
+  res.json({ item: submission });
+});
+
 app.patch('/api/admin/submissions/:id/review', requireAuth, requireRoles('admin', 'editor', 'producer'), async (req, res) => {
   if (!mongoose.isValidObjectId(req.params.id)) return res.status(400).json({ error: 'Invalid submission ID.' });
   const parsed = submissionReviewSchema.safeParse(req.body);
