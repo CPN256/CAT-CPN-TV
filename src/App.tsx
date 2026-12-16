@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import Admin from './Admin';
+import LegalPages from './LegalPages';
 import EditorialSections from './EditorialSections';
 import CatchUpLibrary from './CatchUpLibrary';
 import ThemeToggle from './ThemeToggle';
@@ -79,6 +80,7 @@ function programmeTime(value?: string | null) {
 
 export default function App() {
   if (window.location.pathname.startsWith('/admin')) return <Admin />;
+  if (['/privacy', '/terms', '/copyright', '/editorial', '/contact-policy'].includes(window.location.pathname)) return <LegalPages />;
   const [menuOpen, setMenuOpen] = useState(false);
   const [query, setQuery] = useState('');
   const [categoryFilter, setCategoryFilter] = useState('ALL');
@@ -298,6 +300,6 @@ export default function App() {
       </section>
     </main>
     {selectedProgramme && <div className="watch-modal-backdrop" onClick={() => setSelectedProgramme(null)}><section className="watch-modal" role="dialog" aria-modal="true" aria-label={selectedProgramme.title} onClick={event => event.stopPropagation()}><header className="watch-modal-header"><div><span className="muted-label">CAT CPN TV · PROGRAMME</span><h2>{selectedProgramme.title}</h2></div><button type="button" onClick={() => setSelectedProgramme(null)} aria-label="Close player"><X size={20}/></button></header>{selectedProgramme.videoUrl ? <video ref={playerRef} controls playsInline poster={selectedProgramme.thumbnailUrl || undefined}>Your browser does not support video playback.</video> : <div className="watch-modal-empty"><Film size={34}/><h3>Episode coming soon</h3><p>This programme has been listed, but its recorded video has not been added yet.</p></div>}<p className="watch-modal-description">{selectedProgramme.description}</p></section></div>}
-    <footer><a className="brand" href="#"><img className="brand-logo" src="/cat-cpn-tv-logo.svg" alt="" /><span>CAT CPN <b>TV</b><small>YOUR WORLD. YOUR STORIES.</small></span></a><span>© {new Date().getFullYear()} CAT CPN TV. All rights reserved.</span><div className="footer-links"><a href="https://www.youtube.com/@cat-cpntv" target="_blank" rel="noreferrer">YouTube channel</a><a href="#contact">Contact & updates</a><a href="/admin">Station team</a></div><a href="https://catcpn.cc.cd">A CAT CPN NETWORK</a></footer>
+    <footer><a className="brand" href="#"><img className="brand-logo" src="/cat-cpn-tv-logo.svg" alt="" /><span>CAT CPN <b>TV</b><small>YOUR WORLD. YOUR STORIES.</small></span></a><span>© {new Date().getFullYear()} CAT CPN TV. All rights reserved.</span><div className="footer-links"><a href="https://www.youtube.com/@cat-cpntv" target="_blank" rel="noreferrer">YouTube channel</a><a href="#contact">Contact & updates</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/copyright">Copyright</a><a href="/editorial">Editorial policy</a><a href="/contact-policy">Complaints</a><a href="/admin">Station team</a></div><a href="https://catcpn.cc.cd">A CAT CPN NETWORK</a></footer>
   </div>;
 }
