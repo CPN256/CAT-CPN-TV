@@ -84,7 +84,7 @@ export default function EditorialSections() {
     <div className="section-heading editorial-news-heading"><div><div className="eyebrow"><span className="eyebrow-line"/> EDITOR'S PICKS</div><h2>Latest <em>stories & features.</em></h2><p className="programme-source-note">External reporting is credited and linked to its original publisher. Images are credited below each story.</p></div></div>
     <div className="editorial-story-grid">
       {stories.map(story => <article className="editorial-story" key={story.title}>
-        <a className="editorial-image-link" href={story.url} target="_blank" rel="noreferrer"><img src={story.image} alt={story.imageCredit} loading="eager" decoding="async" onError={event => { event.currentTarget.style.visibility = "hidden"; }}/><span>READ SOURCE <Globe2 size={13}/></span></a>
+        <a className="editorial-image-link" data-category={story.category} href={story.url} target="_blank" rel="noreferrer"><img src={story.image} alt={story.imageCredit} loading="lazy" decoding="async" referrerPolicy="no-referrer" onError={event => { event.currentTarget.parentElement?.classList.add("image-fallback"); event.currentTarget.remove(); }}/><span>READ SOURCE <Globe2 size={13}/></span></a>
         <div className="editorial-story-copy"><div className="editorial-story-meta">{story.category}<time>{story.date}</time></div><h3><a href={story.url} target="_blank" rel="noreferrer">{story.title}</a></h3><p>{story.summary}</p><small>Source: {story.source} · Photo: {story.imageCredit}</small></div>
       </article>)}
     </div>
