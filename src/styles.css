@@ -545,3 +545,25 @@ body,.site-shell,.admin-shell{background:#090909;color:#f7f7f7}
 :root[data-theme="light"] .production-toolbar select,:root[data-theme="light"] .production-form-grid input,:root[data-theme="light"] .production-form-grid textarea,:root[data-theme="light"] .production-segment-fields input,:root[data-theme="light"] .production-segment-fields textarea{background:#f8fafc;color:#17243a;border-color:#cbd5e1}
 :root[data-theme="light"] .production-total{border-color:#dbe3ef}
 @media(max-width:640px){.production-toolbar{grid-template-columns:1fr}.production-form-grid{grid-template-columns:1fr}.production-form-grid .production-wide{grid-column:auto}.production-section-head{align-items:flex-start;flex-direction:column}.production-segment{grid-template-columns:28px minmax(0,1fr) 28px;gap:8px;padding:10px}.production-segment-number{width:27px;height:27px}.production-segment-subgrid{grid-template-columns:85px minmax(0,1fr)}.production-checklist{grid-template-columns:1fr}.production-save-row{align-items:stretch;flex-direction:column}.production-save-row .admin-add-button{justify-content:center}}
+
+
+/* Private staff announcements centre */
+.staff-announcements-list{display:grid;gap:12px;margin-top:18px}
+.staff-announcement-compose{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:16px;border:1px solid var(--line);border-radius:8px;background:rgba(127,153,190,.035)}
+.staff-announcement-compose label{display:grid;gap:6px;color:var(--muted);font-size:11px;font-weight:700}
+.staff-announcement-compose .announcement-wide{grid-column:1/-1}
+.staff-announcement-compose input,.staff-announcement-compose textarea,.staff-announcement-compose select{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:6px;background:#111a2a;color:#edf2fa;font:inherit;font-size:12px}
+.staff-announcement-compose textarea{min-height:90px;resize:vertical}
+.staff-announcement-card{padding:16px;border:1px solid var(--line);border-radius:8px;background:var(--surface,#101a2a)}
+.staff-announcement-card-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.staff-announcement-card h3{margin:0;color:var(--text);font-size:15px}
+.staff-announcement-card p{color:var(--muted);font-size:12px;line-height:1.65;white-space:pre-wrap}
+.staff-announcement-meta,.staff-announcement-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px}
+.staff-announcement-meta span{font-size:10px;color:var(--muted)}
+.announcement-priority{padding:4px 8px;border-radius:20px;background:rgba(59,130,246,.12);color:#60a5fa!important;font-weight:800;text-transform:uppercase;letter-spacing:.06em}
+.announcement-priority.urgent{background:rgba(239,68,68,.12);color:#f87171!important}
+.announcement-priority.important{background:rgba(245,158,11,.12);color:#fbbf24!important}
+.staff-announcement-actions button{padding:7px 10px;border:1px solid var(--line);border-radius:5px;background:transparent;color:var(--text);font-size:10px;cursor:pointer}
+:root[data-theme="light"] .staff-announcement-compose,:root[data-theme="light"] .staff-announcement-card{background:#fff;border-color:#dbe3ef}
+:root[data-theme="light"] .staff-announcement-compose input,:root[data-theme="light"] .staff-announcement-compose textarea,:root[data-theme="light"] .staff-announcement-compose select{background:#f8fafc;color:#17243a;border-color:#cbd5e1}
+@media(max-width:640px){.staff-announcement-compose{grid-template-columns:1fr}.staff-announcement-compose .announcement-wide{grid-column:auto}.staff-announcement-card-head{flex-direction:column}}
