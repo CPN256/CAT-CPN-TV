@@ -61,6 +61,7 @@ const newsSchema = z.object({
 });
 const programmeSchema = z.object({
   title: z.string().trim().min(2).max(120),
+  contentType: z.enum(['programme', 'movie', 'documentary']).default('programme'),
   category: z.enum(['News', 'Culture', 'Sports', 'Entertainment', 'Education', 'Other']),
   description: z.string().trim().max(1000).default(''),
   seriesTitle: z.string().trim().max(120).default(''),
@@ -219,7 +220,7 @@ app.get('/api/news', async (_req, res) => {
 });
 app.get('/api/schedule', async (_req, res) => {
   const items = await Programme.find({
-    status: 'published',
+    status: 'published', contentType: 'programme',
     scheduledAt: { $gte: new Date() }
   }).sort({ scheduledAt: 1 }).limit(30).select('title category scheduledAt');
   res.json({ items });
