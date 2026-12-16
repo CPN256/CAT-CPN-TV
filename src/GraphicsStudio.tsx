@@ -25,7 +25,6 @@ export default function GraphicsStudio() {
       .then(response => { if (!response.ok) throw new Error('Sign in required'); return response.json(); })
       .then(data => setAuthorized(['admin', 'editor', 'producer'].includes(data.user?.role)))
       .catch(() => setAuthorized(false));
-    return null;
   }, []);
 
   const safeText = (value: string) => value.replace(/[<>&"']/g, char => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;', "'": '&apos;' }[char] || char));
