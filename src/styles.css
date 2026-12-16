@@ -584,3 +584,11 @@ body,.site-shell,.admin-shell{background:#090909;color:#f7f7f7}
 :root[data-theme="light"] .media-upload-panel{background:#f8fafc;border-color:#dbe3ef}
 :root[data-theme="light"] .media-upload-controls select,:root[data-theme="light"] .media-upload-controls input{background:#fff;color:#17243a;border-color:#cbd5e1}
 @media(max-width:640px){.media-upload-controls{align-items:stretch;flex-direction:column}.media-upload-controls>*{width:100%;max-width:none}.media-assets-list article{align-items:flex-start;flex-direction:column}}
+
+
+/* One-click selection of verified uploads from the shared media library. */
+.media-asset-picker { margin: -4px 0 14px; }
+.media-asset-picker label { display: flex; flex-direction: row; align-items: center; gap: 8px; color: var(--muted); font-size: 12px; }
+.media-asset-picker select { flex: 1; min-width: 0; padding: 9px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); color: inherit; font: inherit; }
+.media-asset-picker-error { display: block; margin-top: 5px; color: #d97757; font-size: 12px; }
+@media (max-width: 560px) { .media-asset-picker label { align-items: stretch; flex-direction: column; } .media-asset-picker select { width: 100%; } }
