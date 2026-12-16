@@ -257,14 +257,13 @@ app.post('/api/admin/media/sign', requireAuth, requireRoles('admin', 'editor', '
   const allowedFormats = resourceType === 'image' ? 'jpg,jpeg,png,webp,gif' : 'mp4,mov,webm,m4v';
   const params: Record<string, string> = {
     allowed_formats: allowedFormats,
-    folder: 'cat-cpn-tv',
     overwrite: 'false',
-    public_id: publicId.split('/').pop() || '',
+    public_id: publicId,
     timestamp: String(timestamp)
   };
   const signatureBase = Object.keys(params).sort().map(key => key + '=' + params[key]).join('&');
   const signature = createHash('sha1').update(signatureBase + apiSecret).digest('hex');
-  res.json({ cloudName, apiKey, timestamp, signature, folder: 'cat-cpn-tv', publicId, resourceType, allowedFormats });
+  res.json({ cloudName, apiKey, timestamp, signature, publicId, resourceType, allowedFormats });
 });
 app.post('/api/admin/media/complete', requireAuth, requireRoles('admin', 'editor', 'producer'), async (req, res) => {
   const parsed = mediaCompleteSchema.safeParse(req.body);
