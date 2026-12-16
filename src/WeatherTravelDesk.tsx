@@ -60,7 +60,7 @@ export default function WeatherTravelDesk() {
     } catch(e) { setWeatherError(e instanceof Error&&e.message.includes('No matching')?e.message:'Weather information could not be loaded. Check your connection and try again.'); }
     finally { setWeatherLoading(false); }
   }
-  return <main style={{minHeight:'100vh',background:'#f5f5f3',color:'#111',fontFamily:'inherit'}}>
+  return <main className="section-page weather-page" style={{minHeight:'100vh',background:'#f5f5f3',color:'#111',fontFamily:'inherit'}}>
     <header style={{background:'#090a0d',color:'#fff',padding:'22px clamp(18px,5vw,64px) 48px'}}>
       <a href="/" style={{color:'#ddd',display:'inline-flex',gap:8,alignItems:'center',textDecoration:'none',fontSize:13}}><ArrowLeft size={16}/> CAT CPN TV</a>
       <div style={{display:'flex',alignItems:'center',gap:10,color:'#bdbdbd',fontSize:12,fontWeight:800,letterSpacing:2,marginTop:28}}><CloudSun size={20}/> CAT CPN TV · WEATHER & TRAVEL</div>
