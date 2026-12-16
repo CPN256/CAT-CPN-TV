@@ -2,4 +2,4 @@ User-agent: *
 Allow: /
 Disallow: /admin
 
-Sitemap: https://cat-cpntv.vercel.app/sitemap.xml
+Sitemap: https://tv.catcpn.cc.cd/sitemap.xml
