@@ -2,9 +2,10 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowLeft, Film, Play, Search, X, Clock3, Tv2 } from 'lucide-react';
 import Hls from 'hls.js';
 
-type Title = {
+type Episode = {
   _id?: string;
-  contentType?: 'title' | 'movie' | 'documentary';
+  contentType?: 'programme' | 'movie' | 'documentary';
+  contentType?: 'programme' | 'movie' | 'documentary';
   title: string;
   category: string;
   description?: string;
@@ -14,7 +15,7 @@ type Title = {
   createdAt?: string;
   seriesTitle?: string;
   seasonNumber?: number;
-  titleNumber?: number;
+  episodeNumber?: number;
 };
 
 const API = (import.meta as ImportMeta & { env?: { VITE_API_URL?: string } }).env?.VITE_API_URL || '';
@@ -60,7 +61,7 @@ export default function MoviesDocumentaries() {
         const available = Array.isArray(data.items) ? data.items.filter(item => item && typeof item.title === 'string' && ['movie', 'documentary'].includes(item.contentType || '') && safeHttps(item.videoUrl)) : [];
         setEpisodes(available);
       })
-      .catch(() => { if (active) setError('We could not load programmes right now. Please try again later.'); })
+      .catch(() => { if (active) setError('We could not load the collection right now. Please try again later.'); })
       .finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
   }, []);
@@ -102,7 +103,7 @@ export default function MoviesDocumentaries() {
   const seriesGroups = useMemo(() => {
     const groups = new Map<string, Episode[]>();
     for (const episode of filtered) {
-      const name = episode.seriesTitle?.trim() || 'Featured programmes';
+      const name = episode.seriesTitle?.trim() || 'Featured collection';
       groups.set(name, [...(groups.get(name) || []), episode]);
     }
     return Array.from(groups.entries()).map(([name, items]) => ({
