@@ -9,8 +9,8 @@ const stories: Story[] = [
     date: '15 Dec 2026',
     source: 'Reuters',
     url: 'https://www.reuters.com/world/africa/uganda-arrests-former-military-chief-turned-opposition-leader-subversion-2026-12-15/',
-    image: 'https://www.monitor.co.ug/resource/blob/3803934/918390589dd88e7b7177e3353723c277/home08pix-data.jpg',
-    imageCredit: 'Daily Monitor archive photo — illustrative newsroom image'
+    image: 'https://assets.citizen.digital/178532/b9d19e08-2622-403d-98f8-a21040a1d2dd_Uganda-2.png?x-image-process=image%2Fresize%2Cm_lfit%2Cw_640%2Fformat%2Cwebp%2Fquality%2Cq_80',
+    imageCredit: 'Citizen Digital / Reuters — Mugisha Muntu'
   },
   {
     category: 'UGANDA SPORTS',
@@ -19,28 +19,28 @@ const stories: Story[] = [
     date: '14 Dec 2026',
     source: 'ChampionSport',
     url: 'https://championsport.ug/news',
-    image: 'https://images.impresa.pt/olimpia/2020-02-09-Corona-Rafa-FC-Porto-Benfica.jpg-4/original/mw-1920',
-    imageCredit: 'Illustrative football match photo — not the KCCA–UPPC match'
+    image: 'https://pub-143b4240485e479787192c4107feab96.r2.dev/media/KCCA%20FC%20vs%20UPPC%20FC.jpg',
+    imageCredit: 'KCCA FC — KCCA FC vs UPPC FC'
   },
   {
     category: 'ENTERTAINMENT',
-    title: 'What to watch this week: new films and series arrive',
-    summary: 'The Associated Press highlights a week of new streaming releases, including Coyote vs. Acme and the animated sci-fi title Ray Gunn. Check local platform availability.',
+    title: 'What to stream this week: Coyote vs. Acme and new releases',
+    summary: 'The Associated Press previews new films and series arriving from 14–20 December. The image is the official Coyote vs. Acme feature artwork; availability varies by platform and country.',
     date: '12 Dec 2026',
     source: 'Associated Press',
     url: 'https://apnews.com/article/612e941550e223e4f25cba8180c70cf8',
-    image: 'https://www.dnevnik.si/media/2025/03/17/725363/Wide-2-femi_kuti_urska_boljkovac__9_-1200.webp',
-    imageCredit: 'Femi Kuti live performance — Dnevnik / Urška Boljkovac'
+    image: 'https://www.paramountplus.com/sneak-peak/wp-content/uploads/2026/12/image-24-1640x920.jpeg',
+    imageCredit: 'Coyote vs. Acme official feature image — Ketchup Entertainment / Paramount+'
   },
   {
     category: 'MOVIES & CINEMA',
-    title: 'December cinema watchlist',
-    summary: 'Upcoming titles listed for the holiday period include Avengers: Doomsday and Dune: Part Three. Release dates can vary by country and may change; check local cinema listings.',
+    title: 'Avengers: Doomsday — official film preview',
+    summary: 'Disney lists Avengers: Doomsday for a December 2026 cinema release. Check the official Disney page for current release details in your country.',
     date: 'Updated 16 Dec 2026',
     source: 'CinemaBlend release guide',
     url: 'https://www.cinemablend.com/movies/upcoming-movies-in-2026-new-movie-release-dates',
-    image: 'https://inkorr.com/uploads/nai_1766880778_6950760a92584.png',
-    imageCredit: 'Cinema-themed illustrative image'
+    image: 'https://lumiere-a.akamaihd.net/v1/images/pp_avengersdoomsday_marvel_banner_desktop_3c5198a2.jpeg?region=0%2C0%2C2048%2C878&width=1536',
+    imageCredit: 'Marvel Studios / Disney — Avengers: Doomsday official artwork'
   },
   {
     category: 'EDUCATION & CULTURE',
@@ -54,8 +54,8 @@ const stories: Story[] = [
   },
   {
     category: 'MUSIC & LIFESTYLE',
-    title: 'Spotlight on live music across Africa',
-    summary: 'Explore African artists, live performances, creative communities, fashion, food and lifestyle features from across the region.',
+    title: 'African music festival spotlight: FEMUA',
+    summary: 'Music In Africa's FEMUA guide explores one of Côte d’Ivoire’s major music celebrations, with a focus on artists and festival culture.',
     date: 'Culture feature',
     source: 'Music In Africa',
     url: 'https://www.musicinafrica.net/magazine/femua-guide-ivory-coasts-favourite-music-celebration',
@@ -84,7 +84,7 @@ export default function EditorialSections() {
     <div className="section-heading editorial-news-heading"><div><div className="eyebrow"><span className="eyebrow-line"/> EDITOR'S PICKS</div><h2>Latest <em>stories & features.</em></h2><p className="programme-source-note">External reporting is credited and linked to its original publisher. Images are credited below each story.</p></div></div>
     <div className="editorial-story-grid">
       {stories.map(story => <article className="editorial-story" key={story.title}>
-        <a className="editorial-image-link" href={story.url} target="_blank" rel="noreferrer"><img src={story.image} alt={story.imageCredit} loading="lazy"/><span>READ SOURCE <Globe2 size={13}/></span></a>
+        <a className="editorial-image-link" href={story.url} target="_blank" rel="noreferrer"><img src={story.image} alt={story.imageCredit} loading="eager" decoding="async" onError={event => { event.currentTarget.style.visibility = "hidden"; }}/><span>READ SOURCE <Globe2 size={13}/></span></a>
         <div className="editorial-story-copy"><div className="editorial-story-meta">{story.category}<time>{story.date}</time></div><h3><a href={story.url} target="_blank" rel="noreferrer">{story.title}</a></h3><p>{story.summary}</p><small>Source: {story.source} · Photo: {story.imageCredit}</small></div>
       </article>)}
     </div>
