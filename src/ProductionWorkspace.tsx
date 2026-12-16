@@ -34,7 +34,7 @@ export default function ProductionWorkspace({ programmes, staffRole }: { program
   const plan = plans[selectedId] || blankPlan(selectedId);
   const totalMinutes = useMemo(() => plan.segments.reduce((sum, segment) => sum + Math.max(0, Number(segment.duration) || 0), 0), [plan.segments]);
   const completed = CHECKS.filter(item => plan.checks[item]).length;
-  function update(patch: Partial<EpisodePlan>) { setPlans(current => ({ ...current, [selectedId]: { ...(current[selectedId] || blankPlan(selectedId)), ...patch, updatedAt: new Date().toISOString() } })); setSaved(false); }
+  function update(patch: Partial<EpisodePlan>) { setPlans(current => ({ ...current, [selectedId]: { ...(current[selectedId] || blankPlan(selectedId)), ...patch } })); setSaved(false); }
   async function save() {
     if (!selectedId) return;
     setSavingPlan(true); setPlanError('');
@@ -55,7 +55,6 @@ export default function ProductionWorkspace({ programmes, staffRole }: { program
   function addSegment() { update({ segments: [...plan.segments, { id: makeId(), title: '', duration: 3, presenter: plan.presenter, cue: '', notes: '' }] }); }
   function editSegment(id: string, patch: Partial<Segment>) { update({ segments: plan.segments.map(item => item.id === id ? { ...item, ...patch } : item) }); }
   function removeSegment(id: string) { update({ segments: plan.segments.filter(item => item.id !== id) }); }
-  const canEdit = ['admin', 'producer', 'presenter', 'editor'].includes(staffRole);
   return <section className="admin-panel production-workspace" id="production">
     <div className="admin-panel-heading"><div><span className="muted-label">SHOW PREPARATION</span><h2><Clapperboard size={21}/> Presenter &amp; production desk</h2><p className="production-intro">Prepare an episode plan, build its running order and track rehearsal tasks before recording or going on air.</p></div><span className="admin-status draft">PLANNING ONLY</span></div>
     {!programmes.length ? <p className="admin-empty">Add a programme first. Its production plan will appear here.</p> : <>
@@ -79,9 +78,9 @@ export default function ProductionWorkspace({ programmes, staffRole }: { program
       <div className="production-section-head"><div><span className="muted-label">BEFORE RECORDING / AIRTIME</span><h3><Users size={17}/> Rehearsal &amp; readiness checklist</h3></div></div>
       <div className="production-checklist">{CHECKS.map(item => <label key={item}><input type="checkbox" checked={!!plan.checks[item]} onChange={event => update({ checks: { ...plan.checks, [item]: event.target.checked } })}/><span>{item}</span></label>)}</div>
       <div className="production-save-row"><p>Shared through the CAT CPN TV database. Other authorised staff can refresh to see the latest saved version.</p><button className="admin-add-button" type="button" onClick={() => void save()} disabled={savingPlan || loadingPlans}><Save size={15}/> {savingPlan ? 'Saving…' : 'Save shared plan'}</button></div>
-      {saved && <p className="production-saved" role="status">Production plan saved on this device.</p>}
+      
     </>}
-    {saved && <p className="production-saved" role="status">Shared production plan saved successfully.</p>}
+    {saved && <p className="production-saved" role="status">Shared production plan saved successfully. All authorised staff can now access this saved version.</p>}
     <p className="production-disclaimer">Production plans are shared with authorised staff accounts. Do not enter private contact details or confidential information. This is a preparation tool, not broadcast automation. It does not start a stream, control cameras, publish an episode or confirm technical readiness. A producer must independently verify the studio, permissions, facts and broadcast equipment.</p>
   </section>;
 }
