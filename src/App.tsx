@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import Admin from './Admin';
+import ReporterPortal from './ReporterPortal';
 import LegalPages from './LegalPages';
 import EditorialSections from './EditorialSections';
 import CatchUpLibrary from './CatchUpLibrary';
@@ -80,6 +81,8 @@ function programmeTime(value?: string | null) {
 
 export default function App() {
   if (window.location.pathname.startsWith('/admin')) return <Admin />;
+  if (window.location.pathname === '/reporter') return <ReporterPortal />;
+  if (window.location.pathname === '/editorial-desk') return <ReporterPortal reviewOnly />;
   if (['/privacy', '/terms', '/copyright', '/editorial', '/contact-policy'].includes(window.location.pathname)) return <LegalPages />;
   const [menuOpen, setMenuOpen] = useState(false);
   const [query, setQuery] = useState('');
@@ -217,7 +220,7 @@ export default function App() {
       <a className="brand" href="#"><img className="brand-logo" src="/cat-cpn-tv-logo.svg" alt="" /><span>CAT CPN <b>TV</b><small>YOUR WORLD. YOUR STORIES.</small></span></a>
       <button className="menu-toggle" onClick={() => setMenuOpen(!menuOpen)} aria-label="Toggle menu" aria-expanded={menuOpen}><Menu /></button>
       <nav className={menuOpen ? 'nav open' : 'nav'}>
-        <a href="#live" onClick={() => setMenuOpen(false)}>Live TV</a><a href="#news" onClick={() => setMenuOpen(false)}>News</a><a href="#shows" onClick={() => setMenuOpen(false)}>Shows</a><a href="#shows" onClick={() => setMenuOpen(false)}>Sports</a><a href="#catch-up" onClick={() => setMenuOpen(false)}>Catch-up</a><a href="#schedule" onClick={() => setMenuOpen(false)}>TV Guide</a><a href="#about" onClick={() => setMenuOpen(false)}>About</a><a href="#contact" onClick={() => setMenuOpen(false)}>Contact</a><a href="/admin" onClick={() => setMenuOpen(false)}>Admin</a>
+        <a href="#live" onClick={() => setMenuOpen(false)}>Live TV</a><a href="#news" onClick={() => setMenuOpen(false)}>News</a><a href="#shows" onClick={() => setMenuOpen(false)}>Shows</a><a href="#shows" onClick={() => setMenuOpen(false)}>Sports</a><a href="#catch-up" onClick={() => setMenuOpen(false)}>Catch-up</a><a href="#schedule" onClick={() => setMenuOpen(false)}>TV Guide</a><a href="#about" onClick={() => setMenuOpen(false)}>About</a><a href="#contact" onClick={() => setMenuOpen(false)}>Contact</a><a href="/reporter" onClick={() => setMenuOpen(false)}>Reporter Portal</a><a href="/admin" onClick={() => setMenuOpen(false)}>Admin</a>
       </nav>
       <a className="watch-button" href="#live"><Play size={15} fill="currentColor"/> Watch now</a>
     </header>
