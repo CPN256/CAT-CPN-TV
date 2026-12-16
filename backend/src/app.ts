@@ -582,6 +582,29 @@ app.delete('/api/admin/programmes/:id', requireAuth, requireRoles('admin'), asyn
   res.status(204).end();
 });
 
+app.get('/api/admin/newsroom/overview', requireAuth, requireRoles('admin', 'editor', 'producer'), async (_req, res) => {
+  const [submissionCounts, articleCounts, recentSubmissions, recentArticles, dueAssignments] = await Promise.all([
+    NewsSubmission.aggregate([{ $group: { _id: '$status', count: { $sum: 1 } } }]),
+    NewsArticle.aggregate([{ $group: { _id: '$status', count: { $sum: 1 } } }]),
+    NewsSubmission.find({ status: { $in: ['submitted', 'in_review', 'changes_requested', 'approved'] } })
+      .sort({ updatedAt: -1 }).limit(8).populate('reporterId', 'email').populate('assignedTo', 'email')
+      .select('title category status reporterId assignedTo dueAt updatedAt articleId').lean(),
+    NewsArticle.find().sort({ updatedAt: -1 }).limit(6).select('title category status publishedAt updatedAt').lean(),
+    NewsSubmission.find({ assignedTo: { $ne: null }, dueAt: { $ne: null }, status: { $nin: ['rejected'] } })
+      .sort({ dueAt: 1 }).limit(8).populate('assignedTo', 'email')
+      .select('title status assignedTo dueAt').lean()
+  ]);
+  const countMap = (rows: Array<{_id: string; count: number}>) => Object.fromEntries(rows.map(row => [row._id, row.count]));
+  res.json({
+    submissions: countMap(submissionCounts),
+    articles: countMap(articleCounts),
+    recentSubmissions,
+    recentArticles,
+    dueAssignments,
+    generatedAt: new Date().toISOString()
+  });
+});
+
 app.use((_req, res) => res.status(404).json({ error: 'Route not found.' }));
 app.use((error: unknown, _req: express.Request, res: express.Response, _next: express.NextFunction) => {
   console.error('API error:', error instanceof Error ? error.message : 'Unknown error');
