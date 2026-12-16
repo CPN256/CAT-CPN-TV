@@ -7,6 +7,7 @@ import BroadcastControlRoom from './BroadcastControlRoom';
 import CollaborationCentre from './CollaborationCentre';
 import ProgrammeGuide from './ProgrammeGuide';
 import VideoOnDemand from './VideoOnDemand';
+import MoviesDocumentaries from './MoviesDocumentaries';
 import LegalPages from './LegalPages';
 import EditorialSections from './EditorialSections';
 import CatchUpLibrary from './CatchUpLibrary';
@@ -15,7 +16,7 @@ import { PartnershipSection, SocialChannels } from './StationOperations';
 import { Play, Radio, Menu, Search, Clock3, Globe2, Tv2, ChevronRight, X, Film, Newspaper, Trophy, GraduationCap, Music2 } from 'lucide-react';
 import Hls from 'hls.js';
 
-type Programme = { _id?: string; title: string; category: string; description?: string; scheduledAt?: string | null; videoUrl?: string; thumbnailUrl?: string };
+type Programme = { _id?: string; title: string; contentType?: 'programme' | 'movie' | 'documentary'; category: string; description?: string; scheduledAt?: string | null; videoUrl?: string; thumbnailUrl?: string };
 type ScheduleProgramme = { title: string; category: string; scheduledAt: string };
 type NewsArticle = { _id: string; title: string; category: string; summary: string; content: string; imageUrl?: string; publishedAt?: string };
 type LiveChannel = { status: 'offline' | 'live'; title: string; description: string; playbackUrl: string; tiktokStatus?: 'offline' | 'live'; tiktokUrl?: string };
@@ -94,6 +95,7 @@ export default function App() {
   if (window.location.pathname === '/collaboration') return <CollaborationCentre />;
   if (window.location.pathname === '/guide') return <ProgrammeGuide />;
   if (window.location.pathname === '/vod') return <VideoOnDemand />;
+  if (window.location.pathname === '/movies') return <MoviesDocumentaries />;
   if (window.location.pathname === '/editorial-desk') return <ReporterPortal reviewOnly />;
   if (['/privacy', '/terms', '/copyright', '/editorial', '/contact-policy'].includes(window.location.pathname)) return <LegalPages />;
   const [menuOpen, setMenuOpen] = useState(false);
@@ -117,7 +119,7 @@ export default function App() {
       })
       .then((data: { items?: Programme[] }) => {
         if (!active || !Array.isArray(data.items)) return;
-        const published = data.items.map(item => ({
+        const published = data.items.filter(item => (item.contentType || 'programme') === 'programme').map(item => ({
           _id: item._id,
           category: item.category.toUpperCase(),
           title: item.title,
@@ -232,7 +234,7 @@ export default function App() {
       <a className="brand" href="#"><img className="brand-logo" src="/cat-cpn-tv-logo.svg" alt="" /><span>CAT CPN <b>TV</b><small>YOUR WORLD. YOUR STORIES.</small></span></a>
       <button className="menu-toggle" onClick={() => setMenuOpen(!menuOpen)} aria-label="Toggle menu" aria-expanded={menuOpen}><Menu /></button>
       <nav className={menuOpen ? 'nav open' : 'nav'}>
-        <a href="#live" onClick={() => setMenuOpen(false)}>Live TV</a><a href="#news" onClick={() => setMenuOpen(false)}>News</a><a href="#shows" onClick={() => setMenuOpen(false)}>Shows</a><a href="#shows" onClick={() => setMenuOpen(false)}>Sports</a><a href="/vod" onClick={() => setMenuOpen(false)}>On Demand</a><a href="#catch-up" onClick={() => setMenuOpen(false)}>Catch-up</a><a href="/guide" onClick={() => setMenuOpen(false)}>TV Guide</a><a href="#about" onClick={() => setMenuOpen(false)}>About</a><a href="#contact" onClick={() => setMenuOpen(false)}>Contact</a><a href="/reporter" onClick={() => setMenuOpen(false)}>Reporter Portal</a><a href="/admin" onClick={() => setMenuOpen(false)}>Admin</a>
+        <a href="#live" onClick={() => setMenuOpen(false)}>Live TV</a><a href="#news" onClick={() => setMenuOpen(false)}>News</a><a href="#shows" onClick={() => setMenuOpen(false)}>Shows</a><a href="#shows" onClick={() => setMenuOpen(false)}>Sports</a><a href="/vod" onClick={() => setMenuOpen(false)}>On Demand</a><a href="/movies" onClick={() => setMenuOpen(false)}>Movies & Docs</a><a href="#catch-up" onClick={() => setMenuOpen(false)}>Catch-up</a><a href="/guide" onClick={() => setMenuOpen(false)}>TV Guide</a><a href="#about" onClick={() => setMenuOpen(false)}>About</a><a href="#contact" onClick={() => setMenuOpen(false)}>Contact</a><a href="/reporter" onClick={() => setMenuOpen(false)}>Reporter Portal</a><a href="/admin" onClick={() => setMenuOpen(false)}>Admin</a>
       </nav>
       <a className="watch-button" href="#live"><Play size={15} fill="currentColor"/> Watch now</a>
     </header>
