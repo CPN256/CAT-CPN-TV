@@ -55,7 +55,7 @@ const stories: Story[] = [
   {
     category: 'MUSIC & LIFESTYLE',
     title: 'African music festival spotlight: FEMUA',
-    summary: 'Music In Africa's FEMUA guide explores one of Côte d’Ivoire’s major music celebrations, with a focus on artists and festival culture.',
+    summary: "Music In Africa's FEMUA guide explores one of Côte d’Ivoire’s major music celebrations, with a focus on artists and festival culture.",
     date: 'Culture feature',
     source: 'Music In Africa',
     url: 'https://www.musicinafrica.net/magazine/femua-guide-ivory-coasts-favourite-music-celebration',
