@@ -40,6 +40,13 @@ function youtubeEmbedUrl(value?: string) {
     return /^[\w-]{11}$/.test(videoId) ? `https://www.youtube-nocookie.com/embed/${videoId}?autoplay=1&playsinline=1` : undefined;
   } catch { return undefined; }
 }
+function isTikTokLiveUrl(value?: string) {
+  if (!value) return false;
+  try {
+    const url = new URL(value);
+    return url.protocol === 'https:' && ['tiktok.com', 'www.tiktok.com', 'm.tiktok.com'].includes(url.hostname.toLowerCase()) && /^\/@[^/]+\/live\/?$/.test(url.pathname);
+  } catch { return false; }
+}
 const SCHEDULE_TIME_ZONE = 'Africa/Kampala';
 function kampalaDateKey(date: Date) {
   return new Intl.DateTimeFormat('en-CA', { timeZone: SCHEDULE_TIME_ZONE, year: 'numeric', month: '2-digit', day: '2-digit' }).format(date);
@@ -129,7 +136,7 @@ export default function App() {
     let active = true;
     fetch(API + '/api/live')
       .then(response => { if (!response.ok) throw new Error('Live channel unavailable'); return response.json(); })
-      .then((data: LiveChannel) => { if (!active) return; const tiktokUrl = safeMediaUrl(data.tiktokUrl); const tiktokStatus = data.tiktokStatus === 'live' && tiktokUrl ? 'live' : 'offline'; if (data.status === 'live' && safeMediaUrl(data.playbackUrl)) setLive({ ...data, playbackUrl: safeMediaUrl(data.playbackUrl)!, tiktokStatus, tiktokUrl: tiktokUrl || '' }); else setLive({ status: 'offline', title: data.title || 'CAT CPN TV Live', description: data.description || 'Our broadcast stream will appear here when the station is on air.', playbackUrl: '', tiktokStatus, tiktokUrl: tiktokUrl || '' }); })
+      .then((data: LiveChannel) => { if (!active) return; const tiktokUrl = safeMediaUrl(data.tiktokUrl); const tiktokStatus = data.tiktokStatus === 'live' && isTikTokLiveUrl(tiktokUrl) ? 'live' : 'offline'; if (data.status === 'live' && safeMediaUrl(data.playbackUrl)) setLive({ ...data, playbackUrl: safeMediaUrl(data.playbackUrl)!, tiktokStatus, tiktokUrl: tiktokUrl || '' }); else setLive({ status: 'offline', title: data.title || 'CAT CPN TV Live', description: data.description || 'Our broadcast stream will appear here when the station is on air.', playbackUrl: '', tiktokStatus, tiktokUrl: tiktokUrl || '' }); })
       .catch(() => { if (active) setLive({ status: 'offline', title: 'CAT CPN TV Live', description: 'Our broadcast stream will appear here when the station is on air.', playbackUrl: '', tiktokStatus: 'offline', tiktokUrl: '' }); });
     return () => { active = false; };
   }, []);
