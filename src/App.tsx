@@ -203,12 +203,19 @@ export default function App() {
   }, [selectedProgramme]);
 
 
+  const trendingItems = news.slice(0, 5);
+
   return <div className="site-shell"><ThemeToggle />
+    <section className="trending-bar" aria-label="Trending stories">
+      <span className="trending-label"><i /> TRENDING STORIES</span>
+      <div className="trending-track">{trendingItems.length ? trendingItems.map(article => <a href="#news" key={article._id} title={article.title}>{article.title}</a>) : <span className="trending-placeholder">Latest newsroom headlines will appear here as stories are published.</span>}</div>
+      <a className="trending-all" href="#news">ALL NEWS <ChevronRight size={14}/></a>
+    </section>
     <header className="topbar">
       <a className="brand" href="#"><img className="brand-logo" src="/cat-cpn-tv-logo.svg" alt="" /><span>CAT CPN <b>TV</b><small>YOUR WORLD. YOUR STORIES.</small></span></a>
       <button className="menu-toggle" onClick={() => setMenuOpen(!menuOpen)} aria-label="Toggle menu" aria-expanded={menuOpen}><Menu /></button>
       <nav className={menuOpen ? 'nav open' : 'nav'}>
-        <a href="#live" onClick={() => setMenuOpen(false)}>Live TV</a><a href="#shows" onClick={() => setMenuOpen(false)}>Programmes</a><a href="#catch-up" onClick={() => setMenuOpen(false)}>Catch-up TV</a><a href="#news" onClick={() => setMenuOpen(false)}>News</a><a href="#schedule" onClick={() => setMenuOpen(false)}>Schedule</a><a href="#about" onClick={() => setMenuOpen(false)}>About</a><a href="#contact" onClick={() => setMenuOpen(false)}>Contact</a><a href="/admin" onClick={() => setMenuOpen(false)}>Admin</a>
+        <a href="#live" onClick={() => setMenuOpen(false)}>Live TV</a><a href="#news" onClick={() => setMenuOpen(false)}>News</a><a href="#shows" onClick={() => setMenuOpen(false)}>Shows</a><a href="#sports" onClick={() => setMenuOpen(false)}>Sports</a><a href="#catch-up" onClick={() => setMenuOpen(false)}>Catch-up</a><a href="#schedule" onClick={() => setMenuOpen(false)}>TV Guide</a><a href="#about" onClick={() => setMenuOpen(false)}>About</a><a href="#contact" onClick={() => setMenuOpen(false)}>Contact</a><a href="/admin" onClick={() => setMenuOpen(false)}>Admin</a>
       </nav>
       <a className="watch-button" href="#live"><Play size={15} fill="currentColor"/> Watch now</a>
     </header>
