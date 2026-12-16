@@ -7,7 +7,7 @@ import cookieParser from 'cookie-parser';
 import bcrypt from 'bcryptjs';
 import mongoose from 'mongoose';
 import { z } from 'zod';
-import { AnalyticsCounter, LiveBroadcast, NewsArticle, Programme, ProductionPlan, User } from './models.js';
+import { AnalyticsCounter, LiveBroadcast, NewsArticle, Programme, ProductionPlan, StaffAnnouncement, User } from './models.js';
 import { clearSessionCookie, issueSession, requireAuth, requireRoles, setSessionCookie, type StaffRole } from './auth.js';
 
 export const app = express();
@@ -82,6 +82,15 @@ const productionPlanInputSchema = z.object({
   checks: z.record(z.boolean()).default({}),
   expectedUpdatedAt: z.string().datetime().nullable().optional()
 });
+
+const staffAnnouncementInputSchema = z.object({
+  title: z.string().trim().min(4).max(120),
+  body: z.string().trim().min(5).max(3000),
+  priority: z.enum(['normal', 'important', 'urgent']).default('normal'),
+  audience: z.enum(['all', 'admin', 'editor', 'producer', 'presenter']).default('all'),
+  expiresAt: z.string().datetime().nullable().optional()
+});
+const staffAnnouncementUpdateSchema = z.object({ pinned: z.boolean().optional(), archived: z.boolean().optional() }).refine(value => Object.keys(value).length > 0);
 
 const viewSchema = z.object({
   contentType: z.enum(['programme', 'news']),
@@ -205,6 +214,34 @@ app.put('/api/admin/production-plans/:programmeId', requireAuth, requireRoles('a
     }
     throw error;
   }
+});
+
+// Staff notices are private and visible only to signed-in staff in the selected audience.
+app.get('/api/admin/announcements', requireAuth, requireRoles('admin', 'editor', 'producer', 'presenter'), async (req, res) => {
+  const now = new Date();
+  const items = await StaffAnnouncement.find({ archived: false, $or: [{ expiresAt: null }, { expiresAt: { $gt: now } }], $and: [{ $or: [{ audience: 'all' }, { audience: req.staff!.role }] }] })
+    .sort({ pinned: -1, createdAt: -1 }).select('-createdBy').lean();
+  res.json({ items });
+});
+app.post('/api/admin/announcements', requireAuth, requireRoles('admin', 'editor', 'producer'), async (req, res) => {
+  const parsed = staffAnnouncementInputSchema.safeParse(req.body);
+  if (!parsed.success) return res.status(400).json({ error: 'Announcement details are invalid.', details: parsed.error.flatten() });
+  const item = await StaffAnnouncement.create({ ...parsed.data, expiresAt: parsed.data.expiresAt ? new Date(parsed.data.expiresAt) : null, createdBy: req.staff!.id });
+  res.status(201).json({ item: { ...item.toObject(), createdBy: undefined } });
+});
+app.patch('/api/admin/announcements/:id', requireAuth, requireRoles('admin', 'editor', 'producer'), async (req, res) => {
+  if (!mongoose.isValidObjectId(req.params.id)) return res.status(400).json({ error: 'Invalid announcement ID.' });
+  const parsed = staffAnnouncementUpdateSchema.safeParse(req.body);
+  if (!parsed.success) return res.status(400).json({ error: 'Announcement update is invalid.' });
+  const item = await StaffAnnouncement.findByIdAndUpdate(req.params.id, parsed.data, { new: true, runValidators: true }).select('-createdBy');
+  if (!item) return res.status(404).json({ error: 'Announcement not found.' });
+  res.json({ item });
+});
+app.delete('/api/admin/announcements/:id', requireAuth, requireRoles('admin'), async (req, res) => {
+  if (!mongoose.isValidObjectId(req.params.id)) return res.status(400).json({ error: 'Invalid announcement ID.' });
+  const item = await StaffAnnouncement.findByIdAndDelete(req.params.id);
+  if (!item) return res.status(404).json({ error: 'Announcement not found.' });
+  res.status(204).end();
 });
 
 app.get('/api/admin/news', requireAuth, requireRoles('admin', 'editor', 'producer', 'presenter'), async (_req, res) => {
