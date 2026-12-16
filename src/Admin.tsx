@@ -162,6 +162,16 @@ export default function Admin() {
   async function saveLiveSettings(event: FormEvent<HTMLFormElement>) {
     event.preventDefault(); setBusy(true); setError('');
     try {
+      const playbackUrl = liveSettings.playbackUrl.trim();
+      if (playbackUrl) {
+        let parsedPlaybackUrl: URL;
+        try { parsedPlaybackUrl = new URL(playbackUrl); } catch { throw new Error('Enter a valid public YouTube watch/live link or HTTPS HLS playback URL.'); }
+        if (parsedPlaybackUrl.protocol !== 'https:') throw new Error('The public playback link must use HTTPS.');
+        const host = parsedPlaybackUrl.hostname.toLowerCase();
+        if (['youtube.com', 'www.youtube.com', 'm.youtube.com', 'youtu.be', 'youtube-nocookie.com', 'www.youtube-nocookie.com'].includes(host) && !youtubeEmbedUrl(playbackUrl)) {
+          throw new Error('That YouTube link does not contain a valid video ID. Paste the public watch or live link from YouTube.');
+        }
+      }
       const tiktokUrl = liveSettings.tiktokUrl.trim();
       if (liveSettings.tiktokStatus === 'live') {
         let parsedTikTokUrl: URL;
@@ -281,12 +291,22 @@ export default function Admin() {
             <div className="broadcast-preview"><Radio size={28}/><b>{liveSettings.status === 'live' ? 'Broadcast marked LIVE' : 'Channel offline'}</b><span>{liveSettings.status === 'live' ? 'The public player will use the configured YouTube broadcast or HLS playback link.' : 'The public player remains on standby until a broadcast is published.'}</span></div>
             <label>Broadcast title<input value={liveSettings.title} onChange={e => setLiveSettings({ ...liveSettings, title: e.target.value })} maxLength={120} required/></label>
             <label>On-air description<textarea value={liveSettings.description} onChange={e => setLiveSettings({ ...liveSettings, description: e.target.value })} maxLength={1000}/></label>
-            <label>YouTube Live video or public HLS URL<input type="url" inputMode="url" placeholder="https://www.youtube.com/watch?v=VIDEO_ID" value={liveSettings.playbackUrl} onChange={e => setLiveSettings({ ...liveSettings, playbackUrl: e.target.value })}/></label>
-            <p>2. Paste the public YouTube watch/live link here, or a public HTTPS HLS playback URL. Never enter a private ingest/server URL, password, API token or stream key.</p>
-            <div className="platform-admin-divider"><span className="muted-label">SECOND PLATFORM</span><h3>TikTok LIVE destination</h3><p>This setting links viewers to an existing public LIVE; it cannot start one. An eligible adult account holder must start LIVE in TikTok. To publish LIVE status, paste the public URL ending in /@channel/live. Never enter login details, private ingest URLs or stream keys.</p></div>
+            <div className="platform-setup-card youtube-setup-card">
+              <div className="platform-setup-heading"><span className="platform-mark youtube-mark">▶</span><div><span className="muted-label">PLATFORM 01</span><h3>YouTube Live</h3><p>Primary broadcast player for the CAT CPN TV website.</p></div><span className={liveSettings.status === 'live' ? 'admin-status published' : 'admin-status draft'}>{liveSettings.status === 'live' ? 'LIVE' : 'OFFLINE'}</span></div>
+              <div className="platform-quick-links"><a className="admin-outline-button" href="https://www.youtube.com/@cat-cpntv" target="_blank" rel="noreferrer">Open CAT CPN TV channel</a><a className="admin-outline-button" href="https://studio.youtube.com/" target="_blank" rel="noreferrer">Open YouTube Studio</a></div>
+              <label>Public YouTube watch or LIVE URL<input type="url" inputMode="url" placeholder="https://www.youtube.com/watch?v=VIDEO_ID" value={liveSettings.playbackUrl} onChange={e => setLiveSettings({ ...liveSettings, playbackUrl: e.target.value })}/></label>
+              <p>Paste the public watch/live link after the stream is created in YouTube. A public HTTPS HLS playback URL is also accepted. Do not paste a private stream key, ingest URL, password or API token.</p>
+              <div className="platform-status-note"><b>Website status:</b> {liveSettings.status === 'live' ? 'The website is set to publish the configured YouTube/HLS player.' : 'The public player stays on standby.'} You must verify the broadcast is actually playing before switching to LIVE.</div>
+            </div>
+            <div className="platform-setup-card tiktok-setup-card">
+              <div className="platform-setup-heading"><span className="platform-mark tiktok-mark">♪</span><div><span className="muted-label">PLATFORM 02</span><h3>TikTok LIVE</h3><p>Connect viewers to the official CAT CPN TikTok account.</p></div><span className={liveSettings.tiktokStatus === 'live' ? 'admin-status published' : 'admin-status draft'}>{liveSettings.tiktokStatus === 'live' ? 'LIVE' : 'OFFLINE'}</span></div>
+              <div className="platform-quick-links"><a className="admin-outline-button" href="https://www.tiktok.com/@catphoenix3" target="_blank" rel="noreferrer">Open CAT CPN TikTok</a></div>
+              <label>Public TikTok channel or LIVE URL<input type="url" inputMode="url" placeholder="https://www.tiktok.com/@channel/live" value={liveSettings.tiktokUrl} onChange={e => setLiveSettings({ ...liveSettings, tiktokUrl: e.target.value })}/></label>
+              <label>TikTok public status<select value={liveSettings.tiktokStatus} onChange={e => setLiveSettings({ ...liveSettings, tiktokStatus: e.target.value as 'offline' | 'live' })}><option value="offline">Offline / channel only</option><option value="live">Public LIVE available</option></select></label>
+              <p>Only choose Public LIVE available after the eligible account holder has started a public TikTok LIVE and its link opens correctly. This website links to TikTok; it cannot start, host or restream the broadcast. Never enter login details, private ingest URLs or stream keys.</p>
+            </div>
             <label>Public TikTok channel or LIVE URL<input type="url" inputMode="url" placeholder="https://www.tiktok.com/@channel/live" value={liveSettings.tiktokUrl} onChange={e => setLiveSettings({ ...liveSettings, tiktokUrl: e.target.value })}/></label>
             <label>TikTok public status<select value={liveSettings.tiktokStatus} onChange={e => setLiveSettings({ ...liveSettings, tiktokStatus: e.target.value as 'offline' | 'live' })}><option value="offline">Offline / channel only</option><option value="live">Public LIVE available</option></select></label>
-            <p>Start the broadcast in the TikTok app using an eligible adult account. Then paste its public https://www.tiktok.com/@channel/live link, choose Public LIVE available and save. This website opens TikTok; it cannot launch, host or restream the broadcast.</p>
             {liveSettings.playbackUrl.trim().startsWith('https://') && <div className="broadcast-preview"><b>Playback preview</b>{youtubeEmbedUrl(liveSettings.playbackUrl) ? <iframe src={youtubeEmbedUrl(liveSettings.playbackUrl)} title="YouTube broadcast preview" allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; web-share" referrerPolicy="strict-origin-when-cross-origin" allowFullScreen style={{ width: '100%', aspectRatio: '16 / 9', border: 0, borderRadius: 10, background: '#080b12' }} /> : <video ref={livePreviewRef} controls playsInline preload="none" aria-label="Test public broadcast playback" style={{ width: '100%', maxHeight: 260, borderRadius: 10, background: '#080b12' }}>Your browser does not support video playback.</video>}<span>Test the public broadcast link here. This preview does not publish the channel.</span></div>}
             {liveSettings.playbackUrl.startsWith('https://') && <p><a className="admin-outline-button" href={liveSettings.playbackUrl} target="_blank" rel="noreferrer">Open public broadcast link</a></p>}
             <label>Channel status<select value={liveSettings.status} onChange={e => setLiveSettings({ ...liveSettings, status: e.target.value as 'offline' | 'live' })}><option value="offline">Offline / standby</option><option value="live">Publish as live</option></select></label>
