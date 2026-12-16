@@ -441,6 +441,33 @@ app.patch('/api/admin/submissions/:id/review', requireAuth, requireRoles('admin'
   res.json({ item });
 });
 
+
+app.post('/api/admin/submissions/:id/create-news-draft', requireAuth, requireRoles('admin', 'editor', 'producer'), async (req, res) => {
+  if (!mongoose.isValidObjectId(req.params.id)) return res.status(400).json({ error: 'Invalid submission ID.' });
+  const submission = await NewsSubmission.findById(req.params.id);
+  if (!submission) return res.status(404).json({ error: 'Submission not found.' });
+  if (submission.status !== 'approved') return res.status(409).json({ error: 'Only editor-approved submissions can become newsroom drafts.' });
+  if (submission.articleId) {
+    const existing = await NewsArticle.findById(submission.articleId).select('-createdBy');
+    if (existing) return res.json({ item: existing, alreadyCreated: true });
+  }
+  if (submission.draftContent.trim().length < 20) return res.status(400).json({ error: 'The approved story needs at least 20 characters of article text.' });
+  const leadImage = submission.attachments.find(file => file.resourceType === 'image' && file.secureUrl.startsWith('https://'));
+  const article = await NewsArticle.create({
+    title: submission.title,
+    category: submission.category,
+    summary: submission.summary,
+    content: submission.draftContent,
+    imageUrl: leadImage?.secureUrl || '',
+    status: 'draft',
+    publishedAt: null,
+    createdBy: req.staff!.id
+  });
+  submission.articleId = article._id as any;
+  await submission.save();
+  res.status(201).json({ item: article, alreadyCreated: false });
+});
+
 app.get('/api/admin/news', requireAuth, requireRoles('admin', 'editor', 'producer', 'presenter'), async (_req, res) => {
   const items = await NewsArticle.find().sort({ updatedAt: -1 }).select('-createdBy');
   res.json({ items });
