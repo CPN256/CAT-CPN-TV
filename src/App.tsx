@@ -243,7 +243,7 @@ export default function App() {
             <div className="platform-live-copy">
               <span className="platform-status-label"><i className={live.status === 'live' ? 'platform-status-dot is-live' : 'platform-status-dot'}/>{live.status === 'live' ? 'BROADCAST AVAILABLE' : 'CHANNEL UPDATES'}</span>
               <h3>YouTube LIVE</h3>
-              <p>{live.status === 'live' ? 'The public broadcast is configured. Watch in the player above or open the YouTube stream.' : 'The main CAT CPN TV broadcast is currently offline. Follow the channel for programme announcements.'}</p>
+              <p>{live.status === 'live' ? 'The public broadcast is configured. Watch directly in the CAT CPN TV player above.' : 'The main CAT CPN TV broadcast is currently offline. Follow the channel for programme announcements.'}</p>
             </div>
             <span className="platform-live-link platform-inline-note">{live.status === 'live' ? 'Watch in the CAT CPN TV player above' : 'YouTube player will appear here when the channel is live'}</span>
           </article>
@@ -252,9 +252,9 @@ export default function App() {
             <div className="platform-live-copy">
               <span className="platform-status-label"><i className={live.tiktokStatus === 'live' ? 'platform-status-dot is-live' : 'platform-status-dot'}/>{live.tiktokStatus === 'live' ? 'PUBLIC LIVE LINK' : 'CHANNEL UPDATES'}</span>
               <h3>TikTok LIVE</h3>
-              <p>{live.tiktokStatus === 'live' ? 'A public TikTok LIVE destination has been added. Open TikTok to watch; availability is controlled by TikTok.' : 'No public TikTok LIVE link is currently announced. Follow CAT CPN for short clips and LIVE announcements.'}</p>
+              <p>{live.tiktokStatus === 'live' ? 'A public TikTok LIVE has been announced. This page will show its status; TikTok does not currently provide an official external LIVE player for embedding here.' : 'No public TikTok LIVE link is currently announced. Follow CAT CPN for short clips and LIVE announcements.'}</p>
             </div>
-            <span className="platform-live-link platform-inline-note">{live.tiktokStatus === 'live' ? 'TikTok LIVE link received · in-site LIVE player is not currently supported by TikTok' : 'TikTok LIVE will be shown here if an official embeddable player becomes available'}</span>
+            <span className="platform-live-link platform-inline-note">{live.tiktokStatus === 'live' ? 'TikTok LIVE status only · no official in-site LIVE player available' : 'TikTok LIVE will be shown here if an official embeddable player becomes available'}</span>
           </article>
         </div>
       </section>
