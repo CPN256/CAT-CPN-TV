@@ -58,8 +58,7 @@ export default function MediaLibrary({ programmes, staffRole }: { programmes: Me
       form.append('api_key', signed.apiKey);
       form.append('timestamp', String(signed.timestamp));
       form.append('signature', signed.signature);
-      form.append('folder', signed.folder);
-      form.append('public_id', signed.publicId.split('/').pop());
+      form.append('public_id', signed.publicId);
       form.append('overwrite', 'false');
       form.append('allowed_formats', signed.allowedFormats);
       const response = await fetch('https://api.cloudinary.com/v1_1/' + encodeURIComponent(signed.cloudName) + '/' + signed.resourceType + '/upload', { method: 'POST', body: form });
