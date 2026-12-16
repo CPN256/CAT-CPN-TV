@@ -1,4 +1,5 @@
 import 'dotenv/config';
+import { createHash, randomUUID } from 'node:crypto';
 import express from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
@@ -7,7 +8,7 @@ import cookieParser from 'cookie-parser';
 import bcrypt from 'bcryptjs';
 import mongoose from 'mongoose';
 import { z } from 'zod';
-import { AnalyticsCounter, LiveBroadcast, NewsArticle, Programme, ProductionPlan, StaffAnnouncement, User } from './models.js';
+import { AnalyticsCounter, LiveBroadcast, NewsArticle, Programme, ProductionPlan, StaffAnnouncement, MediaAsset, User } from './models.js';
 import { clearSessionCookie, issueSession, requireAuth, requireRoles, setSessionCookie, type StaffRole } from './auth.js';
 
 export const app = express();
@@ -91,6 +92,19 @@ const staffAnnouncementInputSchema = z.object({
   expiresAt: z.string().datetime().nullable().optional()
 });
 const staffAnnouncementUpdateSchema = z.object({ pinned: z.boolean().optional(), archived: z.boolean().optional() }).refine(value => Object.keys(value).length > 0);
+
+
+const mediaSignSchema = z.object({
+  resourceType: z.enum(['image', 'video']),
+  fileName: z.string().trim().min(1).max(180),
+  mimeType: z.string().trim().min(3).max(100),
+  bytes: z.number().int().positive()
+});
+const mediaCompleteSchema = z.object({
+  publicId: z.string().min(5).max(220),
+  resourceType: z.enum(['image', 'video']),
+  originalFilename: z.string().trim().min(1).max(180)
+});
 
 const viewSchema = z.object({
   contentType: z.enum(['programme', 'news']),
@@ -217,6 +231,81 @@ app.put('/api/admin/production-plans/:programmeId', requireAuth, requireRoles('a
 });
 
 // Staff notices are private and visible only to signed-in staff in the selected audience.
+
+// Cloudinary signed uploads: API secrets remain on the server.
+app.get('/api/admin/media', requireAuth, requireRoles('admin', 'editor', 'producer'), async (_req, res) => {
+  const items = await MediaAsset.find().sort({ createdAt: -1 }).limit(100).select('-createdBy').lean();
+  res.json({ items });
+});
+app.post('/api/admin/media/sign', requireAuth, requireRoles('admin', 'editor', 'producer'), async (req, res) => {
+  const parsed = mediaSignSchema.safeParse(req.body);
+  if (!parsed.success) return res.status(400).json({ error: 'Media details are invalid.' });
+  const { resourceType, mimeType, bytes } = parsed.data;
+  const maxBytes = resourceType === 'image' ? 15 * 1024 * 1024 : 100 * 1024 * 1024;
+  const allowed = resourceType === 'image'
+    ? ['image/jpeg', 'image/png', 'image/webp', 'image/gif']
+    : ['video/mp4', 'video/quicktime', 'video/webm', 'video/x-m4v'];
+  if (!allowed.includes(mimeType) || bytes > maxBytes) {
+    return res.status(400).json({ error: resourceType === 'image' ? 'Choose JPG, PNG, WEBP or GIF up to 15 MB.' : 'Choose MP4, MOV, WEBM or M4V video up to 100 MB.' });
+  }
+  const cloudName = process.env.CLOUDINARY_CLOUD_NAME;
+  const apiKey = process.env.CLOUDINARY_API_KEY;
+  const apiSecret = process.env.CLOUDINARY_API_SECRET;
+  if (!cloudName || !apiKey || !apiSecret) return res.status(503).json({ error: 'Media storage is not configured yet. Add the Cloudinary environment variables to the API deployment.' });
+  const timestamp = Math.floor(Date.now() / 1000);
+  const publicId = 'cat-cpn-tv/' + randomUUID();
+  const allowedFormats = resourceType === 'image' ? 'jpg,jpeg,png,webp,gif' : 'mp4,mov,webm,m4v';
+  const params: Record<string, string> = {
+    allowed_formats: allowedFormats,
+    folder: 'cat-cpn-tv',
+    overwrite: 'false',
+    public_id: publicId.split('/').pop() || '',
+    timestamp: String(timestamp)
+  };
+  const signatureBase = Object.keys(params).sort().map(key => key + '=' + params[key]).join('&');
+  const signature = createHash('sha1').update(signatureBase + apiSecret).digest('hex');
+  res.json({ cloudName, apiKey, timestamp, signature, folder: 'cat-cpn-tv', publicId, resourceType, allowedFormats });
+});
+app.post('/api/admin/media/complete', requireAuth, requireRoles('admin', 'editor', 'producer'), async (req, res) => {
+  const parsed = mediaCompleteSchema.safeParse(req.body);
+  if (!parsed.success) return res.status(400).json({ error: 'Uploaded media details are invalid.' });
+  const cloudName = process.env.CLOUDINARY_CLOUD_NAME;
+  const apiKey = process.env.CLOUDINARY_API_KEY;
+  const apiSecret = process.env.CLOUDINARY_API_SECRET;
+  if (!cloudName || !apiKey || !apiSecret) return res.status(503).json({ error: 'Media storage is not configured.' });
+  if (!parsed.data.publicId.startsWith('cat-cpn-tv/')) return res.status(400).json({ error: 'Media upload reference is invalid.' });
+  const endpoint = 'https://api.cloudinary.com/v1_1/' + encodeURIComponent(cloudName) + '/resources/' + parsed.data.resourceType + '/upload/' + encodeURIComponent(parsed.data.publicId);
+  const providerResponse = await fetch(endpoint, {
+    headers: { Authorization: 'Basic ' + Buffer.from(apiKey + ':' + apiSecret).toString('base64') }
+  });
+  if (!providerResponse.ok) return res.status(400).json({ error: 'The storage provider could not verify the uploaded file.' });
+  const remote = await providerResponse.json() as {
+    public_id?: string; secure_url?: string; resource_type?: string;
+    format?: string; bytes?: number; original_filename?: string
+  };
+  const maxBytes = parsed.data.resourceType === 'image' ? 15 * 1024 * 1024 : 100 * 1024 * 1024;
+  const allowedFormats = parsed.data.resourceType === 'image'
+    ? ['jpg', 'jpeg', 'png', 'webp', 'gif']
+    : ['mp4', 'mov', 'webm', 'm4v'];
+  if (remote.public_id !== parsed.data.publicId ||
+      remote.resource_type !== parsed.data.resourceType ||
+      !remote.secure_url?.startsWith('https://res.cloudinary.com/') ||
+      !remote.format || !allowedFormats.includes(remote.format.toLowerCase()) ||
+      !remote.bytes || remote.bytes > maxBytes) {
+    return res.status(400).json({ error: 'The uploaded file did not pass media validation.' });
+  }
+  const item = await MediaAsset.findOneAndUpdate({ publicId: remote.public_id }, {
+    publicId: remote.public_id,
+    secureUrl: remote.secure_url,
+    resourceType: remote.resource_type,
+    format: remote.format,
+    bytes: remote.bytes,
+    originalFilename: parsed.data.originalFilename.slice(0, 180),
+    createdBy: req.staff!.id
+  }, { new: true, upsert: true, runValidators: true }).select('-createdBy');
+  res.status(201).json({ item });
+});
+
 app.get('/api/admin/announcements', requireAuth, requireRoles('admin', 'editor', 'producer', 'presenter'), async (req, res) => {
   const now = new Date();
   const items = await StaffAnnouncement.find({ archived: false, $or: [{ expiresAt: null }, { expiresAt: { $gt: now } }], $and: [{ $or: [{ audience: 'all' }, { audience: req.staff!.role }] }] })
