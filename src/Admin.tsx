@@ -253,7 +253,7 @@ export default function Admin() {
         <div className="admin-notice"><Activity size={17}/><span><b>Secure session active.</b> Changes are sent to the CAT CPN TV API. Keep your staff password private and sign out on shared devices.</span></div>
         <StationOperations />
          {(staff.role === 'admin' || staff.role === 'producer') && <><AnalyticsDashboard /><AdvertisingManager /></>}
-        {['admin','editor','producer'].includes(staff.role) && <MediaLibrary programmes={items} />}
+        {['admin','editor','producer'].includes(staff.role) && <MediaLibrary programmes={items} staffRole={staff.role} />}
         <ProductionWorkspace programmes={items} staffRole={staff.role} />
         <StaffAnnouncements staffRole={staff.role} />
         <section className="admin-metrics"><article><span>PROGRAMMES</span><strong>{items.length.toString().padStart(2,'0')}</strong><small><Clapperboard size={14}/> Database records</small></article><article><span>PUBLISHED</span><strong>{items.filter(i => i.status === 'published').length.toString().padStart(2,'0')}</strong><small>Visible on public API</small></article><article><span>LIVE CHANNEL</span><strong className="offline-value">{liveSettings.status === "live" ? "LIVE" : "OFFLINE"}</strong><small><i className="offline-dot"/> {liveSettings.status === "live" ? "Marked live in station control" : "No stream connected"}</small></article></section>
