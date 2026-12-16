@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowLeft, Film, Play, Search, X, Clock3, Tv2 } from 'lucide-react';
+import { ArrowLeft, Film, Play, Search, X, Tv2 } from 'lucide-react';
 import Hls from 'hls.js';
 
 type Episode = {
@@ -129,13 +129,13 @@ export default function MoviesDocumentaries() {
         {categories.map(item => <button key={item} type="button" onClick={() => setCategory(item)} aria-pressed={category === item} style={{ border: category === item ? '1px solid #f1f1f1' : '1px solid #3a3c42', background: category === item ? '#f1f1f1' : '#15171c', color: category === item ? '#111' : '#d7d7d7', borderRadius: 99, padding: '8px 14px', fontSize: 12, fontWeight: 700, cursor: 'pointer' }}>{item === 'ALL' ? 'All genres' : item}</button>)}
       </div>
 
-      {loading ? <p style={{ color: '#b8bbc2', padding: '30px 0' }}>Loading the video library…</p>
+      {loading ? <p style={{ color: '#b8bbc2', padding: '30px 0' }}>Loading the film collection…</p>
         : error ? <p role="status" style={{ color: '#f2b5b5', padding: '30px 0' }}>{error}</p>
         : filtered.length ? <div style={{ display: 'grid', gap: 34 }}>
           {seriesGroups.map(group => <section key={group.name}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 12, marginBottom: 15, borderBottom: '1px solid #303238', paddingBottom: 10 }}>
               <h2 style={{ margin: 0, fontSize: 24 }}>{group.name}</h2>
-              <span style={{ color: '#aeb0b6', fontSize: 12 }}>{group.episodes.length} {group.episodes.length === 1 ? 'episode' : 'episodes'}</span>
+              <span style={{ color: '#aeb0b6', fontSize: 12 }}>{group.episodes.length} {group.episodes.length === 1 ? 'title' : 'titles'}</span>
             </div>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill,minmax(min(100%,260px),1fr))', gap: 20 }}>
               {group.episodes.map((item, index) => <article key={item._id || item.videoUrl || item.title + index} style={{ overflow: 'hidden', border: '1px solid #2e3036', borderRadius: 12, background: '#13151a' }}>
