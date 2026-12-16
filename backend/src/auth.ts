@@ -2,7 +2,7 @@ import type { NextFunction, Request, Response } from 'express';
 import jwt from 'jsonwebtoken';
 import { User } from './models.js';
 
-export type StaffRole = 'admin' | 'editor' | 'producer' | 'presenter';
+export type StaffRole = 'admin' | 'editor' | 'producer' | 'presenter' | 'reporter';
 export type SessionUser = { id: string; email: string; role: StaffRole };
 declare global {
   namespace Express { interface Request { staff?: SessionUser } }
