@@ -7,7 +7,7 @@ import cookieParser from 'cookie-parser';
 import bcrypt from 'bcryptjs';
 import mongoose from 'mongoose';
 import { z } from 'zod';
-import { LiveBroadcast, NewsArticle, Programme, User } from './models.js';
+import { AnalyticsCounter, LiveBroadcast, NewsArticle, Programme, User } from './models.js';
 import { clearSessionCookie, issueSession, requireAuth, requireRoles, setSessionCookie, type StaffRole } from './auth.js';
 
 export const app = express();
@@ -60,6 +60,47 @@ const programmeSchema = z.object({
   status: z.enum(['draft', 'published']).default('draft'),
   videoUrl: z.string().url().or(z.literal('')).optional(),
   thumbnailUrl: z.string().url().or(z.literal('')).optional()
+});
+
+// Public view tracking stores daily aggregate counters only. It never stores IPs,
+// account identifiers, cookies, or viewer-level histories.
+const viewSchema = z.object({
+  contentType: z.enum(['programme', 'news']),
+  contentId: z.string().trim().min(1).max(80),
+  title: z.string().trim().min(1).max(150)
+});
+app.post('/api/analytics/view', async (req, res) => {
+  const parsed = viewSchema.safeParse(req.body);
+  if (!parsed.success) return res.status(400).json({ error: 'View event is invalid.' });
+  const { contentType, contentId, title } = parsed.data;
+  const published = contentType === 'programme'
+    ? await Programme.exists({ _id: contentId, status: 'published' })
+    : await NewsArticle.exists({ _id: contentId, status: 'published' });
+  if (!published) return res.status(404).json({ error: 'Published content was not found.' });
+  const day = new Date().toISOString().slice(0, 10);
+  await AnalyticsCounter.updateOne(
+    { contentType, contentId, day },
+    { $inc: { views: 1 }, $set: { title } },
+    { upsert: true }
+  );
+  res.status(202).json({ ok: true });
+});
+app.get('/api/admin/analytics', requireAuth, requireRoles('admin', 'producer'), async (req, res) => {
+  const days = Math.min(90, Math.max(7, Number(req.query.days) || 30));
+  const since = new Date(Date.now() - (days - 1) * 86400000).toISOString().slice(0, 10);
+  const rows = await AnalyticsCounter.find({ day: { $gte: since } }).sort({ day: 1 }).select('contentType contentId title day views -_id').lean();
+  const totalViews = rows.reduce((sum, row) => sum + row.views, 0);
+  const dailyMap = new Map<string, number>();
+  const contentMap = new Map<string, { contentType: string; contentId: string; title: string; views: number }>();
+  for (const row of rows) {
+    dailyMap.set(row.day, (dailyMap.get(row.day) || 0) + row.views);
+    const key = row.contentType + ':' + row.contentId;
+    const current = contentMap.get(key) || { contentType: row.contentType, contentId: row.contentId, title: row.title, views: 0 };
+    current.views += row.views;
+    current.title = row.title;
+    contentMap.set(key, current);
+  }
+  res.json({ days, totalViews, daily: Array.from(dailyMap, ([day, views]) => ({ day, views })), topContent: Array.from(contentMap.values()).sort((a, b) => b.views - a.views).slice(0, 10), privacy: 'Anonymous daily aggregates only; no viewer identifiers or IP addresses are stored.' });
 });
 
 app.get('/api/health', (_req, res) => res.json({ ok: true, service: 'CAT CPN TV API', database: mongoose.connection.readyState === 1 ? 'connected' : 'disconnected' }));
