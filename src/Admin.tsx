@@ -11,7 +11,7 @@ import StaffAnnouncements from './StaffAnnouncements';
 import { Activity, Megaphone, Film, CalendarDays, Clapperboard, LayoutDashboard, LogOut, Menu, Plus, Radio, Settings, Video, X, LockKeyhole, Search } from 'lucide-react';
 
 type Staff = { email: string; role: 'admin' | 'editor' | 'producer' | 'presenter' | 'reporter' };
-type StaffAccount = { _id: string; email: string; role: 'admin' | 'editor' | 'producer' | 'presenter'; active: boolean };
+type StaffAccount = { _id: string; email: string; role: 'admin' | 'editor' | 'producer' | 'presenter' | 'reporter'; active: boolean };
 type Programme = { _id: string; title: string; category: string; status: 'published' | 'draft'; scheduledAt?: string | null; description?: string; videoUrl?: string; thumbnailUrl?: string };
 type NewsItem = { _id: string; title: string; category: string; summary: string; content: string; imageUrl?: string; status: 'published' | 'draft' };
 type LiveSettings = { title: string; description: string; status: 'offline' | 'live'; playbackUrl: string; tiktokStatus: 'offline' | 'live'; tiktokUrl: string };
