@@ -156,3 +156,18 @@ const newsSubmissionSchema = new Schema({
 newsSubmissionSchema.index({ status: 1, updatedAt: -1 });
 export type NewsSubmissionDocument = InferSchemaType<typeof newsSubmissionSchema> & mongoose.Document;
 export const NewsSubmission = mongoose.models.NewsSubmission || mongoose.model('NewsSubmission', newsSubmissionSchema);
+
+
+// Shared internal production tasks for the station team.
+const staffTaskSchema = new Schema({
+  title: { type: String, required: true, trim: true, maxlength: 140 },
+  details: { type: String, trim: true, maxlength: 1200, default: '' },
+  category: { type: String, enum: ['Newsroom', 'Broadcast', 'Graphics', 'Production', 'Administration', 'Other'], default: 'Production' },
+  priority: { type: String, enum: ['low', 'normal', 'high'], default: 'normal' },
+  status: { type: String, enum: ['todo', 'in_progress', 'done'], default: 'todo' },
+  assignedToEmail: { type: String, trim: true, lowercase: true, maxlength: 180, default: '' },
+  dueAt: { type: Date, default: null },
+  createdByEmail: { type: String, required: true, lowercase: true, maxlength: 180 }
+}, { timestamps: true });
+staffTaskSchema.index({ status: 1, dueAt: 1, createdAt: -1 });
+export const StaffTask = mongoose.models.StaffTask || mongoose.model('StaffTask', staffTaskSchema);
