@@ -4,6 +4,7 @@ import Hls from 'hls.js';
 
 type Episode = {
   _id?: string;
+  contentType?: 'programme' | 'movie' | 'documentary';
   title: string;
   category: string;
   description?: string;
@@ -56,7 +57,7 @@ export default function VideoOnDemand() {
       .then(response => { if (!response.ok) throw new Error('The on-demand library is temporarily unavailable.'); return response.json(); })
       .then((data: { items?: Episode[] }) => {
         if (!active) return;
-        const available = Array.isArray(data.items) ? data.items.filter(item => item && typeof item.title === 'string' && safeHttps(item.videoUrl)) : [];
+        const available = Array.isArray(data.items) ? data.items.filter(item => item && typeof item.title === 'string' && (item.contentType || 'programme') === 'programme' && safeHttps(item.videoUrl)) : [];
         setEpisodes(available);
       })
       .catch(() => { if (active) setError('We could not load programmes right now. Please try again later.'); })
