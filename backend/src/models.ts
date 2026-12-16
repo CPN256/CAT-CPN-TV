@@ -9,6 +9,7 @@ const userSchema = new Schema({
 
 const programmeSchema = new Schema({
   title: { type: String, required: true, trim: true, maxlength: 120 },
+  contentType: { type: String, enum: ['programme', 'movie', 'documentary'], default: 'programme', index: true },
   category: { type: String, required: true, enum: ['News', 'Culture', 'Sports', 'Entertainment', 'Education', 'Other'] },
   description: { type: String, trim: true, maxlength: 1000, default: '' },
   seriesTitle: { type: String, trim: true, maxlength: 120, default: '' },
