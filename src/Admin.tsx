@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type FormEvent } from 'react';
 import Hls from 'hls.js';
 import ThemeToggle from './ThemeToggle';
 import StationOperations from './StationOperations';
+import AnalyticsDashboard from './AnalyticsDashboard';
 import { Activity, CalendarDays, Clapperboard, LayoutDashboard, LogOut, Menu, Plus, Radio, Settings, Video, X, LockKeyhole, Search } from 'lucide-react';
 
 type Staff = { email: string; role: 'admin' | 'editor' | 'producer' | 'presenter' };
@@ -247,6 +248,7 @@ export default function Admin() {
         {error && <div className="admin-error">{error}<button onClick={() => setError('')} aria-label="Dismiss"><X size={15}/></button></div>}
         <div className="admin-notice"><Activity size={17}/><span><b>Secure session active.</b> Changes are sent to the CAT CPN TV API. Keep your staff password private and sign out on shared devices.</span></div>
         <StationOperations />
+         {(staff.role === 'admin' || staff.role === 'producer') && <AnalyticsDashboard />}
         <section className="admin-metrics"><article><span>PROGRAMMES</span><strong>{items.length.toString().padStart(2,'0')}</strong><small><Clapperboard size={14}/> Database records</small></article><article><span>PUBLISHED</span><strong>{items.filter(i => i.status === 'published').length.toString().padStart(2,'0')}</strong><small>Visible on public API</small></article><article><span>LIVE CHANNEL</span><strong className="offline-value">{liveSettings.status === "live" ? "LIVE" : "OFFLINE"}</strong><small><i className="offline-dot"/> {liveSettings.status === "live" ? "Marked live in station control" : "No stream connected"}</small></article></section>
         <section className="admin-panel" id="programmes"><div className="admin-panel-heading"><div><span className="muted-label">CONTENT LIBRARY</span><h2>Programmes</h2></div>{['admin','editor'].includes(staff.role) && <button className="admin-outline-button" onClick={() => setShowForm(true)}><Plus size={15}/> New programme</button>}</div>
           <div className="admin-table-wrap"><table className="admin-table"><thead><tr><th>PROGRAMME</th><th>CATEGORY</th><th>STATUS</th><th>ACTIONS</th></tr></thead><tbody>{items.map(item => <tr key={item._id}><td><span className="admin-programme-icon"><Video size={16}/></span><b>{item.title}</b></td><td>{item.category}</td><td><span className={item.status === 'published' ? 'admin-status published' : 'admin-status draft'}>{item.status}</span></td><td><div className="admin-row-actions">{['admin','editor'].includes(staff.role) && <><button onClick={() => openProgrammeEditor(item)}>Edit</button><button onClick={() => changeStatus(item)}>{item.status === 'published' ? 'Unpublish' : 'Publish'}</button></>}{staff.role === 'admin' && <button className="delete-action" onClick={() => removeProgramme(item)}>Delete</button>}</div></td></tr>)}</tbody></table></div>{items.length === 0 && <p className="admin-empty">No programmes yet. Add your first programme.</p>}
