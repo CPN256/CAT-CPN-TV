@@ -85,7 +85,7 @@ export default function CollaborationCentre() {
       </article>)}
       {!tasks.length && <p style={{ color: '#6b7280' }}>No team tasks have been created yet.</p>}
     </div></section>
-    <StaffAnnouncements staffRole={role}/ >
+    <StaffAnnouncements staffRole={role} />
     <p style={{ fontSize: 12, color: '#6b7280', marginTop: 16 }}>Private staff workspace. Task access is controlled by staff sign-in; assigned staff can update the status of their own tasks.</p>
   </main>;
 }
