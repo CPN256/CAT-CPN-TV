@@ -237,16 +237,24 @@ export default function App() {
       <CatchUpLibrary />
       <section className="live-section section" id="live"><div className="section-heading"><div><div className="eyebrow"><span className="eyebrow-line"/> THE BROADCAST</div><h2>Live on <em>CAT CPN TV</em></h2></div><span className="status-pill"><i/> {anyPlatformLive ? 'ON AIR' : 'CHANNEL STANDBY'}</span></div>
         <div className="live-panel">{live.status === 'live' && youtubeEmbedUrl(live.playbackUrl) ? <div className="live-player-wrap"><iframe src={youtubeEmbedUrl(live.playbackUrl)} title="CAT CPN TV live broadcast" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerPolicy="strict-origin-when-cross-origin" allowFullScreen style={{ width: '100%', aspectRatio: '16 / 9', border: 0, display: 'block' }} /></div> : live.status === 'live' && live.playbackUrl ? <div className="live-player-wrap"><video ref={livePlayerRef} controls playsInline autoPlay aria-label="CAT CPN TV live broadcast">Your browser does not support live video playback.</video></div> : <div className="live-visual"><div className="live-logo">CAT CPN <b>TV</b></div><div className="live-play"><Radio size={30}/></div><span className="live-label">LIVE CHANNEL</span></div>}<div className="live-info"><span className="muted-label">{live.status === 'live' ? 'NOW BROADCASTING' : 'OUR LIVE CHANNEL'}</span><h3>{live.status === 'live' ? live.title : 'We’re getting ready to go live.'}</h3><p>{live.description || (live.status === 'live' ? 'Watch the CAT CPN TV broadcast.' : 'Our broadcast stream will appear here when the station is on air.')}</p><a className="text-link" href="#schedule">View broadcast schedule <ChevronRight size={16}/></a></div></div>
-        <div className="platform-live-grid" aria-label="Watch CAT CPN TV on streaming platforms">
+        <div className="platform-live-grid" aria-label="CAT CPN TV streaming platforms">
           <article className="platform-live-card youtube-platform">
             <div className="platform-live-icon"><Play size={22} fill="currentColor"/></div>
-            <div className="platform-live-copy"><span className="muted-label">MAIN BROADCAST</span><h3>YouTube LIVE</h3><p>{live.status === 'live' ? 'The CAT CPN TV broadcast is available on our website player above.' : 'Follow our official channel for scheduled broadcasts and programme updates.'}</p></div>
-            <a className="platform-live-link" href="https://www.youtube.com/@cat-cpntv" target="_blank" rel="noreferrer">Open YouTube <ChevronRight size={15}/></a>
+            <div className="platform-live-copy">
+              <span className="platform-status-label"><i className={live.status === 'live' ? 'platform-status-dot is-live' : 'platform-status-dot'}/>{live.status === 'live' ? 'BROADCAST AVAILABLE' : 'CHANNEL UPDATES'}</span>
+              <h3>YouTube LIVE</h3>
+              <p>{live.status === 'live' ? 'The public broadcast is configured. Watch in the player above or open the YouTube stream.' : 'The main CAT CPN TV broadcast is currently offline. Follow the channel for programme announcements.'}</p>
+            </div>
+            <a className="platform-live-link" href={live.status === 'live' ? live.playbackUrl : 'https://www.youtube.com/@cat-cpntv'} target="_blank" rel="noreferrer">{live.status === 'live' ? 'Open YouTube broadcast' : 'Follow on YouTube'} <ChevronRight size={15}/></a>
           </article>
           <article className="platform-live-card tiktok-platform">
             <div className="platform-live-icon"><Music2 size={22}/></div>
-            <div className="platform-live-copy"><span className="muted-label">{live.tiktokStatus === 'live' ? 'LIVE NOW' : 'SOCIAL BROADCAST'}</span><h3>TikTok LIVE</h3><p>{live.tiktokStatus === 'live' ? 'A public TikTok LIVE is available. Watch it on TikTok.' : 'TikTok LIVE updates will appear here when an eligible adult-managed broadcast is available.'}</p></div>
-            <a className="platform-live-link" href={live.tiktokUrl || 'https://www.tiktok.com/@catphoenix3'} target="_blank" rel="noreferrer">{live.tiktokStatus === 'live' ? 'Watch LIVE on TikTok' : 'Visit TikTok channel'} <ChevronRight size={15}/></a>
+            <div className="platform-live-copy">
+              <span className="platform-status-label"><i className={live.tiktokStatus === 'live' ? 'platform-status-dot is-live' : 'platform-status-dot'}/>{live.tiktokStatus === 'live' ? 'PUBLIC LIVE LINK' : 'CHANNEL UPDATES'}</span>
+              <h3>TikTok LIVE</h3>
+              <p>{live.tiktokStatus === 'live' ? 'A public TikTok LIVE destination has been added. Open TikTok to watch; availability is controlled by TikTok.' : 'No public TikTok LIVE link is currently announced. Follow CAT CPN for short clips and LIVE announcements.'}</p>
+            </div>
+            <a className="platform-live-link" href={live.tiktokStatus === 'live' && isTikTokLiveUrl(live.tiktokUrl) ? live.tiktokUrl! : 'https://www.tiktok.com/@catphoenix3'} target="_blank" rel="noreferrer">{live.tiktokStatus === 'live' ? 'Open TikTok LIVE' : 'Follow on TikTok'} <ChevronRight size={15}/></a>
           </article>
         </div>
       </section>
