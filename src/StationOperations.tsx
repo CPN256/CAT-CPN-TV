@@ -61,7 +61,6 @@ const socialDestinations = [
   { name: 'Facebook', detail: 'News and community updates', icon: 'f', href: 'https://www.fb.com/l/6lp1kJRRR' },
   { name: 'Instagram', detail: 'Behind the scenes and highlights', icon: 'IG', href: 'https://instagram.com/catphoenix3' },
   { name: 'X', detail: 'Breaking updates and announcements', icon: '𝕏', href: 'https://x.com/CatPhoenix256' },
-  { name: 'LinkedIn', detail: 'Professional and business updates', icon: 'in', href: '' },
   { name: 'Telegram', detail: 'Channel announcements', icon: 'TG', href: 'https://t.me/Catcpn' },
 ];
 
@@ -75,6 +74,6 @@ export function SocialChannels() {
         {channel.href ? <a href={channel.href} target="_blank" rel="noreferrer" aria-label={'Open official CAT CPN TV ' + channel.name}>Visit <span aria-hidden="true">↗</span></a> : <span className="social-pending-label">Link to be added</span>}
       </div>)}
     </div>
-    <p className="social-channel-note">CAT CPN TV's YouTube channel is linked above. LinkedIn will be activated when its official public link is confirmed.</p>
+    <p className="social-channel-note">CAT CPN TV's official social channels are listed above.</p>
   </section>;
 }
