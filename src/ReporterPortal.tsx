@@ -85,7 +85,7 @@ export default function ReporterPortal({ reviewOnly = false }: { reviewOnly?: bo
       const links=sourceLinks.split(/[\n,]+/).map(x=>x.trim()).filter(Boolean);
       const body={title,category,summary,draftContent,locationLabel,eventDate:eventDate?new Date(eventDate).toISOString():null,sourceNotes,sourceLinks:links,attachments:attachments.map(({publicId,caption,credit})=>({publicId,caption,credit})),submit};
       await api(selected?'/api/reporter/submissions/'+selected._id:'/api/reporter/submissions',{method:selected?'PATCH':'POST',body:JSON.stringify(body)});
-      setNotice(submit?'Story sent to the editorial desk.':'Draft saved.'); edit(); await load();
+      edit(); setNotice(submit?'Story sent to the editorial desk.':'Draft saved.'); await load();
     } catch(err){setError(err instanceof Error?err.message:'Could not save submission.');} finally{setBusy(false);}
   }
   async function review(item:Submission,status:string) {
