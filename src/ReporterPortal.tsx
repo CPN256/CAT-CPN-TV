@@ -1,5 +1,5 @@
 import { useEffect, useState, type CSSProperties, type FormEvent } from 'react';
-import { ArrowLeft, FileText, LogOut, Send, ShieldCheck } from 'lucide-react';
+import { FileText, LogOut, Send, ShieldCheck } from 'lucide-react';
 
 const API = (import.meta as ImportMeta & { env?: { VITE_API_URL?: string } }).env?.VITE_API_URL || '';
 type Staff = { email: string; role: 'admin' | 'editor' | 'producer' | 'presenter' | 'reporter' };
@@ -82,9 +82,9 @@ export default function ReporterPortal({ reviewOnly = false }: { reviewOnly?: bo
   async function save(e:FormEvent | undefined, submit:boolean) {
     e?.preventDefault(); if (uploading) { setError('Wait for the media upload to finish before saving.'); return; } setBusy(true); setError(''); setNotice('');
     try {
-      const links=sourceLinks.split(/[\\n,]+/).map(x=>x.trim()).filter(Boolean);
+      const links=sourceLinks.split(/[\n,]+/).map(x=>x.trim()).filter(Boolean);
       const body={title,category,summary,draftContent,locationLabel,eventDate:eventDate?new Date(eventDate).toISOString():null,sourceNotes,sourceLinks:links,attachments:attachments.map(({publicId,caption,credit})=>({publicId,caption,credit})),submit};
-      const data=await api(selected?'/api/reporter/submissions/'+selected._id:'/api/reporter/submissions',{method:selected?'PATCH':'POST',body:JSON.stringify(body)});
+      await api(selected?'/api/reporter/submissions/'+selected._id:'/api/reporter/submissions',{method:selected?'PATCH':'POST',body:JSON.stringify(body)});
       setNotice(submit?'Story sent to the editorial desk.':'Draft saved.'); edit(); await load();
     } catch(err){setError(err instanceof Error?err.message:'Could not save submission.');} finally{setBusy(false);}
   }
