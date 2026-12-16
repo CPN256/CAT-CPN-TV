@@ -379,16 +379,16 @@ body,.site-shell,.admin-shell{background:#090909;color:#f7f7f7}
 .catchup-player-description{padding:0 22px 20px;color:#aab8cd;font-size:13px;line-height:1.7}
 @media(max-width:900px){.catchup-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.catchup-grid{grid-template-columns:1fr}.catchup-heading{align-items:flex-start}.catchup-count{align-self:flex-start}.catchup-player-backdrop{padding:10px}.catchup-player-head{padding:14px}.catchup-player-head h3{font-size:16px}}
-.light-theme .catchup-section{background:#f4f7fc}
-.light-theme .catchup-card{background:#fff;border-color:#dbe3ef}
-.light-theme .catchup-card h3{color:#17243a}
-.light-theme .catchup-search,.light-theme .catchup-filters button{background:#fff;border-color:#d2ddeb;color:#43536c}
-.light-theme .catchup-search input{color:#17243a}
-.light-theme .catchup-filters button.active,.light-theme .catchup-filters button:hover{background:#5b8cff;color:#07101e;border-color:#5b8cff}
-.light-theme .catchup-count{background:#fff;border-color:#d2ddeb;color:#365b9d}
-.light-theme .catchup-state{border-color:#ccd8e8;color:#5d6c82}
-.light-theme .catchup-state b{color:#17243a}
-.light-theme .catchup-player-dialog{background:#fff;border-color:#d2ddeb}
-.light-theme .catchup-player-head h3{color:#17243a}
-.light-theme .catchup-player-head>button{background:#f2f5fa;color:#17243a;border-color:#d2ddeb}
-.light-theme .catchup-player-description{color:#52627a}
+:root[data-theme="light"] .catchup-section{background:#f4f7fc}
+:root[data-theme="light"] .catchup-card{background:#fff;border-color:#dbe3ef}
+:root[data-theme="light"] .catchup-card h3{color:#17243a}
+:root[data-theme="light"] .catchup-search,:root[data-theme="light"] .catchup-filters button{background:#fff;border-color:#d2ddeb;color:#43536c}
+:root[data-theme="light"] .catchup-search input{color:#17243a}
+:root[data-theme="light"] .catchup-filters button.active,:root[data-theme="light"] .catchup-filters button:hover{background:#5b8cff;color:#07101e;border-color:#5b8cff}
+:root[data-theme="light"] .catchup-count{background:#fff;border-color:#d2ddeb;color:#365b9d}
+:root[data-theme="light"] .catchup-state{border-color:#ccd8e8;color:#5d6c82}
+:root[data-theme="light"] .catchup-state b{color:#17243a}
+:root[data-theme="light"] .catchup-player-dialog{background:#fff;border-color:#d2ddeb}
+:root[data-theme="light"] .catchup-player-head h3{color:#17243a}
+:root[data-theme="light"] .catchup-player-head>button{background:#f2f5fa;color:#17243a;border-color:#d2ddeb}
+:root[data-theme="light"] .catchup-player-description{color:#52627a}
