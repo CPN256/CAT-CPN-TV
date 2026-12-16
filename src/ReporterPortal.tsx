@@ -3,6 +3,7 @@ import { FileText, LogOut, Send, ShieldCheck } from 'lucide-react';
 
 const API = (import.meta as ImportMeta & { env?: { VITE_API_URL?: string } }).env?.VITE_API_URL || '';
 type Staff = { email: string; role: 'admin' | 'editor' | 'producer' | 'presenter' | 'reporter' };
+type ReporterOption = { _id: string; email: string };
 type ReporterAttachment = { publicId: string; secureUrl?: string; caption: string; credit: string; resourceType?: 'image' | 'video' };
 type Submission = {
   _id: string; title: string; category: string; summary: string; draftContent: string;
