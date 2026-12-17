@@ -171,6 +171,105 @@ app.get('/api/admin/analytics', requireAuth, requireRoles('admin', 'producer'), 
   res.json({ days, totalViews, daily: Array.from(dailyMap, ([day, views]) => ({ day, views })), topContent: Array.from(contentMap.values()).sort((a, b) => b.views - a.views).slice(0, 10), privacy: 'Anonymous daily aggregates only; no viewer identifiers or IP addresses are stored.' });
 });
 
+
+type FootballProviderMatch = {
+  id: number;
+  utcDate: string;
+  status: string;
+  matchday?: number | null;
+  competition?: { name?: string; code?: string; emblem?: string | null; area?: { name?: string; code?: string } };
+  area?: { name?: string; code?: string };
+  homeTeam?: { name?: string; shortName?: string; crest?: string | null };
+  awayTeam?: { name?: string; shortName?: string; crest?: string | null };
+  score?: { fullTime?: { home?: number | null; away?: number | null }; halfTime?: { home?: number | null; away?: number | null } };
+};
+let footballMatchesCache: { key: string; expiresAt: number; payload: unknown } | null = null;
+const africanAreas = new Set(['Algeria','Angola','Benin','Botswana','Burkina Faso','Burundi','Cameroon','Cape Verde','Central African Republic','Chad','Comoros','Congo','Côte d’Ivoire','Democratic Republic of the Congo','Djibouti','Egypt','Equatorial Guinea','Eritrea','Eswatini','Ethiopia','Gabon','Gambia','Ghana','Guinea','Guinea-Bissau','Kenya','Lesotho','Liberia','Libya','Madagascar','Malawi','Mali','Mauritania','Mauritius','Morocco','Mozambique','Namibia','Niger','Nigeria','Rwanda','São Tomé and Príncipe','Senegal','Seychelles','Sierra Leone','Somalia','South Africa','South Sudan','Sudan','Tanzania','Togo','Tunisia','Uganda','Zambia','Zimbabwe']);
+app.get('/api/football/matches', async (req, res) => {
+  const token = process.env.FOOTBALL_DATA_API_TOKEN;
+  if (!token) return res.json({
+    configured: false,
+    provider: 'football-data.org',
+    coverage: 'Fixtures, results and standings for competitions included in the provider free tier.',
+    matches: [],
+    message: 'Football data is not connected yet. Add FOOTBALL_DATA_API_TOKEN to the backend Vercel project environment variables.'
+  });
+  const days = Math.min(7, Math.max(1, Number(req.query.days) || 7));
+  const now = new Date();
+  const dateFrom = now.toISOString().slice(0, 10);
+  const end = new Date(now.getTime() + (days - 1) * 86400000);
+  const dateTo = end.toISOString().slice(0, 10);
+  const cacheKey = dateFrom + ':' + dateTo;
+  if (footballMatchesCache?.key === cacheKey && footballMatchesCache.expiresAt > Date.now()) {
+    return res.json({ ...footballMatchesCache.payload as object, cached: true });
+  }
+  try {
+    const endpoint = new URL('https://api.football-data.org/v4/matches');
+    endpoint.searchParams.set('dateFrom', dateFrom);
+    endpoint.searchParams.set('dateTo', dateTo);
+    const response = await fetch(endpoint, {
+      headers: { 'X-Auth-Token': token, Accept: 'application/json' },
+      signal: AbortSignal.timeout(10000)
+    });
+    if (!response.ok) {
+      const status = response.status === 401 || response.status === 403 ? 503 : response.status === 429 ? 503 : 502;
+      return res.status(status).json({
+        configured: true,
+        provider: 'football-data.org',
+        matches: [],
+        error: response.status === 429 ? 'The free football data request limit has been reached. Please try again later.' : response.status === 401 || response.status === 403 ? 'The football data provider rejected the API token or this competition is outside the free plan.' : 'The football data provider is temporarily unavailable.'
+      });
+    }
+    const raw = await response.json() as { matches?: FootballProviderMatch[] };
+    const matches = (Array.isArray(raw.matches) ? raw.matches : []).map(match => {
+      const area = match.area || match.competition?.area || {};
+      const areaName = area.name || '';
+      const competitionName = match.competition?.name || 'Football';
+      const isAfrican = africanAreas.has(areaName) || /africa|caf|afcon/i.test(competitionName) || area.code === 'CAF';
+      return {
+        id: match.id,
+        utcDate: match.utcDate,
+        status: match.status || 'SCHEDULED',
+        matchday: match.matchday ?? null,
+        competition: competitionName,
+        competitionCode: match.competition?.code || '',
+        competitionEmblem: match.competition?.emblem || null,
+        area: areaName,
+        region: isAfrican ? 'africa' : 'international',
+        homeTeam: match.homeTeam?.name || 'Home team',
+        homeShortName: match.homeTeam?.shortName || match.homeTeam?.name || 'Home',
+        homeCrest: match.homeTeam?.crest || null,
+        awayTeam: match.awayTeam?.name || 'Away team',
+        awayShortName: match.awayTeam?.shortName || match.awayTeam?.name || 'Away',
+        awayCrest: match.awayTeam?.crest || null,
+        score: {
+          home: match.score?.fullTime?.home ?? null,
+          away: match.score?.fullTime?.away ?? null,
+          halfTimeHome: match.score?.halfTime?.home ?? null,
+          halfTimeAway: match.score?.halfTime?.away ?? null
+        },
+        watchUrl: null,
+        streamProvider: null
+      };
+    }).sort((a, b) => new Date(a.utcDate).getTime() - new Date(b.utcDate).getTime());
+    const payload = {
+      configured: true,
+      provider: 'football-data.org',
+      coverage: 'Free-tier competition coverage; live score detail and competition access depend on the provider plan.',
+      dateFrom,
+      dateTo,
+      matches,
+      updatedAt: new Date().toISOString(),
+      cached: false
+    };
+    footballMatchesCache = { key: cacheKey, expiresAt: Date.now() + 4 * 60 * 1000, payload };
+    res.setHeader('Cache-Control', 'public, s-maxage=240, stale-while-revalidate=300');
+    return res.json(payload);
+  } catch {
+    return res.status(502).json({ configured: true, provider: 'football-data.org', matches: [], error: 'Could not retrieve football fixtures right now. Please try again shortly.' });
+  }
+});
+
 app.get('/api/health', (_req, res) => res.json({ ok: true, service: 'CAT CPN TV API', database: mongoose.connection.readyState === 1 ? 'connected' : 'disconnected' }));
 
 app.post('/api/auth/login', async (req, res) => {
