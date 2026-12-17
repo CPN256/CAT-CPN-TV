@@ -67,7 +67,8 @@ export default function FootballLive() {
     const searchOk = (match.homeTeam + ' ' + match.awayTeam + ' ' + match.competition + ' ' + match.area).toLowerCase().includes(query.toLowerCase());
     return tabOk && regionOk && searchOk;
   }), [feed.matches, tab, region, query]);
-  const liveCount = feed.matches.filter(match => ['IN_PLAY','LIVE','PAUSED'].includes(match.status)).length;
+  const liveMatches = useMemo(() => feed.matches.filter(match => ['IN_PLAY','LIVE','PAUSED'].includes(match.status)), [feed.matches]);
+  const liveCount = liveMatches.length;
 
   return <main className="football-page">
     <style>{`
@@ -103,6 +104,19 @@ export default function FootballLive() {
       <div className="football-hero-actions"><a className="football-chip hot" href="#fixtures"><CalendarDays size={14} style={{verticalAlign:'middle',marginRight:6}}/> View fixtures</a><a className="football-chip" href="#africa">African football</a><a className="football-chip" href="#international">International football</a></div>
     </div></header>
     <div className="football-wrap">
+      <section id="live-now" className="football-section">
+        <div className="football-head"><div><div className="football-eyebrow">HAPPENING RIGHT NOW</div><h2 className="football-h2">Live matches</h2></div><div className="football-live-tag"><Radio size={14}/> {liveCount} LIVE</div></div>
+        {liveMatches.length ? <div className="football-matches">{liveMatches.map(match => {
+          const hasScore = match.score.home !== null && match.score.away !== null;
+          return <article className="football-match" key={"live-"+match.id}>
+            <div className="football-match-top"><span>{match.competition.toUpperCase()}</span><span className="football-match-status live"><Radio size={11} style={{verticalAlign:"middle",marginRight:4}}/> LIVE</span></div>
+            <div className="football-teams"><div className="football-team"><TeamCrest src={match.homeCrest} name={match.homeTeam}/><span className="football-team-name">{match.homeTeam}</span></div><div className={"football-score "+(!hasScore?"pending":"")}>{hasScore?match.score.home+" – "+match.score.away:"LIVE"}</div><div className="football-team away"><span className="football-team-name">{match.awayTeam}</span><TeamCrest src={match.awayCrest} name={match.awayTeam}/></div></div>
+            <div className="football-match-bottom"><span>{matchTime(match.utcDate)}</span><span>{match.area || "International"}</span></div>
+            {match.watchUrl ? <div style={{marginTop:12}}><a className="football-watch-link" href={match.watchUrl} target="_blank" rel="noreferrer"><PlayCircle size={14} style={{verticalAlign:"middle",marginRight:5}}/>Official live coverage <ExternalLink size={12}/></a></div> : <div className="football-match-bottom" style={{marginTop:10}}><span>Live score updates</span><span>Video feed not linked</span></div>}
+          </article>;
+        })}</div> : <div className="football-empty"><strong>No live matches detected right now.</strong><p style={{marginBottom:0}}>This panel will automatically show matches when the data provider reports them as in-play. Upcoming fixtures remain listed below.</p></div>}
+        <p className="football-muted" style={{fontSize:11,marginTop:12}}>Live match status and scores refresh every five minutes. Exact update frequency and live-score coverage depend on the data provider’s plan.</p>
+      </section>
       <section id="fixtures" className="football-section">
         <div className="football-head"><div><div className="football-eyebrow">AUTOMATIC MATCH DATA</div><h2 className="football-h2">Fixtures & scores</h2></div><div className="football-live-tag"><Radio size={14}/> {liveCount} LIVE</div></div>
         <div className="football-toolbar">
@@ -128,7 +142,7 @@ export default function FootballLive() {
         <p className="football-muted" style={{fontSize:11,marginTop:14}}>Data supplied by football-data.org. Free-tier access is limited to selected competitions and provider rate limits. Match data is not a video licence.</p>
       </section>
       <section id="africa" className="football-section"><div className="football-head"><div><div className="football-eyebrow">FROM THE CONTINENT</div><h2 className="football-h2">African football</h2></div><Globe2 color="#ff6874"/></div><p className="football-muted">African competitions appear whenever they are included in the connected data provider’s access tier. We can expand this section when additional rights and data coverage are arranged.</p></section>
-      <section id="international" className="football-section"><div className="football-head"><div><div className="football-eyebrow">OFFICIAL WATCH SOURCES</div><h2 className="football-h2">Where to watch</h2></div><Tv2 color="#ff6874"/></div>
+      <section id="international" className="football-section"><div className="football-head"><div><div className="football-eyebrow">AUTHORISED BROADCASTS</div><h2 className="football-h2">Live match video</h2></div><Tv2 color="#ff6874"/></div><div className="football-setup" style={{marginBottom:16}}><strong>Official video only</strong><p>Live scores are displayed above when available. A match video player will appear only after CAT CPN TV has an authorised embeddable feed or written permission from the broadcaster. Until then, use the official coverage links below.</p></div>
         <div className="football-grid">{officialSources.map(source=><article className="football-source" key={source.name}><span className="football-source-tag">{source.tag}</span><h3>{source.name}</h3><p>{source.detail}</p><a href={source.url} target="_blank" rel="noreferrer">Open official coverage <ExternalLink size={13}/></a></article>)}</div>
         <aside className="football-note"><ShieldCheck size={19}/><span><b>Rights-safe streaming.</b> Fixture data and video rights are separate. CAT CPN TV will embed a match only when the official broadcaster explicitly permits embedding. The future licensed-feed adapter will use the same match cards and player interface without changing the fixtures provider.</span></aside>
       </section>
