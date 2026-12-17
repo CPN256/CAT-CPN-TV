@@ -13,7 +13,7 @@ type Match = {
   homeTeam: string; homeShortName: string; homeCrest: string | null;
   awayTeam: string; awayShortName: string; awayCrest: string | null;
   score: { home: number | null; away: number | null };
-  watchUrl: string | null; streamProvider: string | null;
+  watchUrl: string | null; streamProvider: string | null; embedUrl?: string | null;
 };
 type Feed = { configured: boolean; provider: string; matches: Match[]; updatedAt?: string; error?: string; message?: string; coverage?: string };
 
@@ -31,20 +31,16 @@ function matchTime(value: string) {
 function TeamCrest({ src, name }: { src: string | null; name: string }) {
   return src ? <img className="football-team-crest" src={src} alt="" loading="lazy" onError={event => { event.currentTarget.style.display = 'none'; }} /> : <span className="football-team-placeholder">{name.slice(0,1).toUpperCase()}</span>;
 }
-function youtubeEmbedUrl(value: string | null) {
-  if (!value) return null;
-  try {
-    const url = new URL(value);
-    const host = url.hostname.replace(/^www\./, '').toLowerCase();
-    let id = '';
-    if (host === 'youtu.be') id = url.pathname.split('/').filter(Boolean)[0] || '';
-    else if (host === 'youtube.com' || host === 'm.youtube.com' || host === 'youtube-nocookie.com') {
-      if (url.pathname === '/watch') id = url.searchParams.get('v') || '';
-      else if (/^\/(live|embed|shorts)\//.test(url.pathname)) id = url.pathname.split('/')[2] || '';
-    }
-    return /^[a-zA-Z0-9_-]{11}$/.test(id) ? 'https://www.youtube-nocookie.com/embed/' + id : null;
-  } catch { return null; }
+function isBlockedVideoHost(hostname: string) {
+  const host = hostname.toLowerCase().replace(/^www\\./, '');
+  return host === 'youtube.com' || host.endsWith('.youtube.com') || host === 'youtu.be' || host.endsWith('.youtu.be') || host === 'youtube-nocookie.com' || host.endsWith('.youtube-nocookie.com');
 }
+function authorisedWatchUrl(value: string | null | undefined) {
+  if (!value) return null;
+  try { const url = new URL(value); return url.protocol === 'https:' && !isBlockedVideoHost(url.hostname) ? url.toString() : null; }
+  catch { return null; }
+}
+function authorisedEmbedUrl(value: string | null | undefined) { return authorisedWatchUrl(value); }
 
 export default function FootballLive() {
   const [feed, setFeed] = useState<Feed>({ configured:false, provider:'football-data.org', matches:[] });
@@ -115,7 +111,7 @@ export default function FootballLive() {
       <a className="football-back" href="/"><ArrowLeft size={16}/> CAT CPN TV</a>
       <div className="football-kicker"><Trophy size={17}/> CAT CPN TV · MATCH CENTRE</div>
       <h1 className="football-title">Football, <em>live.</em><br/>Across borders.</h1>
-      <p className="football-intro">African and international fixtures in one place. Match information refreshes automatically. Official video is shown only when a rights holder provides an embeddable stream.</p>
+      <p className="football-intro">African and international fixtures in one place. Match information refreshes automatically. Video playback uses independent authorised streaming providers; YouTube is not used for match playback.</p>
       <div className="football-hero-actions"><a className="football-chip hot" href="#fixtures"><CalendarDays size={14} style={{verticalAlign:'middle',marginRight:6}}/> View fixtures</a><a className="football-chip" href="#africa">African football</a><a className="football-chip" href="#international">International football</a></div>
     </div></header>
     <div className="football-wrap">
@@ -127,7 +123,7 @@ export default function FootballLive() {
             <div className="football-match-top"><span>{match.competition.toUpperCase()}</span><span className="football-match-status live"><Radio size={11} style={{verticalAlign:"middle",marginRight:4}}/> LIVE</span></div>
             <div className="football-teams"><div className="football-team"><TeamCrest src={match.homeCrest} name={match.homeTeam}/><span className="football-team-name">{match.homeTeam}</span></div><div className={"football-score "+(!hasScore?"pending":"")}>{hasScore?match.score.home+" – "+match.score.away:"LIVE"}</div><div className="football-team away"><span className="football-team-name">{match.awayTeam}</span><TeamCrest src={match.awayCrest} name={match.awayTeam}/></div></div>
             <div className="football-match-bottom"><span>{matchTime(match.utcDate)}</span><span>{match.area || "International"}</span></div>
-            {match.watchUrl ? <div style={{marginTop:12}}>{youtubeEmbedUrl(match.watchUrl) ? <button className="football-watch-link" type="button" onClick={() => setSelectedVideo({title:match.homeTeam+' vs '+match.awayTeam,url:youtubeEmbedUrl(match.watchUrl)!})}><PlayCircle size={14} style={{verticalAlign:"middle",marginRight:5}}/>Watch here on CAT CPN TV</button> : <a className="football-watch-link" href={match.watchUrl} target="_blank" rel="noreferrer"><PlayCircle size={14} style={{verticalAlign:"middle",marginRight:5}}/>Official live coverage <ExternalLink size={12}/></a>}</div> : <div className="football-match-bottom" style={{marginTop:10}}><span>Live score updates</span><span>Video feed not linked</span></div>}
+            {match.watchUrl ? <div style={{marginTop:12}}>{authorisedEmbedUrl(match.embedUrl) ? <button className="football-watch-link" type="button" onClick={() => setSelectedVideo({title:match.homeTeam+' vs '+match.awayTeam,url:authorisedEmbedUrl(match.embedUrl)!})}><PlayCircle size={14} style={{verticalAlign:"middle",marginRight:5}}/>Watch here on CAT CPN TV</button> : authorisedWatchUrl(match.watchUrl) ? <a className="football-watch-link" href={authorisedWatchUrl(match.watchUrl)!} target="_blank" rel="noreferrer"><PlayCircle size={14} style={{verticalAlign:"middle",marginRight:5}}/>Official live coverage <ExternalLink size={12}/></a>}</div> : <div className="football-match-bottom" style={{marginTop:10}}><span>Live score updates</span><span>Video feed not linked</span></div>}
           </article>;
         })}</div> : <div className="football-empty"><strong>No live matches detected right now.</strong><p style={{marginBottom:0}}>This panel will automatically show matches when the data provider reports them as in-play. Upcoming fixtures remain listed below.</p></div>}
         <p className="football-muted" style={{fontSize:11,marginTop:12}}>Live match status and scores refresh every five minutes. Exact update frequency and live-score coverage depend on the data provider’s plan.</p>
@@ -150,16 +146,16 @@ export default function FootballLive() {
               <div className="football-match-top"><span>{match.competition.toUpperCase()}</span><span className={'football-match-status '+(live?'live':'')}>{statusLabel(match.status)}</span></div>
               <div className="football-teams"><div className="football-team"><TeamCrest src={match.homeCrest} name={match.homeTeam}/><span className="football-team-name">{match.homeTeam}</span></div><div className={'football-score '+(!hasScore?'pending':'')}>{hasScore?match.score.home+' – '+match.score.away:'VS'}</div><div className="football-team away"><span className="football-team-name">{match.awayTeam}</span><TeamCrest src={match.awayCrest} name={match.awayTeam}/></div></div>
               <div className="football-match-bottom"><span>{matchTime(match.utcDate)}</span><span>{match.area|| (match.region==='africa'?'Africa':'International')}</span></div>
-              {match.watchUrl&&<div style={{marginTop:12}}>{youtubeEmbedUrl(match.watchUrl) ? <button className="football-watch-link" type="button" onClick={() => setSelectedVideo({title:match.homeTeam+' vs '+match.awayTeam,url:youtubeEmbedUrl(match.watchUrl)!})}><PlayCircle size={14} style={{verticalAlign:'middle',marginRight:5}}/>Watch here on CAT CPN TV</button> : <a className="football-watch-link" href={match.watchUrl} target="_blank" rel="noreferrer"><PlayCircle size={14} style={{verticalAlign:'middle',marginRight:5}}/>Official match coverage <ExternalLink size={12}/></a>}</div>}
+              {match.watchUrl&&<div style={{marginTop:12}}>{authorisedEmbedUrl(match.embedUrl) ? <button className="football-watch-link" type="button" onClick={() => setSelectedVideo({title:match.homeTeam+' vs '+match.awayTeam,url:authorisedEmbedUrl(match.embedUrl)!})}><PlayCircle size={14} style={{verticalAlign:'middle',marginRight:5}}/>Watch here on CAT CPN TV</button> : authorisedWatchUrl(match.watchUrl) ? <a className="football-watch-link" href={authorisedWatchUrl(match.watchUrl)!} target="_blank" rel="noreferrer"><PlayCircle size={14} style={{verticalAlign:'middle',marginRight:5}}/>Official match coverage <ExternalLink size={12}/></a>}</div>}
             </article>;
           })}</div>
           : <div className="football-empty">{loading?'Loading matches…':'No matches found for these filters in the provider’s available competitions and date range.'}</div>}
         <p className="football-muted" style={{fontSize:11,marginTop:14}}>Data supplied by football-data.org. Free-tier access is limited to selected competitions and provider rate limits. Match data is not a video licence.</p>
       </section>
       <section id="africa" className="football-section"><div className="football-head"><div><div className="football-eyebrow">FROM THE CONTINENT</div><h2 className="football-h2">African football</h2></div><Globe2 color="#ff6874"/></div><p className="football-muted">African competitions appear whenever they are included in the connected data provider’s access tier. We can expand this section when additional rights and data coverage are arranged.</p></section>
-      <section id="international" className="football-section"><div className="football-head"><div><div className="football-eyebrow">AUTHORISED BROADCASTS</div><h2 className="football-h2">Live match video</h2></div><Tv2 color="#ff6874"/></div><div className="football-setup" style={{marginBottom:16}}><strong>Official video only</strong><p>Live scores are displayed above when available. A match video player will appear only after CAT CPN TV has an authorised embeddable feed or written permission from the broadcaster. Until then, use the official coverage links below.</p></div>
+      <section id="international" className="football-section"><div className="football-head"><div><div className="football-eyebrow">AUTHORISED BROADCASTS</div><h2 className="football-h2">Live match video</h2></div><Tv2 color="#ff6874"/></div><div className="football-setup" style={{marginBottom:16}}><strong>Independent authorised video only</strong><p>Live scores are displayed above when available. A match video player will appear only when an independent streaming provider supplies an authorised HTTPS embed URL. YouTube links and embeds are rejected. Until then, use the official coverage links below.</p></div>
         <div className="football-grid">{officialSources.map(source=><article className="football-source" key={source.name}><span className="football-source-tag">{source.tag}</span><h3>{source.name}</h3><p>{source.detail}</p><a href={source.url} target="_blank" rel="noreferrer">Open official coverage <ExternalLink size={13}/></a></article>)}</div>
-        <aside className="football-note"><ShieldCheck size={19}/><span><b>Rights-safe streaming.</b> Fixture data and video rights are separate. CAT CPN TV will embed a match only when the official broadcaster explicitly permits embedding. The future licensed-feed adapter will use the same match cards and player interface without changing the fixtures provider.</span></aside>
+        <aside className="football-note"><ShieldCheck size={19}/><span><b>Rights-safe streaming.</b> Fixture data and video rights are separate. CAT CPN TV will embed a match only when the official broadcaster explicitly permits embedding. The player accepts authorised non-YouTube HTTPS embed URLs supplied by a streaming partner. Ordinary viewing links open on the provider's own website.</span></aside>
       </section>
       <p style={{padding:'0 0 38px'}}><a href="/sports" style={{color:'#fff',fontWeight:800,textDecoration:'none'}}>← Back to Sports Desk</a></p>
     </div>
