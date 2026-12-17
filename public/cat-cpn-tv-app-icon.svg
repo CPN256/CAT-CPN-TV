@@ -1,8 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <rect width="512" height="512" rx="112" fill="#090909"/>
-  <rect x="28" y="28" width="456" height="456" rx="92" fill="none" stroke="#e32636" stroke-width="16"/>
-  <path d="M118 160h276v192H118z" fill="#111318" stroke="#f4f4f4" stroke-width="14" rx="22"/>
-  <path d="M220 207v98l86-49z" fill="#e32636"/>
-  <path d="M160 112h192" stroke="#e32636" stroke-width="18" stroke-linecap="round"/>
-  <text x="256" y="408" fill="#fff" font-family="Arial,sans-serif" font-size="54" font-weight="800" text-anchor="middle" letter-spacing="2">CAT CPN TV</text>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ead8aa"/><stop offset=".5" stop-color="#c4a46a"/><stop offset="1" stop-color="#80613b"/></linearGradient><radialGradient id="bg"><stop stop-color="#1b2a40"/><stop offset="1" stop-color="#070b12"/></radialGradient></defs><rect width="512" height="512" rx="112" fill="url(#bg)"/><rect x="20" y="20" width="472" height="472" rx="96" fill="none" stroke="url(#g)" stroke-width="12"/><circle cx="256" cy="218" r="135" fill="none" stroke="#34445a" stroke-width="22"/><path d="M337 110a135 135 0 1 0 30 210" fill="none" stroke="url(#g)" stroke-width="25" stroke-linecap="round"/><circle cx="250" cy="216" r="91" fill="#0b1320" stroke="#d7c08d" stroke-width="7"/><path d="M215 163c18-12 34-8 42 5l-7 22-24 13-7 28-28-7-13-27 13-26zm75 25 29 12 15 30-20 21-7 33-27 25-18-25 8-30-18-23 13-26z" fill="#e7e9ec"/><path d="M160 216h180M250 125c-35 30-35 152 0 182M250 125c35 30 35 152 0 182" fill="none" stroke="#9eabc0" stroke-width="5" opacity=".55"/><path d="m257 171 70 45-70 45z" fill="url(#g)" stroke="#fff1d2" stroke-width="4"/><text x="256" y="430" fill="#f3ead7" font-family="Arial,sans-serif" font-size="46" font-weight="800" text-anchor="middle" letter-spacing="3">CAT CPN TV</text></svg>
