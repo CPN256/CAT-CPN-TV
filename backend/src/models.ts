@@ -175,3 +175,24 @@ const staffTaskSchema = new Schema({
 }, { timestamps: true });
 staffTaskSchema.index({ status: 1, dueAt: 1, createdAt: -1 });
 export const StaffTask = mongoose.models.StaffTask || mongoose.model('StaffTask', staffTaskSchema);
+
+
+// Football video records are published only after rights and embed permission are confirmed.
+// The server also enforces a configured provider-host allowlist before returning an embed URL.
+const footballVideoSchema = new Schema({
+  kind: { type: String, enum: ['live', 'highlight'], required: true, index: true },
+  matchId: { type: Number, default: null, index: true },
+  title: { type: String, required: true, trim: true, maxlength: 180 },
+  description: { type: String, trim: true, maxlength: 700, default: '' },
+  competition: { type: String, trim: true, maxlength: 140, default: '' },
+  homeTeam: { type: String, trim: true, maxlength: 100, default: '' },
+  awayTeam: { type: String, trim: true, maxlength: 100, default: '' },
+  provider: { type: String, required: true, trim: true, maxlength: 100 },
+  embedUrl: { type: String, required: true, trim: true, maxlength: 1000 },
+  thumbnailUrl: { type: String, trim: true, maxlength: 1000, default: '' },
+  rightsConfirmed: { type: Boolean, required: true, default: false },
+  status: { type: String, enum: ['draft', 'published'], default: 'draft', index: true },
+  createdBy: { type: Schema.Types.ObjectId, ref: 'User', required: true }
+}, { timestamps: true });
+footballVideoSchema.index({ kind: 1, status: 1, createdAt: -1 });
+export const FootballVideo = mongoose.models.FootballVideo || mongoose.model('FootballVideo', footballVideoSchema);
