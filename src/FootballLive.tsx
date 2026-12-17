@@ -70,7 +70,7 @@ export default function FootballLive() {
   const liveCount = feed.matches.filter(match => ['IN_PLAY','LIVE','PAUSED'].includes(match.status)).length;
 
   return <main className="football-page">
-    <style>{\`
+    <style>{`
       .football-page{min-height:100vh;background:#080a0f;color:#f7f8fb}.football-wrap{width:min(1160px,100%);margin:auto;padding:0 clamp(16px,4vw,48px)}
       .football-hero{position:relative;overflow:hidden;background:radial-gradient(ellipse at 82% 25%,rgba(214,28,45,.28),transparent 38%),linear-gradient(125deg,#10141d,#080a0f 65%);border-bottom:1px solid #252b35}
       .football-back{display:inline-flex;gap:8px;align-items:center;color:#c5cbd5;text-decoration:none;font-size:13px;margin:26px 0 42px}
@@ -94,7 +94,7 @@ export default function FootballLive() {
       .football-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px}.football-source{border:1px solid #2c3441;border-radius:14px;background:linear-gradient(145deg,#171d27,#10141b);padding:20px;display:flex;flex-direction:column;gap:10px;min-height:190px}.football-source-tag{align-self:flex-start;border-radius:999px;background:#2b2027;color:#ff9aa2;padding:6px 10px;font-size:10px;font-weight:900}.football-source h3{font-size:19px;margin:0}.football-source p{color:#aab2bf;line-height:1.65;font-size:13px;flex:1;margin:0}
       .football-note{border:1px solid #394251;background:#111720;border-radius:14px;padding:17px;color:#b9c1cd;font-size:12px;line-height:1.7;display:flex;gap:12px;margin-top:20px}.football-note svg{color:#ff6874;flex:none}
       @media(max-width:600px){.football-back{margin-bottom:34px}.football-section{padding:27px 0}.football-head{display:block}.football-refresh{width:100%;justify-content:center}.football-team-name{font-size:12px}}
-    \`}</style>
+    `}</style>
     <header className="football-hero"><div className="football-wrap">
       <a className="football-back" href="/"><ArrowLeft size={16}/> CAT CPN TV</a>
       <div className="football-kicker"><Trophy size={17}/> CAT CPN TV · MATCH CENTRE</div>
