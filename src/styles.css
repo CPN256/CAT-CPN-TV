@@ -899,3 +899,7 @@ body,.site-shell,.admin-shell{background:#090909;color:#f7f7f7}
 
 /* Presenter profile and accessible portrait */
 .presenter-profile{display:grid;grid-template-columns:190px minmax(0,1fr);align-items:center;gap:28px;max-width:720px;margin:42px 0 0;padding:20px;border:1px solid var(--line);border-radius:14px;background:linear-gradient(120deg,rgba(18,30,49,.92),rgba(9,15,27,.96))}.presenter-profile>img{display:block;width:100%;aspect-ratio:3/4;object-fit:cover;object-position:center 25%;border-radius:10px;border:1px solid rgba(255,255,255,.14)}.presenter-profile-copy h3{font:800 clamp(22px,3vw,32px)/1.15 Manrope,sans-serif;letter-spacing:-.03em;margin:12px 0}.presenter-profile-copy h3 em{display:block;font-style:normal;color:#e3b15f}.presenter-profile-copy>strong{display:block;color:#a9c1ec;font-size:12px;letter-spacing:.04em}.presenter-profile-copy p{max-width:420px;color:#aeb9ca;font-size:13px;line-height:1.75;margin-top:12px}@media(max-width:520px){.presenter-profile{grid-template-columns:112px minmax(0,1fr);gap:16px;padding:14px}.presenter-profile-copy h3{font-size:20px}.presenter-profile-copy p{font-size:11px}}
+
+
+/* Football match centre */
+.football-live-tag{display:inline-flex;align-items:center;gap:8px;color:#ff6b76;font-size:11px;font-weight:900;letter-spacing:1.2px}
