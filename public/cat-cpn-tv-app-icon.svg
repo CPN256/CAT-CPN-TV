@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="112" fill="#090909"/>
+  <rect x="28" y="28" width="456" height="456" rx="92" fill="none" stroke="#e32636" stroke-width="16"/>
+  <path d="M118 160h276v192H118z" fill="#111318" stroke="#f4f4f4" stroke-width="14" rx="22"/>
+  <path d="M220 207v98l86-49z" fill="#e32636"/>
+  <path d="M160 112h192" stroke="#e32636" stroke-width="18" stroke-linecap="round"/>
+  <text x="256" y="408" fill="#fff" font-family="Arial,sans-serif" font-size="54" font-weight="800" text-anchor="middle" letter-spacing="2">CAT CPN TV</text>
+</svg>
