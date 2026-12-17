@@ -65,9 +65,22 @@ export default function FootballLive() {
       setFeed(current => ({ ...current, error: error instanceof Error ? error.message : 'Could not load fixtures.' }));
     } finally { setLoading(false); setRefreshing(false); }
   }
+  async function loadHighlights() {
+    setHighlightsLoading(true);
+    try {
+      const response = await fetch(API + '/api/football/highlights');
+      const data = await response.json() as { items?: Highlight[]; error?: string };
+      if (!response.ok) throw new Error(data.error || 'Highlights are temporarily unavailable.');
+      setHighlights(Array.isArray(data.items) ? data.items : []);
+      setHighlightsError('');
+    } catch (error) {
+      setHighlightsError(error instanceof Error ? error.message : 'Could not load highlights.');
+    } finally { setHighlightsLoading(false); }
+  }
   useEffect(() => {
     void loadMatches();
-    const timer = window.setInterval(() => { void loadMatches(true); }, 5 * 60 * 1000);
+    void loadHighlights();
+    const timer = window.setInterval(() => { void loadMatches(true); void loadHighlights(); }, 5 * 60 * 1000);
     return () => window.clearInterval(timer);
   }, []);
 
@@ -105,7 +118,7 @@ export default function FootballLive() {
       .football-match-bottom{display:flex;justify-content:space-between;align-items:center;gap:8px;border-top:1px solid #2b3441;margin-top:15px;padding-top:12px;color:#9da8b7;font-size:10px}
       .football-watch-link{color:#ff8792;font-weight:900;text-decoration:none;background:none;border:0;padding:0;cursor:pointer;font:inherit}.football-video-backdrop{position:fixed;inset:0;z-index:1000;background:#000d;display:grid;place-items:center;padding:18px}.football-video-dialog{width:min(920px,100%);background:#10151e;border:1px solid #3b4656;border-radius:16px;overflow:hidden;box-shadow:0 24px 80px #0009}.football-video-header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 18px;color:#fff}.football-video-header button{background:#252d39;border:0;border-radius:8px;color:#fff;padding:8px 11px;cursor:pointer}.football-video-frame{width:100%;aspect-ratio:16/9;border:0;display:block}.football-empty,.football-setup{border:1px solid #343e4c;background:#111720;border-radius:14px;padding:22px;color:#b9c1cd;line-height:1.7}.football-setup strong{color:#fff}.football-setup a,.football-source a{color:#ff8792;font-weight:900;text-decoration:none}
       .football-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px}.football-source{border:1px solid #2c3441;border-radius:14px;background:linear-gradient(145deg,#171d27,#10141b);padding:20px;display:flex;flex-direction:column;gap:10px;min-height:190px}.football-source-tag{align-self:flex-start;border-radius:999px;background:#2b2027;color:#ff9aa2;padding:6px 10px;font-size:10px;font-weight:900}.football-source h3{font-size:19px;margin:0}.football-source p{color:#aab2bf;line-height:1.65;font-size:13px;flex:1;margin:0}
-      .football-note{border:1px solid #394251;background:#111720;border-radius:14px;padding:17px;color:#b9c1cd;font-size:12px;line-height:1.7;display:flex;gap:12px;margin-top:20px}.football-note svg{color:#ff6874;flex:none}.football-highlight-card{border:1px solid #303846;border-radius:15px;overflow:hidden;background:linear-gradient(145deg,#171d27,#10141b)}.football-highlight-thumb{width:100%;aspect-ratio:16/9;object-fit:cover;background:#090d13;display:block}.football-highlight-placeholder{width:100%;aspect-ratio:16/9;display:grid;place-items:center;background:radial-gradient(circle at center,#3b1b25,#10141b 70%);color:#ff8792}.football-highlight-body{padding:15px}.football-highlight-body h3{margin:0 0 7px;font-size:16px;line-height:1.35}.football-highlight-body p{margin:0 0 12px;color:#aab2bf;font-size:12px;line-height:1.6}.football-highlight-play{display:inline-flex;align-items:center;gap:7px;border:0;border-radius:9px;padding:10px 13px;background:#e21d32;color:#fff;font-weight:900;cursor:pointer}
+      .football-note{border:1px solid #394251;background:#111720;border-radius:14px;padding:17px;color:#b9c1cd;font-size:12px;line-height:1.7;display:flex;gap:12px;margin-top:20px}.football-note svg{color:#ff6874;flex:none}.football-highlight-card{border:1px solid #303846;border-radius:15px;overflow:hidden;background:linear-gradient(145deg,#171d27,#10141b)}.football-highlight-thumb{width:100%;aspect-ratio:16/9;object-fit:cover;background:#090d13;display:block}.football-highlight-placeholder{width:100%;aspect-ratio:16/9;display:grid;place-items:center;background:radial-gradient(circle at center,#3b1b25,#10141b 70%);color:#ff8792}.football-highlight-body{padding:15px}.football-highlight-body h3{margin:0 0 7px;font-size:16px;line-height:1.35}.football-highlight-body p{margin:0 0 12px;color:#aab2bf;font-size:12px;line-height:1.6}.football-highlight-play{display:inline-flex;align-items:center;gap:7px;border:0;border-radius:9px;padding:10px 13px;background:#e21d32;color:#fff;font-weight:900;cursor:pointer}.football-highlight-card{border:1px solid #303846;border-radius:15px;overflow:hidden;background:linear-gradient(145deg,#171d27,#10141b)}.football-highlight-thumb{width:100%;aspect-ratio:16/9;object-fit:cover;background:#090d13;display:block}.football-highlight-placeholder{width:100%;aspect-ratio:16/9;display:grid;place-items:center;background:radial-gradient(circle at center,#3b1b25,#10141b 70%);color:#ff8792}.football-highlight-body{padding:15px}.football-highlight-body h3{margin:0 0 7px;font-size:16px;line-height:1.35}.football-highlight-body p{margin:0 0 12px;color:#aab2bf;font-size:12px;line-height:1.6}.football-highlight-play{display:inline-flex;align-items:center;gap:7px;border:0;border-radius:9px;padding:10px 13px;background:#e21d32;color:#fff;font-weight:900;cursor:pointer}
       @media(max-width:600px){.football-back{margin-bottom:34px}.football-section{padding:27px 0}.football-head{display:block}.football-refresh{width:100%;justify-content:center}.football-team-name{font-size:12px}}
     `}</style>
     <header className="football-hero"><div className="football-wrap">
