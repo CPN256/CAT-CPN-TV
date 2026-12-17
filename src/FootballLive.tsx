@@ -51,7 +51,10 @@ export default function FootballLive() {
   const [region, setRegion] = useState<'all'|'africa'|'international'>('all');
   const [query, setQuery] = useState('');
   const [lastChecked, setLastChecked] = useState('');
-  const [selectedVideo, setSelectedVideo] = useState<{ title: string; url: string } | null>(null);\n  const [highlights, setHighlights] = useState<Highlight[]>([]);\n  const [highlightsLoading, setHighlightsLoading] = useState(true);\n  const [highlightsError, setHighlightsError] = useState('');
+  const [selectedVideo, setSelectedVideo] = useState<{ title: string; url: string } | null>(null);
+  const [highlights, setHighlights] = useState<Highlight[]>([]);
+  const [highlightsLoading, setHighlightsLoading] = useState(true);
+  const [highlightsError, setHighlightsError] = useState('');
 
   async function loadMatches(isRefresh = false) {
     if (isRefresh) setRefreshing(true); else setLoading(true);
