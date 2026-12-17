@@ -1,0 +1,22 @@
+{
+  "id": "/",
+  "name": "CAT CPN TV",
+  "short_name": "CAT CPN TV",
+  "description": "Your World. Your Stories. Your TV. News, culture, sport and entertainment from Uganda to the world.",
+  "lang": "en",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#090909",
+  "theme_color": "#090909",
+  "categories": ["news", "entertainment", "video"],
+  "icons": [
+    {
+      "src": "/cat-cpn-tv-app-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
