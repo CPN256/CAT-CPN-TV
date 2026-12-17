@@ -903,3 +903,125 @@ body,.site-shell,.admin-shell{background:#090909;color:#f7f7f7}
 
 /* Football match centre */
 .football-live-tag{display:inline-flex;align-items:center;gap:8px;color:#ff6b76;font-size:11px;font-weight:900;letter-spacing:1.2px}
+
+
+/* BTM-inspired CAT CPN TV broadcast homepage refresh */
+:root{--cat-red:#e51f2b;--cat-red-dark:#9f101b;--cat-black:#08090c;--cat-panel:#121317;--cat-line:rgba(255,255,255,.11);--muted:#a5a7ad}
+body{background:var(--cat-black);color:#f7f7f8}
+.site-shell{background:#090a0d}
+.trending-bar{min-height:36px;padding:7px 7%;display:flex;align-items:center;gap:22px;background:#17181c;border-bottom:1px solid #2a2b30;color:#e8e8ea}
+.trending-label{color:#ff626a;font-size:9px;font-weight:800;letter-spacing:.13em;white-space:nowrap}
+.trending-label i{background:var(--cat-red);box-shadow:0 0 12px #e51f2b88}
+.trending-track{display:flex;gap:28px;overflow:hidden;white-space:nowrap;flex:1;font-size:10px;color:#c5c6ca}
+.trending-track a:hover{color:#ff737b}
+.trending-all{color:#ff6972;font-size:9px;font-weight:800;white-space:nowrap}
+.topbar{height:auto;min-height:76px;padding:12px 7%;background:#0b0c0f;border-bottom:1px solid #292a2e;position:relative;z-index:10}
+.brand{font-size:17px;gap:12px}
+.brand b{color:#ff414c}
+.brand-logo{width:46px;height:46px;object-fit:contain}
+.brand small{color:#aaa;letter-spacing:.15em}
+.nav{gap:clamp(10px,1.35vw,22px);font-size:11px;flex-wrap:wrap;justify-content:center;color:#dedee1}
+.nav a{white-space:nowrap}
+.nav a:hover,.text-link:hover{color:#ff606a}
+.watch-button,.primary-button{background:var(--cat-red);color:white;border-radius:3px;box-shadow:0 5px 18px #e51f2b25}
+.watch-button:hover,.primary-button:hover{background:#ff3440}
+.hero{min-height:390px;padding:58px 8% 52px;grid-template-columns:1.05fr .95fr;background:radial-gradient(ellipse at 82% 55%,#3b1016 0,transparent 38%),linear-gradient(115deg,#090a0d,#111115 70%,#1b0c10);border-bottom:1px solid #2b2022}
+.hero h1{font-size:clamp(42px,5.2vw,66px);margin:17px 0}
+.hero h1 em,.section h2 em,.about-section h2 em{color:#ff505a}
+.hero-copy>p{font-size:14px;color:#c0c0c5;max-width:490px}
+.eyebrow{color:#ff9aa0}
+.eyebrow-line{background:var(--cat-red)}
+.hero-art{height:290px}
+.orb-one{width:260px;height:260px;background:linear-gradient(135deg,#5b111a66,#1a0a0d22);border-color:#e51f2b45}
+.orb-two{width:205px;height:205px;border-color:#e51f2b33}
+.screen-card{width:min(360px,92%);height:220px;border:1px solid #8e3039;border-radius:5px;background:linear-gradient(145deg,#321116,#100d10);box-shadow:0 25px 65px #000b;transform:none}
+.screen-top,.screen-bottom{color:#d8bfc1}
+.signal i{background:#ff4c56}
+.play-ring{border-color:#ff5963;color:#ff5963}
+.floating-tag{background:#241014;border:1px solid #6d252d;color:#f2d5d7;border-radius:3px}
+.hero-foot{color:#9a8588}
+.section{padding:68px 8%}
+.section-heading{margin-bottom:24px}
+.section h2{font-size:clamp(30px,3.7vw,43px)}
+.status-pill{border-color:#8c343b;color:#ff9aa0;border-radius:3px}
+.status-pill i{background:#ff4c56}
+.live-section{background:#0c0d10}
+.live-panel{grid-template-columns:minmax(0,1.55fr) minmax(270px,.8fr);background:#151619;border:1px solid #333438;border-radius:4px}
+.live-visual{min-height:360px;background:radial-gradient(circle at center,#3b1118,#090a0d 72%)}
+.live-logo b{color:#ff4d58}
+.live-play{border-color:#ff5963;color:#ff5963}
+.live-info{padding:35px}
+.live-info h3{font-size:25px}
+.live-info p,.programme-card p,.about-section>p{color:#b6b7bc}
+.live-info .text-link{color:#ff737b}
+.muted-label{color:#ff858c}
+.platform-live-grid{gap:14px}
+.platform-live-card{background:#151619;border:1px solid #333438;border-radius:4px}
+.platform-live-icon{background:#351116;color:#ff6b74}
+.platform-status-label{color:#d1d1d4}
+.platform-status-dot.is-live{background:#ef3945}
+.newsroom-section{background:#101114}
+.public-news-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.public-news-card{background:#18191d;border:1px solid #333438;border-radius:4px;padding:0 0 18px}
+.public-news-image{width:100%;height:190px;margin:0 0 15px;background:#260e12}
+.public-news-card .public-news-meta,.public-news-card h3,.public-news-card>p,.public-news-card details{margin-left:17px;margin-right:17px}
+.public-news-card h3{font-size:17px}
+.public-news-card details{border-color:#38393e}
+.public-news-card summary{color:#ff747c}
+.public-news-content{color:#c6c6ca}
+.network-strip{background:#090a0d}
+.network-pillar{background:#151619;border:1px solid #333438;border-radius:4px}
+.network-pillar:hover{border-color:#a3343d;background:#201316}
+.network-pillar-icon{color:#ff5b65}
+.featured-section{background:#0c0d10;border-color:#292a2e}
+.featured-art{border-radius:4px;border:1px solid #54232a;background-color:#211014}
+.featured-play{background:var(--cat-red)}
+.shows-section{background:#111216}
+.programme-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.programme-card{background:#191a1e;border:1px solid #333438;border-radius:4px;padding:0 0 15px;overflow:hidden}
+.programme-art{height:205px;border-radius:0;background-color:#291116}
+.programme-meta,.programme-card h3,.programme-card p{margin-left:16px;margin-right:16px}
+.programme-meta{color:#ff727a}
+.programme-meta span{color:#b2b3b8}
+.programme-card h3{font-size:17px}
+.programme-card p{font-size:12px}
+.news{background:linear-gradient(135deg,#701923,#171115)}
+.culture{background:linear-gradient(135deg,#57213c,#171115)}
+.sports{background:linear-gradient(135deg,#55301e,#171115)}
+.art-play{background:#e51f2b;color:white;border:0}
+.category-filter{background:#191a1e;border-color:#393a3f;color:#c7c7cb;border-radius:3px}
+.category-filter.active{background:#e51f2b;border-color:#e51f2b;color:#fff}
+.search-box{border-color:#55565c}
+.search-box input{color:#fff}
+.schedule-band{background:linear-gradient(110deg,#2c1015,#151316);border:1px solid #633039;border-radius:4px}
+.schedule-icon{background:#4b151d;color:#ff747c;border-radius:4px}
+.schedule-band h2{color:#fff}
+.schedule-band p,.schedule-content .schedule-placeholder{color:#c1bfc3}
+.schedule-note{color:#ff7b83;border-color:#743039}
+.public-schedule-date{color:#ff7b83}
+.public-schedule-item b{color:#f7f3f4}
+.about-section{color:#f7f7f8}
+.about-stats strong{color:#ff6871}
+footer{background:#08090c;border-color:#292a2e;color:#99999f}
+footer>a:last-child{color:#ff747c}
+@media(max-width:900px){.topbar{padding:12px 5%}.nav{gap:12px}.hero{padding-left:6%;padding-right:6%}.section{padding-left:6%;padding-right:6%}}
+@media(max-width:760px){
+ .trending-bar{padding:8px 5%;gap:10px}.trending-label{font-size:8px}.trending-all{font-size:8px}
+ .topbar{min-height:68px;padding:9px 5%}.brand{font-size:14px}.brand-logo{width:40px;height:40px}
+ .nav{top:68px;background:#121317;border-top:1px solid #343438;max-height:75vh;overflow:auto;gap:17px}
+ .hero{padding:48px 6% 62px;grid-template-columns:1fr;min-height:0}
+ .hero h1{font-size:clamp(43px,12vw,58px)}
+ .hero-art{height:245px;margin-top:18px}
+ .screen-card{height:190px;width:min(340px,88%)}
+ .hero-foot{left:6%;right:6%;font-size:7px}
+ .section{padding:52px 6%}
+ .live-panel{grid-template-columns:1fr}
+ .live-visual{min-height:230px}
+ .live-info{padding:24px}
+ .public-news-grid{grid-template-columns:1fr}
+ .public-news-image{height:205px}
+ .programme-grid{grid-template-columns:1fr}
+ .programme-art{height:220px}
+ .schedule-band{margin:0 6%;padding:22px}
+}
+@media(min-width:761px) and (max-width:1100px){.programme-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.public-news-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
