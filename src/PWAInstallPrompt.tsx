@@ -69,7 +69,7 @@ export default function PWAInstallPrompt() {
           {ios ? 'Tap Share, then choose “Add to Home Screen”.' : 'Install the app for quick access from your home screen.'}
         </span>
       </div>
-      {installEvent && <button type="button" onClick={install} style={{ border: 0, borderRadius: 999, padding: '10px 14px', color: '#fff', background: '#c4a46a', fontWeight: 700, whiteSpace: 'nowrap' }}>Install</button>}
+      {installEvent && <button type="button" onClick={install} style={{ border: 0, borderRadius: 999, padding: '10px 14px', color: '#fff', background: '#23865B', fontWeight: 700, whiteSpace: 'nowrap' }}>Install</button>}
       <button type="button" onClick={dismiss} aria-label="Dismiss install message" style={{ border: 0, padding: 6, color: '#aaa', background: 'transparent', fontSize: 20, lineHeight: 1 }}>×</button>
     </aside>
   );
