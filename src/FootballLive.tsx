@@ -31,6 +31,20 @@ function matchTime(value: string) {
 function TeamCrest({ src, name }: { src: string | null; name: string }) {
   return src ? <img className="football-team-crest" src={src} alt="" loading="lazy" onError={event => { event.currentTarget.style.display = 'none'; }} /> : <span className="football-team-placeholder">{name.slice(0,1).toUpperCase()}</span>;
 }
+function youtubeEmbedUrl(value: string | null) {
+  if (!value) return null;
+  try {
+    const url = new URL(value);
+    const host = url.hostname.replace(/^www\./, '').toLowerCase();
+    let id = '';
+    if (host === 'youtu.be') id = url.pathname.split('/').filter(Boolean)[0] || '';
+    else if (host === 'youtube.com' || host === 'm.youtube.com' || host === 'youtube-nocookie.com') {
+      if (url.pathname === '/watch') id = url.searchParams.get('v') || '';
+      else if (/^\/(live|embed|shorts)\//.test(url.pathname)) id = url.pathname.split('/')[2] || '';
+    }
+    return /^[a-zA-Z0-9_-]{11}$/.test(id) ? 'https://www.youtube-nocookie.com/embed/' + id : null;
+  } catch { return null; }
+}
 
 export default function FootballLive() {
   const [feed, setFeed] = useState<Feed>({ configured:false, provider:'football-data.org', matches:[] });
@@ -40,6 +54,7 @@ export default function FootballLive() {
   const [region, setRegion] = useState<'all'|'africa'|'international'>('all');
   const [query, setQuery] = useState('');
   const [lastChecked, setLastChecked] = useState('');
+  const [selectedVideo, setSelectedVideo] = useState<{ title: string; url: string } | null>(null);
 
   async function loadMatches(isRefresh = false) {
     if (isRefresh) setRefreshing(true); else setLoading(true);
@@ -91,7 +106,7 @@ export default function FootballLive() {
       .football-team-crest,.football-team-placeholder{width:34px;height:34px;object-fit:contain;flex:none}.football-team-placeholder{display:grid;place-items:center;border-radius:50%;background:#293342;color:#f6f7f9;font-weight:900}
       .football-score{text-align:center;font-size:19px;font-weight:950;font-variant-numeric:tabular-nums}.football-score.pending{font-size:11px;color:#8f9aaa}
       .football-match-bottom{display:flex;justify-content:space-between;align-items:center;gap:8px;border-top:1px solid #2b3441;margin-top:15px;padding-top:12px;color:#9da8b7;font-size:10px}
-      .football-watch-link{color:#ff8792;font-weight:900;text-decoration:none}.football-empty,.football-setup{border:1px solid #343e4c;background:#111720;border-radius:14px;padding:22px;color:#b9c1cd;line-height:1.7}.football-setup strong{color:#fff}.football-setup a,.football-source a{color:#ff8792;font-weight:900;text-decoration:none}
+      .football-watch-link{color:#ff8792;font-weight:900;text-decoration:none;background:none;border:0;padding:0;cursor:pointer;font:inherit}.football-video-backdrop{position:fixed;inset:0;z-index:1000;background:#000d;display:grid;place-items:center;padding:18px}.football-video-dialog{width:min(920px,100%);background:#10151e;border:1px solid #3b4656;border-radius:16px;overflow:hidden;box-shadow:0 24px 80px #0009}.football-video-header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 18px;color:#fff}.football-video-header button{background:#252d39;border:0;border-radius:8px;color:#fff;padding:8px 11px;cursor:pointer}.football-video-frame{width:100%;aspect-ratio:16/9;border:0;display:block}.football-empty,.football-setup{border:1px solid #343e4c;background:#111720;border-radius:14px;padding:22px;color:#b9c1cd;line-height:1.7}.football-setup strong{color:#fff}.football-setup a,.football-source a{color:#ff8792;font-weight:900;text-decoration:none}
       .football-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px}.football-source{border:1px solid #2c3441;border-radius:14px;background:linear-gradient(145deg,#171d27,#10141b);padding:20px;display:flex;flex-direction:column;gap:10px;min-height:190px}.football-source-tag{align-self:flex-start;border-radius:999px;background:#2b2027;color:#ff9aa2;padding:6px 10px;font-size:10px;font-weight:900}.football-source h3{font-size:19px;margin:0}.football-source p{color:#aab2bf;line-height:1.65;font-size:13px;flex:1;margin:0}
       .football-note{border:1px solid #394251;background:#111720;border-radius:14px;padding:17px;color:#b9c1cd;font-size:12px;line-height:1.7;display:flex;gap:12px;margin-top:20px}.football-note svg{color:#ff6874;flex:none}
       @media(max-width:600px){.football-back{margin-bottom:34px}.football-section{padding:27px 0}.football-head{display:block}.football-refresh{width:100%;justify-content:center}.football-team-name{font-size:12px}}
@@ -112,7 +127,7 @@ export default function FootballLive() {
             <div className="football-match-top"><span>{match.competition.toUpperCase()}</span><span className="football-match-status live"><Radio size={11} style={{verticalAlign:"middle",marginRight:4}}/> LIVE</span></div>
             <div className="football-teams"><div className="football-team"><TeamCrest src={match.homeCrest} name={match.homeTeam}/><span className="football-team-name">{match.homeTeam}</span></div><div className={"football-score "+(!hasScore?"pending":"")}>{hasScore?match.score.home+" – "+match.score.away:"LIVE"}</div><div className="football-team away"><span className="football-team-name">{match.awayTeam}</span><TeamCrest src={match.awayCrest} name={match.awayTeam}/></div></div>
             <div className="football-match-bottom"><span>{matchTime(match.utcDate)}</span><span>{match.area || "International"}</span></div>
-            {match.watchUrl ? <div style={{marginTop:12}}><a className="football-watch-link" href={match.watchUrl} target="_blank" rel="noreferrer"><PlayCircle size={14} style={{verticalAlign:"middle",marginRight:5}}/>Official live coverage <ExternalLink size={12}/></a></div> : <div className="football-match-bottom" style={{marginTop:10}}><span>Live score updates</span><span>Video feed not linked</span></div>}
+            {match.watchUrl ? <div style={{marginTop:12}}>{youtubeEmbedUrl(match.watchUrl) ? <button className="football-watch-link" type="button" onClick={() => setSelectedVideo({title:match.homeTeam+' vs '+match.awayTeam,url:youtubeEmbedUrl(match.watchUrl)!})}><PlayCircle size={14} style={{verticalAlign:"middle",marginRight:5}}/>Watch here on CAT CPN TV</button> : <a className="football-watch-link" href={match.watchUrl} target="_blank" rel="noreferrer"><PlayCircle size={14} style={{verticalAlign:"middle",marginRight:5}}/>Official live coverage <ExternalLink size={12}/></a>}</div> : <div className="football-match-bottom" style={{marginTop:10}}><span>Live score updates</span><span>Video feed not linked</span></div>}
           </article>;
         })}</div> : <div className="football-empty"><strong>No live matches detected right now.</strong><p style={{marginBottom:0}}>This panel will automatically show matches when the data provider reports them as in-play. Upcoming fixtures remain listed below.</p></div>}
         <p className="football-muted" style={{fontSize:11,marginTop:12}}>Live match status and scores refresh every five minutes. Exact update frequency and live-score coverage depend on the data provider’s plan.</p>
@@ -135,7 +150,7 @@ export default function FootballLive() {
               <div className="football-match-top"><span>{match.competition.toUpperCase()}</span><span className={'football-match-status '+(live?'live':'')}>{statusLabel(match.status)}</span></div>
               <div className="football-teams"><div className="football-team"><TeamCrest src={match.homeCrest} name={match.homeTeam}/><span className="football-team-name">{match.homeTeam}</span></div><div className={'football-score '+(!hasScore?'pending':'')}>{hasScore?match.score.home+' – '+match.score.away:'VS'}</div><div className="football-team away"><span className="football-team-name">{match.awayTeam}</span><TeamCrest src={match.awayCrest} name={match.awayTeam}/></div></div>
               <div className="football-match-bottom"><span>{matchTime(match.utcDate)}</span><span>{match.area|| (match.region==='africa'?'Africa':'International')}</span></div>
-              {match.watchUrl&&<div style={{marginTop:12}}><a className="football-watch-link" href={match.watchUrl} target="_blank" rel="noreferrer"><PlayCircle size={14} style={{verticalAlign:'middle',marginRight:5}}/>Official match coverage <ExternalLink size={12}/></a></div>}
+              {match.watchUrl&&<div style={{marginTop:12}}>{youtubeEmbedUrl(match.watchUrl) ? <button className="football-watch-link" type="button" onClick={() => setSelectedVideo({title:match.homeTeam+' vs '+match.awayTeam,url:youtubeEmbedUrl(match.watchUrl)!})}><PlayCircle size={14} style={{verticalAlign:'middle',marginRight:5}}/>Watch here on CAT CPN TV</button> : <a className="football-watch-link" href={match.watchUrl} target="_blank" rel="noreferrer"><PlayCircle size={14} style={{verticalAlign:'middle',marginRight:5}}/>Official match coverage <ExternalLink size={12}/></a>}</div>}
             </article>;
           })}</div>
           : <div className="football-empty">{loading?'Loading matches…':'No matches found for these filters in the provider’s available competitions and date range.'}</div>}
@@ -148,5 +163,6 @@ export default function FootballLive() {
       </section>
       <p style={{padding:'0 0 38px'}}><a href="/sports" style={{color:'#fff',fontWeight:800,textDecoration:'none'}}>← Back to Sports Desk</a></p>
     </div>
+    {selectedVideo && <div className="football-video-backdrop" role="presentation" onClick={() => setSelectedVideo(null)}><section className="football-video-dialog" role="dialog" aria-modal="true" aria-label={selectedVideo.title} onClick={event => event.stopPropagation()}><header className="football-video-header"><strong>{selectedVideo.title}</strong><button type="button" onClick={() => setSelectedVideo(null)}>Close</button></header><iframe className="football-video-frame" src={selectedVideo.url} title={selectedVideo.title + ' official match video'} allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerPolicy="strict-origin-when-cross-origin" allowFullScreen /></section></div>}
   </main>;
 }
