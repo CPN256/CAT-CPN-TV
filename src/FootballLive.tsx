@@ -1,89 +1,138 @@
-import { useMemo, useState } from 'react';
-import { ArrowLeft, Globe2, Trophy, PlayCircle, ExternalLink, Radio, Tv2, ShieldCheck, Search, Play, Youtube } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
+import { ArrowLeft, Globe2, Trophy, ExternalLink, Radio, Tv2, ShieldCheck, RefreshCw, Search, CalendarDays, Clock3, PlayCircle } from 'lucide-react';
 
-const sources = [
-  { name: 'FIFA+ on DAZN', scope: 'African & worldwide football', detail: 'Selected live matches and replays. Availability depends on your country and event rights.', url: 'https://www.dazn.com/fifaplus', tag: 'Selected free matches' },
-  { name: 'UEFA.tv', scope: 'European & international football', detail: 'Selected youth, women’s and futsal matches, plus highlights. Some events are restricted by territory.', url: 'https://www.uefa.tv/', tag: 'Free account may be required' },
-  { name: 'CAF official', scope: 'African competitions', detail: 'Official competition updates and information about authorised broadcasters for each match.', url: 'https://www.cafonline.com/', tag: 'Official match information' }
+const API = (import.meta as ImportMeta & { env?: { VITE_API_URL?: string } }).env?.VITE_API_URL || '';
+const officialSources = [
+  { name: 'FIFA+ on DAZN', detail: 'Selected live football and replays. Availability depends on country and competition rights.', url: 'https://www.dazn.com/fifaplus', tag: 'Selected free coverage' },
+  { name: 'UEFA.tv', detail: 'Selected youth, women’s and futsal matches, plus highlights and replays.', url: 'https://www.uefa.tv/', tag: 'Free account may be required' },
+  { name: 'CAF', detail: 'African competition news and information about authorised broadcasters.', url: 'https://www.cafonline.com/', tag: 'Official African football' }
 ];
+type Match = {
+  id: number; utcDate: string; status: string; competition: string; competitionCode: string;
+  region: 'africa' | 'international'; area: string;
+  homeTeam: string; homeShortName: string; homeCrest: string | null;
+  awayTeam: string; awayShortName: string; awayCrest: string | null;
+  score: { home: number | null; away: number | null };
+  watchUrl: string | null; streamProvider: string | null;
+};
+type Feed = { configured: boolean; provider: string; matches: Match[]; updatedAt?: string; error?: string; message?: string; coverage?: string };
 
-function getYouTubeEmbed(value: string) {
-  try {
-    const url = new URL(value.trim());
-    if (url.protocol !== 'https:') return '';
-    const host = url.hostname.toLowerCase();
-    let id = '';
-    if (host === 'youtu.be') id = url.pathname.split('/').filter(Boolean)[0] || '';
-    if (['youtube.com', 'www.youtube.com', 'm.youtube.com', 'youtube-nocookie.com', 'www.youtube-nocookie.com'].includes(host)) {
-      id = url.searchParams.get('v') || url.pathname.match(/^\/(?:embed|live)\/([\w-]{11})/)?.[1] || '';
-    }
-    return /^[\w-]{11}$/.test(id) ? 'https://www.youtube-nocookie.com/embed/' + id + '?playsinline=1' : '';
-  } catch { return ''; }
+function statusLabel(status: string) {
+  if (['IN_PLAY','LIVE','PAUSED'].includes(status)) return 'LIVE';
+  if (status === 'FINISHED') return 'FULL TIME';
+  if (status === 'POSTPONED') return 'POSTPONED';
+  if (status === 'CANCELLED') return 'CANCELLED';
+  return 'UPCOMING';
+}
+function matchTime(value: string) {
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? 'Time TBC' : new Intl.DateTimeFormat(undefined, { weekday:'short', day:'numeric', month:'short', hour:'2-digit', minute:'2-digit' }).format(date);
+}
+function TeamCrest({ src, name }: { src: string | null; name: string }) {
+  return src ? <img className="football-team-crest" src={src} alt="" loading="lazy" onError={event => { event.currentTarget.style.display = 'none'; }} /> : <span className="football-team-placeholder">{name.slice(0,1).toUpperCase()}</span>;
 }
 
 export default function FootballLive() {
-  const [streamInput, setStreamInput] = useState('');
-  const [playingUrl, setPlayingUrl] = useState('');
-  const embedUrl = useMemo(() => getYouTubeEmbed(playingUrl), [playingUrl]);
+  const [feed, setFeed] = useState<Feed>({ configured:false, provider:'football-data.org', matches:[] });
+  const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
+  const [tab, setTab] = useState<'all'|'live'|'upcoming'|'finished'>('all');
+  const [region, setRegion] = useState<'all'|'africa'|'international'>('all');
+  const [query, setQuery] = useState('');
+  const [lastChecked, setLastChecked] = useState('');
 
-  function playStream(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const next = getYouTubeEmbed(streamInput);
-    if (next) setPlayingUrl(streamInput.trim());
+  async function loadMatches(isRefresh = false) {
+    if (isRefresh) setRefreshing(true); else setLoading(true);
+    try {
+      const response = await fetch(API + '/api/football/matches?days=7');
+      const data = await response.json() as Feed;
+      if (!response.ok) throw new Error(data.error || 'Football fixtures are temporarily unavailable.');
+      setFeed(data);
+      setLastChecked(new Date().toISOString());
+    } catch (error) {
+      setFeed(current => ({ ...current, error: error instanceof Error ? error.message : 'Could not load fixtures.' }));
+    } finally { setLoading(false); setRefreshing(false); }
   }
+  useEffect(() => {
+    void loadMatches();
+    const timer = window.setInterval(() => { void loadMatches(true); }, 5 * 60 * 1000);
+    return () => window.clearInterval(timer);
+  }, []);
 
-  return <main className="football-page" style={{ minHeight: '100vh', background: '#080a0f', color: '#f7f8fb', fontFamily: 'inherit' }}>
-    <style>{`
-      .football-page *{box-sizing:border-box}.football-wrap{width:min(1160px,100%);margin:auto;padding:0 clamp(16px,4vw,48px)}
+  const matches = useMemo(() => feed.matches.filter(match => {
+    const live = ['IN_PLAY','LIVE','PAUSED'].includes(match.status);
+    const finished = match.status === 'FINISHED';
+    const tabOk = tab === 'all' || (tab === 'live' && live) || (tab === 'finished' && finished) || (tab === 'upcoming' && !live && !finished && !['CANCELLED','POSTPONED'].includes(match.status));
+    const regionOk = region === 'all' || match.region === region;
+    const searchOk = (match.homeTeam + ' ' + match.awayTeam + ' ' + match.competition + ' ' + match.area).toLowerCase().includes(query.toLowerCase());
+    return tabOk && regionOk && searchOk;
+  }), [feed.matches, tab, region, query]);
+  const liveCount = feed.matches.filter(match => ['IN_PLAY','LIVE','PAUSED'].includes(match.status)).length;
+
+  return <main className="football-page">
+    <style>{\`
+      .football-page{min-height:100vh;background:#080a0f;color:#f7f8fb}.football-wrap{width:min(1160px,100%);margin:auto;padding:0 clamp(16px,4vw,48px)}
       .football-hero{position:relative;overflow:hidden;background:radial-gradient(ellipse at 82% 25%,rgba(214,28,45,.28),transparent 38%),linear-gradient(125deg,#10141d,#080a0f 65%);border-bottom:1px solid #252b35}
-      .football-hero:after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.13;background-image:linear-gradient(120deg,transparent 48%,#fff 49%,transparent 50%);background-size:80px 80px}
-      .football-back{display:inline-flex;gap:8px;align-items:center;color:#c5cbd5;text-decoration:none;font-size:13px;margin:26px 0 52px}
+      .football-back{display:inline-flex;gap:8px;align-items:center;color:#c5cbd5;text-decoration:none;font-size:13px;margin:26px 0 42px}
       .football-kicker{display:flex;align-items:center;gap:9px;color:#ff6570;font-size:11px;font-weight:900;letter-spacing:2.2px}
-      .football-title{font-size:clamp(42px,8vw,82px);line-height:.98;letter-spacing:-.055em;margin:16px 0 18px;font-weight:950}
-      .football-title em{font-style:normal;color:#ff5965}.football-intro{max-width:680px;color:#c2c8d2;line-height:1.75;font-size:16px}
-      .football-hero-actions{display:flex;flex-wrap:wrap;gap:10px;margin:26px 0 42px}.football-chip{border:1px solid #3a424f;color:#f5f6f8;text-decoration:none;border-radius:999px;padding:11px 16px;font-size:13px;font-weight:800}.football-chip.hot{background:#e21d32;border-color:#e21d32}
-      .football-section{padding:42px 0}.football-section-head{display:flex;justify-content:space-between;align-items:end;gap:18px;margin-bottom:20px}.football-eyebrow{font-size:10px;letter-spacing:2px;color:#ff6975;font-weight:900}.football-h2{font-size:clamp(25px,4vw,36px);letter-spacing:-.03em;margin:7px 0 0}.football-muted{color:#aab2bf;line-height:1.65}
-      .football-player-card{background:linear-gradient(145deg,#171d28,#10141c);border:1px solid #303846;border-radius:18px;overflow:hidden;box-shadow:0 20px 70px #0008}
-      .football-player-top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 18px;border-bottom:1px solid #303846}.football-live-tag{display:inline-flex;align-items:center;gap:8px;color:#ff6b76;font-size:11px;font-weight:900;letter-spacing:1.4px}.football-dot{width:8px;height:8px;border-radius:50%;background:#ff3347;box-shadow:0 0 12px #ff3347}
-      .football-screen{aspect-ratio:16/9;background:radial-gradient(circle at center,#252d3b,#080a0f 70%);display:grid;place-items:center;position:relative}.football-screen iframe{width:100%;height:100%;border:0;position:absolute;inset:0}.football-screen-placeholder{text-align:center;padding:24px;max-width:540px}.football-screen-icon{width:68px;height:68px;border:1px solid #586273;border-radius:50%;display:grid;place-items:center;margin:0 auto 15px;color:#ff6570}.football-screen-placeholder h3{font-size:22px;margin:0 0 8px}.football-screen-placeholder p{color:#aeb6c3;line-height:1.65;font-size:13px;margin:0}
-      .football-player-controls{padding:20px;display:grid;grid-template-columns:1fr auto;gap:12px}.football-player-controls label{grid-column:1/-1;color:#dce1e8;font-size:12px;font-weight:800}.football-player-controls input{min-width:0;width:100%;background:#090c12;border:1px solid #3b4656;border-radius:9px;padding:13px;color:white;font:inherit}.football-play-btn{border:0;border-radius:9px;background:#e21d32;color:#fff;padding:0 20px;font-weight:900;display:flex;align-items:center;gap:8px;cursor:pointer}.football-hint{grid-column:1/-1;color:#909aaa;font-size:11px;line-height:1.6}.football-error{color:#ff8790;font-size:12px;grid-column:1/-1}
-      .football-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:15px}.football-source{border:1px solid #2c3441;border-radius:14px;background:linear-gradient(145deg,#171d27,#10141b);padding:21px;display:flex;flex-direction:column;gap:11px;min-height:230px}.football-source-tag{align-self:flex-start;border-radius:999px;background:#2b2027;color:#ff9aa2;padding:6px 10px;font-size:10px;font-weight:900}.football-source h3{font-size:21px;margin:0}.football-source strong{color:#d5dae2;font-size:12px}.football-source p{color:#aab2bf;line-height:1.65;font-size:13px;flex:1;margin:0}.football-source a{color:white;text-decoration:none;font-size:13px;font-weight:900;display:inline-flex;align-items:center;gap:8px}
-      .football-note{border:1px solid #394251;background:#111720;border-radius:14px;padding:18px;color:#b9c1cd;font-size:12px;line-height:1.7;display:flex;gap:12px;margin-top:22px}.football-note svg{color:#ff6874;flex:none}
-      @media(max-width:600px){.football-back{margin-bottom:38px}.football-player-controls{grid-template-columns:1fr}.football-play-btn{justify-content:center;padding:13px}.football-section{padding:32px 0}.football-section-head{display:block}}
-    `}</style>
+      .football-title{font-size:clamp(42px,8vw,82px);line-height:.98;letter-spacing:-.055em;margin:16px 0 18px;font-weight:950}.football-title em{font-style:normal;color:#ff5965}
+      .football-intro{max-width:720px;color:#c2c8d2;line-height:1.75;font-size:15px}.football-hero-actions{display:flex;flex-wrap:wrap;gap:10px;margin:24px 0 38px}
+      .football-chip{border:1px solid #3a424f;color:#f5f6f8;text-decoration:none;border-radius:999px;padding:10px 15px;font-size:12px;font-weight:800}.football-chip.hot{background:#e21d32;border-color:#e21d32}
+      .football-section{padding:34px 0}.football-head{display:flex;align-items:end;justify-content:space-between;gap:16px;margin-bottom:18px}.football-eyebrow{font-size:10px;letter-spacing:2px;color:#ff6975;font-weight:900}.football-h2{font-size:clamp(24px,4vw,34px);letter-spacing:-.03em;margin:7px 0 0}.football-muted{color:#aab2bf;line-height:1.65}
+      .football-toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:9px;margin:18px 0}.football-tab{border:1px solid #333d4b;background:#121822;color:#cbd2dc;border-radius:999px;padding:9px 14px;font-size:12px;font-weight:800;cursor:pointer}.football-tab.active{background:#e21d32;border-color:#e21d32;color:#fff}
+      .football-search{flex:1;min-width:190px;background:#0d121a;border:1px solid #333d4b;border-radius:10px;padding:11px 13px;color:#fff;font:inherit}.football-refresh{display:inline-flex;align-items:center;gap:8px;background:#fff;color:#111;border:0;border-radius:10px;padding:11px 14px;font-weight:900;cursor:pointer}
+      .football-feed-meta{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;color:#929eae;font-size:11px;margin:10px 0 14px}
+      .football-matches{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:13px}
+      .football-match{background:linear-gradient(145deg,#171d27,#10141b);border:1px solid #303846;border-radius:15px;padding:16px;box-shadow:0 12px 32px #0003}
+      .football-match-top{display:flex;justify-content:space-between;align-items:center;gap:8px;color:#9da8b7;font-size:10px;font-weight:800;letter-spacing:.7px;margin-bottom:16px}
+      .football-match-status{border-radius:999px;background:#27303c;color:#cbd4df;padding:5px 8px;white-space:nowrap}.football-match-status.live{background:#4b1720;color:#ff8792}
+      .football-teams{display:grid;grid-template-columns:1fr 44px 1fr;align-items:center;gap:8px}.football-team{display:flex;align-items:center;gap:9px;min-width:0}.football-team.away{justify-content:flex-end;text-align:right}.football-team-name{font-size:13px;font-weight:850;line-height:1.3;overflow-wrap:anywhere}
+      .football-team-crest,.football-team-placeholder{width:34px;height:34px;object-fit:contain;flex:none}.football-team-placeholder{display:grid;place-items:center;border-radius:50%;background:#293342;color:#f6f7f9;font-weight:900}
+      .football-score{text-align:center;font-size:19px;font-weight:950;font-variant-numeric:tabular-nums}.football-score.pending{font-size:11px;color:#8f9aaa}
+      .football-match-bottom{display:flex;justify-content:space-between;align-items:center;gap:8px;border-top:1px solid #2b3441;margin-top:15px;padding-top:12px;color:#9da8b7;font-size:10px}
+      .football-watch-link{color:#ff8792;font-weight:900;text-decoration:none}.football-empty,.football-setup{border:1px solid #343e4c;background:#111720;border-radius:14px;padding:22px;color:#b9c1cd;line-height:1.7}.football-setup strong{color:#fff}.football-setup a,.football-source a{color:#ff8792;font-weight:900;text-decoration:none}
+      .football-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px}.football-source{border:1px solid #2c3441;border-radius:14px;background:linear-gradient(145deg,#171d27,#10141b);padding:20px;display:flex;flex-direction:column;gap:10px;min-height:190px}.football-source-tag{align-self:flex-start;border-radius:999px;background:#2b2027;color:#ff9aa2;padding:6px 10px;font-size:10px;font-weight:900}.football-source h3{font-size:19px;margin:0}.football-source p{color:#aab2bf;line-height:1.65;font-size:13px;flex:1;margin:0}
+      .football-note{border:1px solid #394251;background:#111720;border-radius:14px;padding:17px;color:#b9c1cd;font-size:12px;line-height:1.7;display:flex;gap:12px;margin-top:20px}.football-note svg{color:#ff6874;flex:none}
+      @media(max-width:600px){.football-back{margin-bottom:34px}.football-section{padding:27px 0}.football-head{display:block}.football-refresh{width:100%;justify-content:center}.football-team-name{font-size:12px}}
+    \`}</style>
     <header className="football-hero"><div className="football-wrap">
       <a className="football-back" href="/"><ArrowLeft size={16}/> CAT CPN TV</a>
       <div className="football-kicker"><Trophy size={17}/> CAT CPN TV · MATCH CENTRE</div>
       <h1 className="football-title">Football, <em>live.</em><br/>Across borders.</h1>
-      <p className="football-intro">Your home for African and international football. Watch authorised live streams in the page when the broadcaster provides an embeddable YouTube link, and find official free coverage for selected matches.</p>
-      <div className="football-hero-actions"><a className="football-chip hot" href="#match-player"> <PlayCircle size={15} style={{verticalAlign:'middle',marginRight:6}}/> Open match player</a><a className="football-chip" href="#africa">African football</a><a className="football-chip" href="#international">International football</a></div>
+      <p className="football-intro">African and international fixtures in one place. Match information refreshes automatically. Official video is shown only when a rights holder provides an embeddable stream.</p>
+      <div className="football-hero-actions"><a className="football-chip hot" href="#fixtures"><CalendarDays size={14} style={{verticalAlign:'middle',marginRight:6}}/> View fixtures</a><a className="football-chip" href="#africa">African football</a><a className="football-chip" href="#international">International football</a></div>
     </div></header>
     <div className="football-wrap">
-      <section id="match-player" className="football-section">
-        <div className="football-section-head"><div><div className="football-eyebrow">WATCH INSIDE CAT CPN TV</div><h2 className="football-h2">Live match player</h2></div><span className="football-live-tag"><span className="football-dot"/> EMBED-READY</span></div>
-        <div className="football-player-card">
-          <div className="football-player-top"><span className="football-live-tag"><Radio size={15}/> CAT CPN TV FOOTBALL PLAYER</span><span style={{fontSize:11,color:'#9ca6b5'}}>Official streams only</span></div>
-          <div className="football-screen">{embedUrl ? <iframe src={embedUrl} title="Authorised football live stream" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerPolicy="strict-origin-when-cross-origin" allowFullScreen /> : <div className="football-screen-placeholder"><div className="football-screen-icon"><Tv2 size={29}/></div><h3>Your match will play here</h3><p>Paste a public YouTube live or match link from an authorised broadcaster below. If embedding is enabled by the rights holder, the video will play directly on this page.</p></div>}</div>
-          <form className="football-player-controls" onSubmit={playStream}>
-            <label htmlFor="official-match-url">Authorised YouTube match link</label>
-            <input id="official-match-url" type="url" value={streamInput} onChange={event => setStreamInput(event.target.value)} placeholder="https://www.youtube.com/watch?v=…" required />
-            <button className="football-play-btn" type="submit"><Play size={15} fill="currentColor"/> Play in page</button>
-            <span className="football-hint">Use only a public stream published by the competition, club or licensed broadcaster. Some streams block embedding or are unavailable in certain countries.</span>
-          </form>
+      <section id="fixtures" className="football-section">
+        <div className="football-head"><div><div className="football-eyebrow">AUTOMATIC MATCH DATA</div><h2 className="football-h2">Fixtures & scores</h2></div><div className="football-live-tag"><Radio size={14}/> {liveCount} LIVE</div></div>
+        <div className="football-toolbar">
+          {(['all','live','upcoming','finished'] as const).map(item=><button key={item} className={'football-tab '+(tab===item?'active':'')} onClick={()=>setTab(item)}>{item==='all'?'All matches':item==='live'?'Live now':item==='upcoming'?'Upcoming':'Finished'}</button>)}
+          <input className="football-search" value={query} onChange={event=>setQuery(event.target.value)} placeholder="Search teams or competitions…" aria-label="Search teams or competitions"/>
+          <button className="football-refresh" onClick={()=>void loadMatches(true)} disabled={refreshing}><RefreshCw size={15}/> {refreshing?'Updating…':'Refresh'}</button>
         </div>
+        <div className="football-toolbar"><button className={'football-tab '+(region==='all'?'active':'')} onClick={()=>setRegion('all')}>All regions</button><button className={'football-tab '+(region==='africa'?'active':'')} onClick={()=>setRegion('africa')}>Africa</button><button className={'football-tab '+(region==='international'?'active':'')} onClick={()=>setRegion('international')}>International</button></div>
+        <div className="football-feed-meta"><span><Clock3 size={12} style={{verticalAlign:'middle',marginRight:5}}/>Auto-refresh every 5 minutes</span><span>{lastChecked?'Last checked '+new Date(lastChecked).toLocaleTimeString():'Waiting for match data'}</span></div>
+        {!feed.configured ? <div className="football-setup"><strong>Match data connection needed</strong><p>We have prepared the automatic fixtures integration. To activate it, the station's backend needs a free football-data.org API token. The token must be stored privately in Vercel, never in this page.</p><a href="https://www.football-data.org/client/register" target="_blank" rel="noreferrer">Get a free API token <ExternalLink size={13}/></a><p style={{fontSize:12}}>After you create it, add it to the BACKEND Vercel project as <code>FOOTBALL_DATA_API_TOKEN</code>. Do not paste the token into this public page.</p></div>
+          : feed.error ? <div className="football-empty">{feed.error}</div>
+          : loading ? <div className="football-empty">Loading fixtures…</div>
+          : matches.length ? <div className="football-matches">{matches.map(match=>{
+            const live=['IN_PLAY','LIVE','PAUSED'].includes(match.status); const finished=match.status==='FINISHED'; const hasScore=match.score.home!==null&&match.score.away!==null;
+            return <article className="football-match" key={match.id}>
+              <div className="football-match-top"><span>{match.competition.toUpperCase()}</span><span className={'football-match-status '+(live?'live':'')}>{statusLabel(match.status)}</span></div>
+              <div className="football-teams"><div className="football-team"><TeamCrest src={match.homeCrest} name={match.homeTeam}/><span className="football-team-name">{match.homeTeam}</span></div><div className={'football-score '+(!hasScore?'pending':'')}>{hasScore?match.score.home+' – '+match.score.away:'VS'}</div><div className="football-team away"><span className="football-team-name">{match.awayTeam}</span><TeamCrest src={match.awayCrest} name={match.awayTeam}/></div></div>
+              <div className="football-match-bottom"><span>{matchTime(match.utcDate)}</span><span>{match.area|| (match.region==='africa'?'Africa':'International')}</span></div>
+              {match.watchUrl&&<div style={{marginTop:12}}><a className="football-watch-link" href={match.watchUrl} target="_blank" rel="noreferrer"><PlayCircle size={14} style={{verticalAlign:'middle',marginRight:5}}/>Official match coverage <ExternalLink size={12}/></a></div>}
+            </article>;
+          })}</div>
+          : <div className="football-empty">{loading?'Loading matches…':'No matches found for these filters in the provider’s available competitions and date range.'}</div>}
+        <p className="football-muted" style={{fontSize:11,marginTop:14}}>Data supplied by football-data.org. Free-tier access is limited to selected competitions and provider rate limits. Match data is not a video licence.</p>
       </section>
-      <section id="africa" className="football-section">
-        <div className="football-section-head"><div><div className="football-eyebrow">FROM THE CONTINENT</div><h2 className="football-h2">African football</h2></div><Globe2 color="#ff6874"/></div>
-        <p className="football-muted">Follow national teams, domestic leagues and CAF competitions. Whether a match is free to watch depends on the fixture, broadcaster and your country.</p>
+      <section id="africa" className="football-section"><div className="football-head"><div><div className="football-eyebrow">FROM THE CONTINENT</div><h2 className="football-h2">African football</h2></div><Globe2 color="#ff6874"/></div><p className="football-muted">African competitions appear whenever they are included in the connected data provider’s access tier. We can expand this section when additional rights and data coverage are arranged.</p></section>
+      <section id="international" className="football-section"><div className="football-head"><div><div className="football-eyebrow">OFFICIAL WATCH SOURCES</div><h2 className="football-h2">Where to watch</h2></div><Tv2 color="#ff6874"/></div>
+        <div className="football-grid">{officialSources.map(source=><article className="football-source" key={source.name}><span className="football-source-tag">{source.tag}</span><h3>{source.name}</h3><p>{source.detail}</p><a href={source.url} target="_blank" rel="noreferrer">Open official coverage <ExternalLink size={13}/></a></article>)}</div>
+        <aside className="football-note"><ShieldCheck size={19}/><span><b>Rights-safe streaming.</b> Fixture data and video rights are separate. CAT CPN TV will embed a match only when the official broadcaster explicitly permits embedding. The future licensed-feed adapter will use the same match cards and player interface without changing the fixtures provider.</span></aside>
       </section>
-      <section id="international" className="football-section">
-        <div className="football-section-head"><div><div className="football-eyebrow">AROUND THE WORLD</div><h2 className="football-h2">International coverage</h2></div><Globe2 color="#ff6874"/></div>
-        <div className="football-grid">{sources.map(source => <article className="football-source" key={source.name}>
-          <span className="football-source-tag">{source.tag}</span><h3>{source.name}</h3><strong>{source.scope}</strong><p>{source.detail}</p><a href={source.url} target="_blank" rel="noreferrer">Open official coverage <ExternalLink size={14}/></a>
-        </article>)}</div>
-        <aside className="football-note"><ShieldCheck size={19}/><span><b>Broadcast rights matter.</b> CAT CPN TV does not host or rebroadcast third-party match feeds without permission. We can embed a stream only when the official rights holder enables it. A link may still be geo-restricted or require a free account.</span></aside>
-      </section>
-      <p style={{padding:'0 0 40px'}}><a href="/sports" style={{color:'#fff',fontWeight:800,textDecoration:'none'}}>← Back to Sports Desk</a></p>
+      <p style={{padding:'0 0 38px'}}><a href="/sports" style={{color:'#fff',fontWeight:800,textDecoration:'none'}}>← Back to Sports Desk</a></p>
     </div>
   </main>;
 }
