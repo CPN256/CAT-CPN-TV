@@ -2,10 +2,16 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="theme-color" content="#090909" />
     <meta name="description" content="Watch CAT CPN TV for news, culture, sport, entertainment, recorded programmes and the latest broadcast schedule. Made in Uganda for a worldwide audience." />
     <meta name="robots" content="index,follow,max-image-preview:large" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="CAT CPN TV" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/cat-cpn-tv-app-icon.svg" />
     <link rel="canonical" href="https://tv.catcpn.cc.cd/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="CAT CPN TV" />
@@ -28,13 +34,8 @@
             "@id": "https://tv.catcpn.cc.cd/#organization",
             "name": "CAT CPN TV",
             "url": "https://tv.catcpn.cc.cd/",
-            "logo": {
-              "@type": "ImageObject",
-              "url": "https://tv.catcpn.cc.cd/cat-cpn-tv-logo.svg"
-            },
-            "sameAs": [
-              "https://www.youtube.com/@cat-cpntv"
-            ]
+            "logo": { "@type": "ImageObject", "url": "https://tv.catcpn.cc.cd/cat-cpn-tv-logo.svg" },
+            "sameAs": ["https://www.youtube.com/@cat-cpntv"]
           },
           {
             "@type": "WebSite",
@@ -42,9 +43,7 @@
             "url": "https://tv.catcpn.cc.cd/",
             "name": "CAT CPN TV",
             "description": "News, culture, sport, entertainment and recorded programmes from Uganda for a worldwide audience.",
-            "publisher": {
-              "@id": "https://tv.catcpn.cc.cd/#organization"
-            },
+            "publisher": { "@id": "https://tv.catcpn.cc.cd/#organization" },
             "inLanguage": "en"
           },
           {
@@ -54,14 +53,15 @@
             "alternateName": "CAT PHOENIX",
             "jobTitle": "Chief Presenter",
             "image": "https://tv.catcpn.cc.cd/cat-phoenix-chief-presenter.jpg",
-            "worksFor": {
-              "@id": "https://tv.catcpn.cc.cd/#organization"
-            }
+            "worksFor": { "@id": "https://tv.catcpn.cc.cd/#organization" }
           }
         ]
       }
     </script>
     <title>CAT CPN TV | Your World. Your Stories. Your TV.</title>
   </head>
-  <body><div id="root"></div><script type="module" src="/src/main.tsx"></script></body>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
 </html>
