@@ -8,7 +8,7 @@ import cookieParser from 'cookie-parser';
 import bcrypt from 'bcryptjs';
 import mongoose from 'mongoose';
 import { z } from 'zod';
-import { AnalyticsCounter, LiveBroadcast, NewsArticle, Programme, ProductionPlan, StaffAnnouncement, StaffTask, MediaAsset, NewsSubmission, User } from './models.js';
+import { AnalyticsCounter, LiveBroadcast, NewsArticle, Programme, ProductionPlan, StaffAnnouncement, StaffTask, MediaAsset, NewsSubmission, User, FootballVideo } from './models.js';
 import { clearSessionCookie, issueSession, requireAuth, requireRoles, setSessionCookie, type StaffRole } from './auth.js';
 
 export const app = express();
@@ -48,6 +48,31 @@ const liveSchema = z.object({
   tiktokUrl: z.string().url().optional().or(z.literal('')).refine(value => !value || new URL(value).protocol === 'https:', 'TikTok public viewing URL must use HTTPS.')
 }).refine(value => value.status !== 'live' || Boolean(value.playbackUrl), { message: 'Add a secure YouTube/HLS playback URL before marking YouTube live.' })
   .refine(value => value.tiktokStatus !== 'live' || Boolean(value.tiktokUrl), { message: 'Add a public TikTok viewing URL before marking TikTok live.' });
+
+const footballVideoInputSchema = z.object({
+  kind: z.enum(['live', 'highlight']),
+  matchId: z.number().int().positive().nullable().optional(),
+  title: z.string().trim().min(4).max(180),
+  description: z.string().trim().max(700).default(''),
+  competition: z.string().trim().max(140).default(''),
+  homeTeam: z.string().trim().max(100).default(''),
+  awayTeam: z.string().trim().max(100).default(''),
+  provider: z.string().trim().min(2).max(100),
+  embedUrl: z.string().url().refine(value => new URL(value).protocol === 'https:', 'Video embed URL must use HTTPS.'),
+  thumbnailUrl: z.string().url().optional().or(z.literal('')),
+  rightsConfirmed: z.literal(true),
+  status: z.enum(['draft', 'published']).default('draft')
+});
+function isApprovedFootballEmbed(value: string) {
+  try {
+    const url = new URL(value);
+    const allowed = (process.env.FOOTBALL_VIDEO_ALLOWED_HOSTS || '').split(',').map(host => host.trim().toLowerCase()).filter(Boolean);
+    const hostname = url.hostname.toLowerCase();
+    const isYoutube = hostname === 'youtube.com' || hostname.endsWith('.youtube.com') || hostname === 'youtu.be' || hostname.endsWith('.youtu.be') || hostname === 'youtube-nocookie.com' || hostname.endsWith('.youtube-nocookie.com');
+    return url.protocol === 'https:' && !isYoutube && allowed.some(host => hostname === host || hostname.endsWith('.' + host));
+  } catch { return false; }
+}
+
 const loginSchema = z.object({ email: z.string().email().max(254), password: z.string().min(1).max(200) });
 const staffSchema = z.object({ email: z.string().email().max(254), password: z.string().min(14).max(200), role: z.enum(['editor', 'producer', 'presenter', 'reporter']) });
 const staffUpdateSchema = z.object({ role: z.enum(['admin', 'editor', 'producer', 'presenter', 'reporter']).optional(), active: z.boolean().optional() }).refine(value => Object.keys(value).length > 0);
@@ -221,6 +246,8 @@ app.get('/api/football/matches', async (req, res) => {
       });
     }
     const raw = await response.json() as { matches?: FootballProviderMatch[] };
+    const publishedStreams = await FootballVideo.find({ kind: 'live', status: 'published', rightsConfirmed: true }).lean();
+    const streamByMatch = new Map(publishedStreams.filter(item => isApprovedFootballEmbed(item.embedUrl)).map(item => [item.matchId, item]));
     const matches = (Array.isArray(raw.matches) ? raw.matches : []).map(match => {
       const area = match.area || match.competition?.area || {};
       const areaName = area.name || '';
@@ -249,7 +276,8 @@ app.get('/api/football/matches', async (req, res) => {
           halfTimeAway: match.score?.halfTime?.away ?? null
         },
         watchUrl: null,
-        streamProvider: null
+        streamProvider: streamByMatch.get(match.id)?.provider || null,
+        embedUrl: streamByMatch.get(match.id)?.embedUrl || null
       };
     }).sort((a, b) => new Date(a.utcDate).getTime() - new Date(b.utcDate).getTime());
     const payload = {
@@ -268,6 +296,41 @@ app.get('/api/football/matches', async (req, res) => {
   } catch {
     return res.status(502).json({ configured: true, provider: 'football-data.org', matches: [], error: 'Could not retrieve football fixtures right now. Please try again shortly.' });
   }
+});
+
+
+app.get('/api/football/highlights', async (_req, res) => {
+  const items = await FootballVideo.find({ kind: 'highlight', status: 'published', rightsConfirmed: true })
+    .sort({ createdAt: -1 }).limit(100).select('title description competition homeTeam awayTeam provider embedUrl thumbnailUrl createdAt').lean();
+  res.json({ items: items.filter(item => isApprovedFootballEmbed(item.embedUrl)) });
+});
+app.get('/api/admin/football/videos', requireAuth, requireRoles('admin', 'editor', 'producer'), async (_req, res) => {
+  const items = await FootballVideo.find({}).sort({ createdAt: -1 }).select('-createdBy').lean();
+  res.json({ items });
+});
+app.post('/api/admin/football/videos', requireAuth, requireRoles('admin', 'editor', 'producer'), async (req, res) => {
+  const parsed = footballVideoInputSchema.safeParse(req.body);
+  if (!parsed.success) return res.status(400).json({ error: 'Football video details are invalid. Confirm rights and provide a valid HTTPS embed URL.', details: parsed.error.flatten() });
+  if (!isApprovedFootballEmbed(parsed.data.embedUrl)) return res.status(400).json({ error: 'This video host is not approved. Add the rights-holder-approved domain to FOOTBALL_VIDEO_ALLOWED_HOSTS first. YouTube is not accepted.' });
+  if (parsed.data.kind === 'live' && !parsed.data.matchId) return res.status(400).json({ error: 'A live stream must be linked to a match ID.' });
+  const item = await FootballVideo.create({ ...parsed.data, createdBy: req.staff!.id });
+  res.status(201).json({ item: { ...item.toObject(), createdBy: undefined } });
+});
+app.patch('/api/admin/football/videos/:id', requireAuth, requireRoles('admin', 'editor', 'producer'), async (req, res) => {
+  if (!mongoose.isValidObjectId(req.params.id)) return res.status(400).json({ error: 'Invalid football video ID.' });
+  const parsed = footballVideoInputSchema.partial().safeParse(req.body);
+  if (!parsed.success) return res.status(400).json({ error: 'Football video update is invalid.', details: parsed.error.flatten() });
+  if (parsed.data.rightsConfirmed !== undefined && parsed.data.rightsConfirmed !== true) return res.status(400).json({ error: 'Rights confirmation is required.' });
+  if (parsed.data.embedUrl && !isApprovedFootballEmbed(parsed.data.embedUrl)) return res.status(400).json({ error: 'This video host is not approved. YouTube is not accepted.' });
+  const item = await FootballVideo.findByIdAndUpdate(req.params.id, parsed.data, { new: true, runValidators: true }).select('-createdBy');
+  if (!item) return res.status(404).json({ error: 'Football video not found.' });
+  res.json({ item });
+});
+app.delete('/api/admin/football/videos/:id', requireAuth, requireRoles('admin'), async (req, res) => {
+  if (!mongoose.isValidObjectId(req.params.id)) return res.status(400).json({ error: 'Invalid football video ID.' });
+  const item = await FootballVideo.findByIdAndDelete(req.params.id);
+  if (!item) return res.status(404).json({ error: 'Football video not found.' });
+  res.status(204).end();
 });
 
 app.get('/api/health', (_req, res) => res.json({ ok: true, service: 'CAT CPN TV API', database: mongoose.connection.readyState === 1 ? 'connected' : 'disconnected' }));
