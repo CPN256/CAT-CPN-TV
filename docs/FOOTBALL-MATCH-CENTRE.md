@@ -30,3 +30,17 @@ The free fixtures adapter intentionally returns both as null. It does not scrape
 A future licensed provider adapter should implement a server-side contract that maps a provider authorized event identifier to a match ID and returns only the playback URL, embed URL, or player configuration explicitly supplied for website embedding under the station licence. Keep provider credentials on the server. Store the licence territory, allowed domains, expiry, and competition scope with each feed configuration. If embedding is not permitted, show the official broadcaster link instead.
 
 The front-end match cards should remain provider-neutral so a licensed video provider can be added later without replacing the fixtures provider.
+
+## On-site live streams and match highlights
+
+CAT CPN TV now has a public highlights feed at GET /api/football/highlights and protected staff endpoints:
+- GET /api/admin/football/videos
+- POST /api/admin/football/videos
+- PATCH /api/admin/football/videos/:id
+- DELETE /api/admin/football/videos/:id (admin only)
+
+The admin dashboard includes a Football videos panel for adding live streams linked to a football-data match ID and match highlights. Every video record requires an explicit rights-confirmation field and an HTTPS embed URL. The backend rejects YouTube hosts and rejects any video host not listed in FOOTBALL_VIDEO_ALLOWED_HOSTS.
+
+Set FOOTBALL_VIDEO_ALLOWED_HOSTS only to exact provider hostnames that have been approved in writing for CAT CPN TV website embedding. This allowlist is a technical safeguard, not a licence. Do not add FIFA+, DAZN, or any other platform domain unless its rights-holder has explicitly authorised embedding. A published highlight appears in the on-site Match highlights section; a published live record is attached to the corresponding match card. Records remain drafts until deliberately published.
+
+The feed is not automatically populated by FIFA or DAZN. No video rights, provider feed, or permission are included with the fixtures API. The page shows an empty state until CAT CPN TV receives an authorised partner feed and staff publish it.
