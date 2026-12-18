@@ -1077,3 +1077,30 @@ footer>a:last-child{color:#A8DCC0}
 
 /* Followed episodes / personal watchlist */
 .followed-episode-toolbar{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin:0 0 20px;padding:14px 16px;border:1px solid rgba(168,203,181,.2);background:linear-gradient(110deg,rgba(20,83,45,.22),rgba(18,19,23,.9));border-radius:7px}.followed-episode-toolbar p{margin:0;color:#aeb9b1;font-size:12px}.followed-episode-tabs{display:flex;gap:8px;flex-wrap:wrap}.followed-episode-tabs button,.episode-follow-button{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:1px solid rgba(168,203,181,.3);border-radius:5px;background:#171a1a;color:#dce9e0;padding:9px 12px;font-size:12px;font-weight:700;cursor:pointer}.followed-episode-tabs button.active,.episode-follow-button.is-following{background:#19452e;border-color:#70ad85;color:#e8fff0}.episode-follow-button{margin:0 16px 10px}.episode-follow-button:hover,.followed-episode-tabs button:hover{border-color:#a8cbb5}@media(max-width:600px){.followed-episode-toolbar{align-items:flex-start}.followed-episode-toolbar p{line-height:1.5}.followed-episode-tabs{width:100%}.followed-episode-tabs button{flex:1}}
+
+
+/* Homepage short-video shelf and responsive vertical player */
+.short-videos-section{padding:42px 8%;background:linear-gradient(135deg,#0d1712,#101216);border-top:1px solid rgba(168,203,181,.18);border-bottom:1px solid rgba(168,203,181,.18)}
+.short-videos-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;margin-bottom:20px}
+.short-videos-heading p{margin:8px 0 0;color:#aeb9b1;font-size:13px}
+.short-videos-count{color:#a8cbb5;font-size:12px;font-weight:700;white-space:nowrap}
+.short-videos-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:16px}
+.short-video-card{min-width:0;overflow:hidden;border:1px solid rgba(168,203,181,.2);border-radius:8px;background:#151a17}
+.short-video-thumb{position:relative;display:block;width:100%;aspect-ratio:9/16;padding:0;border:0;background:#202923;cursor:pointer;overflow:hidden}
+.short-video-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.short-video-placeholder{height:100%;display:grid;place-content:center;justify-items:center;gap:10px;color:#a8cbb5}
+.short-video-play{position:absolute;inset:0;display:grid;place-items:center;background:linear-gradient(transparent 45%,#0007)}
+.short-video-play span{display:grid;place-items:center;width:48px;height:48px;border-radius:50%;background:#a8cbb5;color:#102017}
+.short-video-copy{padding:11px}
+.short-video-copy small{color:#a8cbb5;font-size:10px;text-transform:uppercase;letter-spacing:.08em}
+.short-video-copy h3{margin:6px 0 0;color:#f2f5f2;font-size:13px;line-height:1.4}
+.short-videos-empty{padding:22px;border:1px dashed rgba(168,203,181,.25);border-radius:8px;color:#aeb9b1;font-size:13px}
+.short-video-player-backdrop{position:fixed;inset:0;z-index:1100;display:grid;place-items:center;padding:16px;background:#000d}
+.short-video-player-dialog{width:min(100%,520px);max-height:94vh;overflow:auto;padding:14px;border:1px solid #43554a;border-radius:12px;background:#101713;color:#f4f7f4}
+.short-video-player-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:12px}
+.short-video-player-head h3{margin:4px 0 0;font-size:18px}
+.short-video-player-head button{border:0;border-radius:6px;padding:8px;background:#26352c;color:#fff;cursor:pointer}
+.short-video-player-frame{width:min(100%,360px);margin:0 auto;aspect-ratio:9/16;background:#000;border-radius:8px;overflow:hidden}
+.short-video-player-frame iframe,.short-video-player-frame video{display:block;width:100%;height:100%;border:0;object-fit:contain;background:#000}
+.short-video-player-description{color:#c4d0c8;font-size:13px;line-height:1.6}
+@media(max-width:760px){.short-videos-section{padding:36px 6%}.short-videos-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.short-videos-heading{align-items:flex-start;flex-direction:column}.short-video-player-dialog{width:min(100%,430px)}}
