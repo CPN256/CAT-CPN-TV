@@ -276,6 +276,10 @@ export default function App() {
             <div className="contact-actions contact-icon-links">
               <a className="contact-icon-link" href="https://wa.me/256750713834" target="_blank" rel="noreferrer" aria-label="WhatsApp CAT CPN TV"><img src="https://cdn.simpleicons.org/whatsapp/25D366" alt="" /><span>WhatsApp</span></a>
               <a className="contact-icon-link" href="https://www.youtube.com/@cat-cpntv" target="_blank" rel="noreferrer" aria-label="CAT CPN TV on YouTube"><img src="https://cdn.simpleicons.org/youtube/FF0033" alt="" /><span>YouTube</span></a>
+              <a className="contact-icon-link" href="https://www.tiktok.com/@catphoenix3" target="_blank" rel="noreferrer" aria-label="CAT CPN on TikTok"><img src="https://cdn.simpleicons.org/tiktok/FFFFFF" alt="" /><span>TikTok</span></a>
+              <a className="contact-icon-link" href="https://www.facebook.com/l/6lp1kJRRR" target="_blank" rel="noreferrer" aria-label="CAT CPN on Facebook"><img src="https://cdn.simpleicons.org/facebook/1877F2" alt="" /><span>Facebook</span></a>
+              <a className="contact-icon-link" href="https://www.instagram.com/catphoenix3/" target="_blank" rel="noreferrer" aria-label="CAT CPN on Instagram"><img src="https://cdn.simpleicons.org/instagram/E4405F" alt="" /><span>Instagram</span></a>
+              <a className="contact-icon-link" href="https://t.me/Catcpn3" target="_blank" rel="noreferrer" aria-label="CAT CPN on Telegram"><img src="https://cdn.simpleicons.org/telegram/26A5E4" alt="" /><span>Telegram</span></a>
             </div>
           </div>
           <div className="contact-side">
