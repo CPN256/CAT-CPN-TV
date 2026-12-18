@@ -1036,3 +1036,17 @@ footer>a:last-child{color:#A8DCC0}
 .live-info{padding:24px}
 .live-info h3{margin-bottom:0}
 .live-label{letter-spacing:.16em}
+
+
+/* Category-led Worth to Watch stories and compact contact icon links */
+.worth-watch-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.worth-watch-card .worth-watch-summary{display:-webkit-box!important;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin:9px 0 12px;color:#aab7c9;font-size:12px;line-height:1.55}
+.worth-watch-card details{margin-top:10px}
+.worth-watch-card details summary{display:inline-flex;align-items:center;cursor:pointer;color:#a8cbb5;font-size:12px;font-weight:700}
+.worth-watch-card .public-news-content{margin-top:10px;color:#c1cad8;font-size:13px;line-height:1.7;white-space:pre-wrap}
+.contact-icon-links{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:18px}
+.contact-icon-link{display:inline-flex;align-items:center;gap:7px;padding:8px 11px;border:1px solid rgba(168,203,181,.35);border-radius:6px;color:#dce9e0;font-size:11px;font-weight:600;transition:background .2s,border-color .2s}
+.contact-icon-link:hover{background:rgba(20,83,45,.28);border-color:#a8cbb5}
+.contact-icon-link img{display:block;width:17px;height:17px;object-fit:contain}
+@media(max-width:760px){.worth-watch-grid{grid-template-columns:1fr}.worth-watch-card .public-news-image{height:190px}}
+@media(min-width:761px) and (max-width:1100px){.worth-watch-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
