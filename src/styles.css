@@ -1074,3 +1074,6 @@ footer>a:last-child{color:#A8DCC0}
  .nav-more-menu a{padding:11px 9px;font-size:12px}
  .watch-button{white-space:nowrap}
 }
+
+/* Followed episodes / personal watchlist */
+.followed-episode-toolbar{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin:0 0 20px;padding:14px 16px;border:1px solid rgba(168,203,181,.2);background:linear-gradient(110deg,rgba(20,83,45,.22),rgba(18,19,23,.9));border-radius:7px}.followed-episode-toolbar p{margin:0;color:#aeb9b1;font-size:12px}.followed-episode-tabs{display:flex;gap:8px;flex-wrap:wrap}.followed-episode-tabs button,.episode-follow-button{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:1px solid rgba(168,203,181,.3);border-radius:5px;background:#171a1a;color:#dce9e0;padding:9px 12px;font-size:12px;font-weight:700;cursor:pointer}.followed-episode-tabs button.active,.episode-follow-button.is-following{background:#19452e;border-color:#70ad85;color:#e8fff0}.episode-follow-button{margin:0 16px 10px}.episode-follow-button:hover,.followed-episode-tabs button:hover{border-color:#a8cbb5}@media(max-width:600px){.followed-episode-toolbar{align-items:flex-start}.followed-episode-toolbar p{line-height:1.5}.followed-episode-tabs{width:100%}.followed-episode-tabs button{flex:1}}
