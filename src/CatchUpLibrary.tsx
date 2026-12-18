@@ -84,7 +84,7 @@ export default function CatchUpLibrary() {
       .then((data: { items?: Recording[] }) => {
         if (!active) return;
         const valid = Array.isArray(data.items)
-          ? data.items.filter(item => item && item.title && publicHttpsUrl(item.videoUrl))
+          ? data.items.filter(item => item && item.title && (item as Recording & { contentType?: string }).contentType !== 'short' && publicHttpsUrl(item.videoUrl))
           : [];
         setRecordings(valid);
         setError('');
@@ -127,8 +127,8 @@ export default function CatchUpLibrary() {
     <div className="section-heading catchup-heading">
       <div>
         <div className="eyebrow"><span className="eyebrow-line"/> WATCH WHEN YOU WANT</div>
-        <h2>Catch-up <em>TV</em></h2>
-        <p className="catchup-intro">Missed a programme? Explore published CAT CPN TV recordings and watch on your time.</p>
+        <h2>Watch Videos & <em>Catch-up TV</em></h2>
+        <p className="catchup-intro">Watch full programmes, recorded episodes, movies and documentaries here. Choose a video to play it on this page.</p>
       </div>
       <span className="catchup-count"><Film size={16}/> {recordings.length} episodes · {followed.length} followed</span>
     </div>
