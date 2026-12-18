@@ -20,15 +20,26 @@ const API = (import.meta as ImportMeta & { env?: { VITE_API_URL?: string } }).en
 function youtubeEmbedUrl(value?: string) {
   if (!value) return undefined;
   try {
-    const url = new URL(value);
+    const url = new URL(value.trim());
     if (url.protocol !== 'https:') return undefined;
-    const host = url.hostname.toLowerCase();
+    const host = url.hostname.toLowerCase().replace(/^www\\./, '');
+    const allowedHosts = ['youtube.com', 'm.youtube.com', 'music.youtube.com', 'youtube-nocookie.com', 'youtu.be'];
+    if (!allowedHosts.includes(host)) return undefined;
     let videoId = '';
     if (host === 'youtu.be') videoId = url.pathname.split('/').filter(Boolean)[0] || '';
-    else if (['youtube.com', 'www.youtube.com', 'm.youtube.com', 'youtube-nocookie.com', 'www.youtube-nocookie.com'].includes(host)) {
-      videoId = url.searchParams.get('v') || url.pathname.match(/^\/(?:embed|live|shorts)\/([\w-]{11})/)?.[1] || '';
+    else {
+      videoId = url.searchParams.get('v') || url.pathname.match(/^\\/(?:embed|live|shorts|v)\\/([\\w-]{11})(?:\\b|\\/|$)/)?.[1] || '';
     }
-    return /^[\w-]{11}$/.test(videoId) ? `https://www.youtube-nocookie.com/embed/${videoId}?playsinline=1` : undefined;
+    const listId = url.searchParams.get('list') || '';
+    if (/^[\\w-]{11}$/.test(videoId)) {
+      const params = new URLSearchParams({ autoplay: '1', playsinline: '1' });
+      if (listId) params.set('list', listId);
+      return `https://www.youtube-nocookie.com/embed/${videoId}?${params.toString()}`;
+    }
+    if (listId && /^[\\w-]+$/.test(listId)) {
+      return `https://www.youtube-nocookie.com/embed/videoseries?list=${encodeURIComponent(listId)}`;
+    }
+    return undefined;
   } catch { return undefined; }
 }
 const SCHEDULE_TIME_ZONE = 'Africa/Kampala';
@@ -178,7 +189,7 @@ export default function Admin() {
         if (parsedPlaybackUrl.protocol !== 'https:') throw new Error('The public playback link must use HTTPS.');
         const host = parsedPlaybackUrl.hostname.toLowerCase();
         if (['youtube.com', 'www.youtube.com', 'm.youtube.com', 'youtu.be', 'youtube-nocookie.com', 'www.youtube-nocookie.com'].includes(host) && !youtubeEmbedUrl(playbackUrl)) {
-          throw new Error('That YouTube link does not contain a valid video ID. Paste the public watch or live link from YouTube.');
+          throw new Error('That YouTube link is not a supported public video or playlist link. Paste a YouTube watch, live, Shorts, youtu.be, embed or playlist URL.');
         }
       }
       const tiktokUrl = liveSettings.tiktokUrl.trim();
@@ -303,7 +314,7 @@ export default function Admin() {
             <div className="platform-setup-card youtube-setup-card">
               <div className="platform-setup-heading"><span className="platform-mark youtube-mark">▶</span><div><span className="muted-label">WEBSITE PLAYER</span><h3>CAT CPN TV live player</h3><p>The broadcast appears inside this website, not in a separate app.</p></div><span className={liveSettings.status === 'live' ? 'admin-status published' : 'admin-status draft'}>{liveSettings.status === 'live' ? 'LIVE' : 'OFFLINE'}</span></div>
               <div className="platform-quick-links"><a className="admin-outline-button" href="https://www.youtube.com/@cat-cpntv" target="_blank" rel="noreferrer">Open CAT CPN TV channel</a><a className="admin-outline-button" href="https://studio.youtube.com/" target="_blank" rel="noreferrer">Open YouTube Studio</a></div>
-              <label>Public player URL (YouTube watch/LIVE or HLS)<input type="url" inputMode="url" placeholder="YouTube URL or https://your-stream.example/live/index.m3u8" value={liveSettings.playbackUrl} onChange={e => setLiveSettings({ ...liveSettings, playbackUrl: e.target.value })}/></label>
+              <label>YouTube video, LIVE, Shorts, youtu.be or playlist link<input type="url" inputMode="url" placeholder="Paste any supported YouTube video or playlist link" value={liveSettings.playbackUrl} onChange={e => setLiveSettings({ ...liveSettings, playbackUrl: e.target.value })}/></label>
               <p><strong>YouTube is the current main broadcast service.</strong> Paste its public watch or LIVE link to show the stream inside CAT CPN TV. The HLS option is reserved for a future professional video provider when the station has funding. Never paste a stream key, private ingest URL, password or API token.</p>
               <div className="platform-status-note"><b>Website status:</b> {liveSettings.status === 'live' ? 'The public website player is set to show the configured stream.' : 'The public player stays on standby.'} Test that it plays before switching to LIVE.</div>
             </div>
