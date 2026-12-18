@@ -1050,3 +1050,27 @@ footer>a:last-child{color:#A8DCC0}
 .contact-icon-link img{display:block;width:17px;height:17px;object-fit:contain}
 @media(max-width:760px){.worth-watch-grid{grid-template-columns:1fr}.worth-watch-card .public-news-image{height:190px}}
 @media(min-width:761px) and (max-width:1100px){.worth-watch-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+
+/* Compact public navigation */
+.nav{align-items:center;gap:clamp(14px,1.8vw,25px);flex-wrap:nowrap}
+.nav-more{position:relative}
+.nav-more>summary{display:flex;align-items:center;gap:5px;list-style:none;cursor:pointer;white-space:nowrap;color:inherit}
+.nav-more>summary::-webkit-details-marker{display:none}
+.nav-more[open]>summary svg{transform:rotate(90deg)}
+.nav-more-menu{position:absolute;top:calc(100% + 15px);right:0;z-index:60;display:grid;grid-template-columns:repeat(2,minmax(145px,1fr));gap:2px;min-width:330px;max-height:min(65vh,460px);overflow:auto;padding:9px;background:#101a18;border:1px solid rgba(168,203,181,.24);border-radius:8px;box-shadow:0 18px 45px #0009}
+.nav-more-menu a{padding:10px 12px;border-radius:5px;white-space:normal;font-size:12px;color:#dce8df}
+.nav-more-menu a:hover{background:#1b3c2d;color:#fff}
+@media(max-width:900px){.nav{gap:12px}.nav>a{font-size:10px}}
+@media(max-width:760px){
+ .topbar{position:sticky;top:0}
+ .menu-toggle{display:grid;place-items:center;width:40px;height:40px;margin-left:auto;margin-right:10px;border:1px solid rgba(168,203,181,.24);border-radius:6px;color:#dce8df;cursor:pointer}
+ .nav{display:none;position:absolute;top:100%;left:0;right:0;align-items:stretch;flex-direction:column;gap:0;padding:10px 5% 16px;background:#101a18;border-top:1px solid rgba(168,203,181,.2);box-shadow:0 18px 30px #0008;max-height:calc(100vh - 70px);overflow-y:auto}
+ .nav.open{display:flex}
+ .nav>a,.nav-more>summary{padding:13px 10px;border-bottom:1px solid rgba(255,255,255,.07);font-size:13px}
+ .nav-more{width:100%}
+ .nav-more>summary{justify-content:space-between}
+ .nav-more-menu{position:static;display:grid;grid-template-columns:1fr 1fr;min-width:0;max-height:none;overflow:visible;margin:5px 0 8px;padding:6px;background:#0b1410;border:1px solid rgba(168,203,181,.16);box-shadow:none}
+ .nav-more-menu a{padding:11px 9px;font-size:12px}
+ .watch-button{white-space:nowrap}
+}
