@@ -48,15 +48,26 @@ function safeMediaUrl(value?: string) {
 function youtubeEmbedUrl(value?: string) {
   if (!value) return undefined;
   try {
-    const url = new URL(value);
+    const url = new URL(value.trim());
     if (url.protocol !== 'https:') return undefined;
-    const host = url.hostname.toLowerCase();
+    const host = url.hostname.toLowerCase().replace(/^www\\./, '');
+    const allowedHosts = ['youtube.com', 'm.youtube.com', 'music.youtube.com', 'youtube-nocookie.com', 'youtu.be'];
+    if (!allowedHosts.includes(host)) return undefined;
     let videoId = '';
     if (host === 'youtu.be') videoId = url.pathname.split('/').filter(Boolean)[0] || '';
-    else if (['youtube.com', 'www.youtube.com', 'm.youtube.com', 'youtube-nocookie.com', 'www.youtube-nocookie.com'].includes(host)) {
-      videoId = url.searchParams.get('v') || url.pathname.match(/^\/(?:embed|live|shorts)\/([\w-]{11})/)?.[1] || '';
+    else {
+      videoId = url.searchParams.get('v') || url.pathname.match(/^\\/(?:embed|live|shorts|v)\\/([\\w-]{11})(?:\\b|\\/|$)/)?.[1] || '';
     }
-    return /^[\w-]{11}$/.test(videoId) ? `https://www.youtube-nocookie.com/embed/${videoId}?autoplay=1&playsinline=1` : undefined;
+    const listId = url.searchParams.get('list') || '';
+    if (/^[\\w-]{11}$/.test(videoId)) {
+      const params = new URLSearchParams({ autoplay: '1', playsinline: '1' });
+      if (listId) params.set('list', listId);
+      return `https://www.youtube-nocookie.com/embed/${videoId}?${params.toString()}`;
+    }
+    if (listId && /^[\\w-]+$/.test(listId)) {
+      return `https://www.youtube-nocookie.com/embed/videoseries?list=${encodeURIComponent(listId)}`;
+    }
+    return undefined;
   } catch { return undefined; }
 }
 function isTikTokLiveUrl(value?: string) {
