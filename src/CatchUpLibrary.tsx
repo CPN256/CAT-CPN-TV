@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Search, Play, X, Film, Clock3 } from 'lucide-react';
+import { Search, Play, X, Film, Clock3, Bookmark, BookmarkCheck } from 'lucide-react';
 import Hls from 'hls.js';
 
 type Recording = {
@@ -55,6 +55,23 @@ export default function CatchUpLibrary() {
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState('ALL');
   const [selected, setSelected] = useState<Recording | null>(null);
+  const [followed, setFollowed] = useState<string[]>([]);
+  const [showFollowedOnly, setShowFollowedOnly] = useState(false);
+  const recordingKey = (item: Recording) => item._id || item.videoUrl || item.title;
+  useEffect(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem('catcpn-followed-episodes') || '[]');
+      if (Array.isArray(saved)) setFollowed(saved.filter((value): value is string => typeof value === 'string'));
+    } catch { setFollowed([]); }
+  }, []);
+  const toggleFollow = (item: Recording) => {
+    const key = recordingKey(item);
+    setFollowed(current => {
+      const next = current.includes(key) ? current.filter(value => value !== key) : [...current, key];
+      try { localStorage.setItem('catcpn-followed-episodes', JSON.stringify(next)); } catch { /* Storage may be unavailable. */ }
+      return next;
+    });
+  };
   const videoRef = useRef<HTMLVideoElement>(null);
 
   useEffect(() => {
@@ -101,9 +118,10 @@ export default function CatchUpLibrary() {
 
   const categories = useMemo(() => ['ALL', ...Array.from(new Set(recordings.map(item => item.category.trim()).filter(Boolean))).sort()], [recordings]);
   const filtered = useMemo(() => recordings.filter(item =>
+    (!showFollowedOnly || followed.includes(recordingKey(item))) &&
     (category === 'ALL' || item.category === category) &&
     (item.title + ' ' + item.category + ' ' + (item.description || '')).toLowerCase().includes(query.trim().toLowerCase())
-  ), [recordings, category, query]);
+  ), [recordings, category, query, showFollowedOnly, followed]);
 
   return <section className="catchup-section section" id="catch-up">
     <div className="section-heading catchup-heading">
@@ -112,9 +130,16 @@ export default function CatchUpLibrary() {
         <h2>Catch-up <em>TV</em></h2>
         <p className="catchup-intro">Missed a programme? Explore published CAT CPN TV recordings and watch on your time.</p>
       </div>
-      <span className="catchup-count"><Film size={16}/> {recordings.length} {recordings.length === 1 ? 'recording' : 'recordings'}</span>
+      <span className="catchup-count"><Film size={16}/> {recordings.length} episodes · {followed.length} followed</span>
     </div>
 
+    <div className="followed-episode-toolbar">
+      <div className="followed-episode-tabs">
+        <button type="button" className={!showFollowedOnly ? 'active' : ''} onClick={() => setShowFollowedOnly(false)}>All episodes</button>
+        <button type="button" className={showFollowedOnly ? 'active' : ''} onClick={() => setShowFollowedOnly(true)}><BookmarkCheck size={14}/> My followed episodes ({followed.length})</button>
+      </div>
+      <p>Follow an episode to save it here and find it easily next time.</p>
+    </div>
     <div className="catchup-tools">
       <label className="catchup-search"><Search size={17}/><input aria-label="Search recordings" value={query} onChange={event => setQuery(event.target.value)} placeholder="Search programmes, topics or categories"/></label>
       <div className="catchup-filters" aria-label="Filter recordings by category">
@@ -132,6 +157,7 @@ export default function CatchUpLibrary() {
             <span className="catchup-watch-label">WATCH</span>
           </button>
           <div className="catchup-card-copy">
+            <button type="button" className={followed.includes(recordingKey(item)) ? 'episode-follow-button is-following' : 'episode-follow-button'} onClick={() => toggleFollow(item)} aria-pressed={followed.includes(recordingKey(item))}><Bookmark size={14} fill={followed.includes(recordingKey(item)) ? 'currentColor' : 'none'}/>{followed.includes(recordingKey(item)) ? 'Following' : 'Follow episode'}</button>
             <div className="catchup-card-meta"><span>{item.category}</span>{publishedDate(item.publishedAt || item.scheduledAt) && <small><Clock3 size={12}/>{publishedDate(item.publishedAt || item.scheduledAt)}</small>}</div>
             <h3>{item.title}</h3>
             {item.description && <p>{item.description}</p>}
@@ -139,7 +165,7 @@ export default function CatchUpLibrary() {
           </div>
         </article>)}
       </div>
-      : <div className="catchup-state"><Film size={25}/><b>{recordings.length ? 'No matching programmes' : 'The library is getting ready'}</b><span>{recordings.length ? 'Try another search or category.' : 'Recorded programmes will appear here after the station publishes them.'}</span></div>
+      : <div className="catchup-state"><Film size={25}/><b>{showFollowedOnly ? 'No followed episodes yet' : recordings.length ? 'No matching programmes' : 'The library is getting ready'}</b><span>{showFollowedOnly ? 'Choose All episodes and tap Follow episode on anything you want to save.' : recordings.length ? 'Try another search or category.' : 'Recorded programmes will appear here after the station publishes them.'}</span></div>
     }
 
     {selected && <div className="catchup-player-backdrop" role="presentation" onMouseDown={event => { if (event.target === event.currentTarget) setSelected(null); }}>
