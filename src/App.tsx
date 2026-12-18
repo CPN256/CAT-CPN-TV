@@ -20,6 +20,7 @@ import EntertainmentDesk from './EntertainmentDesk';
 import LegalPages from './LegalPages';
 import EditorialSections from './EditorialSections';
 import CatchUpLibrary from './CatchUpLibrary';
+import ShortVideos from './ShortVideos';
 import ThemeToggle from './ThemeToggle';
 import EmbedPlayer from './EmbedPlayer';
 import { Play, Radio, Menu, Search, Clock3, Globe2, Tv2, ChevronRight, X, Film, Newspaper, Trophy, GraduationCap, Music2 } from 'lucide-react';
@@ -265,6 +266,8 @@ export default function App() {
         <a href="#live" onClick={() => setMenuOpen(false)}>Live TV</a>
         <a href="#news" onClick={() => setMenuOpen(false)}>News</a>
         <a href="#shows" onClick={() => setMenuOpen(false)}>Shows</a>
+        <a href="#short-videos" onClick={() => setMenuOpen(false)}>Short Videos</a>
+        <a href="#catch-up" onClick={() => setMenuOpen(false)}>Watch Videos</a>
         <a href="#catch-up" onClick={() => setMenuOpen(false)}>My Episodes</a>
         <a href="#schedule" onClick={() => setMenuOpen(false)}>Schedule</a>
         <details className="nav-more"><summary>More <ChevronRight size={13}/></summary><div className="nav-more-menu">
@@ -277,7 +280,8 @@ export default function App() {
       <section className="live-section section" id="live"><div className="section-heading"><div><div className="eyebrow"><span className="eyebrow-line"/> THE BROADCAST</div><h2>Live on <em>CAT CPN TV</em></h2></div><span className="status-pill"><i/> {anyPlatformLive ? 'ONLINE' : 'OFFLINE'}</span></div>
         <div className="live-panel">{live.status === 'live' && youtubeEmbedUrl(live.playbackUrl) ? <div className="live-player-wrap"><iframe src={youtubeEmbedUrl(live.playbackUrl)} title="CAT CPN TV live broadcast" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerPolicy="strict-origin-when-cross-origin" allowFullScreen style={{ width: '100%', aspectRatio: '16 / 9', border: 0, display: 'block' }} /></div> : live.status === 'live' && live.playbackUrl ? <div className="live-player-wrap"><video ref={livePlayerRef} controls playsInline autoPlay aria-label="CAT CPN TV live broadcast">Your browser does not support live video playback.</video></div> : <div className="live-visual"><div className="live-logo">CAT CPN <b>TV</b></div><div className="live-play"><Radio size={30}/></div><span className="live-label">{live.status === 'live' ? 'ONLINE' : 'OFFLINE'}</span></div>}<div className="live-info"><span className="muted-label">{live.status === 'live' ? 'ONLINE' : 'OFFLINE'}</span><h3>{live.status === 'live' ? live.title : 'OFFLINE'}</h3></div></div>
       </section>
-    <section className="trending-bar" aria-label="Trending stories">
+    <ShortVideos />
+      <section className="trending-bar" aria-label="Trending stories">
       <span className="trending-label"><i /> TRENDING STORIES · UGANDA & WORLD</span>
       <div className="trending-track">{trendingItems.length ? trendingItems.map(article => <a href="#news" key={article._id} title={article.title}>{article.title}</a>) : <span className="trending-placeholder">Latest stories</span>}</div>
       <a className="trending-all" href="#news">ALL NEWS <ChevronRight size={14}/></a>
