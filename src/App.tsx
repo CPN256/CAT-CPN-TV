@@ -22,7 +22,6 @@ import EditorialSections from './EditorialSections';
 import CatchUpLibrary from './CatchUpLibrary';
 import ThemeToggle from './ThemeToggle';
 import EmbedPlayer from './EmbedPlayer';
-import CatchUpLibrary from './CatchUpLibrary';
 import { Play, Radio, Menu, Search, Clock3, Globe2, Tv2, ChevronRight, X, Film, Newspaper, Trophy, GraduationCap, Music2 } from 'lucide-react';
 import Hls from 'hls.js';
 
