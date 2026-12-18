@@ -86,7 +86,7 @@ const newsSchema = z.object({
 });
 const programmeSchema = z.object({
   title: z.string().trim().min(2).max(120),
-  contentType: z.enum(['programme', 'movie', 'documentary']).default('programme'),
+  contentType: z.enum(['programme', 'movie', 'documentary', 'short']).default('programme'),
   category: z.enum(['News', 'Culture', 'Sports', 'Entertainment', 'Education', 'Other']),
   description: z.string().trim().max(1000).default(''),
   seriesTitle: z.string().trim().max(120).default(''),
