@@ -24,7 +24,7 @@ import ShortVideos from './ShortVideos';
 import ThemeToggle from './ThemeToggle';
 import EmbedPlayer from './EmbedPlayer';
 import { Play, Radio, Menu, Search, Clock3, Globe2, Tv2, ChevronRight, X, Film, Newspaper, Trophy, GraduationCap, Music2 } from 'lucide-react';
-import Hls from 'hls.js';
+import UniversalVideoPlayer from './UniversalVideoPlayer';
 
 type Programme = { _id?: string; title: string; contentType?: 'programme' | 'movie' | 'documentary'; category: string; description?: string; scheduledAt?: string | null; videoUrl?: string; thumbnailUrl?: string };
 type ScheduleProgramme = { title: string; category: string; scheduledAt: string };
@@ -47,33 +47,7 @@ function safeMediaUrl(value?: string) {
     return undefined;
   }
 }
-function youtubeEmbedUrl(value?: string) {
-  if (!value) return undefined;
-  try {
-    const url = new URL(value.trim());
-    if (url.protocol !== 'https:') return undefined;
-    const host = url.hostname.toLowerCase().startsWith('www.') ? url.hostname.toLowerCase().slice(4) : url.hostname.toLowerCase();
-    const allowedHosts = ['youtube.com', 'm.youtube.com', 'music.youtube.com', 'youtube-nocookie.com', 'youtu.be'];
-    if (!allowedHosts.includes(host)) return undefined;
-    const segments = url.pathname.split('/').filter(Boolean);
-    let videoId = host === 'youtu.be' ? (segments[0] || '') : (url.searchParams.get('v') || '');
-    if (!videoId && ['embed', 'live', 'shorts', 'v'].includes(segments[0] || '')) videoId = segments[1] || '';
-    const validVideoId = /^[A-Za-z0-9_-]{11}$/.test(videoId);
-    const listId = url.searchParams.get('list') || '';
-    if (validVideoId) {
-      const params = new URLSearchParams({ autoplay: '1', playsinline: '1' });
-      if (listId) params.set('list', listId);
-      return `https://www.youtube-nocookie.com/embed/${videoId}?${params.toString()}`;
-    }
-    if (listId && /^[A-Za-z0-9_-]+$/.test(listId)) {
-      return `https://www.youtube-nocookie.com/embed/videoseries?list=${encodeURIComponent(listId)}`;
-    }
-    return undefined;
-  } catch {
-    return undefined;
-  }
-}
-function isTikTokLiveUrl(value?: string) {
+(value?: string) {
   if (!value) return false;
   try {
     const url = new URL(value);
@@ -138,9 +112,7 @@ export default function App() {
   const [schedule, setSchedule] = useState<ScheduleProgramme[]>([]);
   const [news, setNews] = useState<NewsArticle[]>([]);
   const [live, setLive] = useState<LiveChannel>({ status: 'offline', title: 'CAT CPN TV Live', description: 'Our website is available. Live programmes appear here when a broadcast begins.', playbackUrl: '', tiktokStatus: 'offline', tiktokUrl: '' });
-  const livePlayerRef = useRef<HTMLVideoElement>(null);
   const [selectedProgramme, setSelectedProgramme] = useState<DisplayProgramme | null>(null);
-  const playerRef = useRef<HTMLVideoElement>(null);
 
   useEffect(() => {
     let active = true;
@@ -210,20 +182,7 @@ export default function App() {
     return () => { active = false; };
   }, []);
 
-  useEffect(() => {
-    const video = livePlayerRef.current;
-    const source = live.status === 'live' ? live.playbackUrl : '';
-    if (!video || !source) return;
-    let hls: Hls | undefined;
-    if (source.includes('.m3u8') && Hls.isSupported()) {
-      hls = new Hls();
-      hls.loadSource(source);
-      hls.attachMedia(video);
-    } else {
-      video.src = source;
-    }
-    return () => { hls?.destroy(); video.pause(); video.removeAttribute('src'); video.load(); };
-  }, [live.status, live.playbackUrl]);
+
 
   const categories = ['ALL', ...Array.from(new Set(news.map(article => article.category.trim()).filter(Boolean))).sort()];
   const anyPlatformLive = live.status === 'live';
@@ -235,26 +194,7 @@ export default function App() {
     if (selectedProgramme?._id) trackView('programme', selectedProgramme._id, selectedProgramme.title);
   }, [selectedProgramme]);
 
-  useEffect(() => {
-    const video = playerRef.current;
-    const source = selectedProgramme?.videoUrl;
-    // YouTube watch/live links must be rendered in an iframe, not as a <video> file.
-    if (!video || !source || youtubeEmbedUrl(source)) return;
-    let hls: Hls | undefined;
-    if (source.includes('.m3u8') && Hls.isSupported()) {
-      hls = new Hls();
-      hls.loadSource(source);
-      hls.attachMedia(video);
-    } else {
-      video.src = source;
-    }
-    return () => {
-      hls?.destroy();
-      video.pause();
-      video.removeAttribute('src');
-      video.load();
-    };
-  }, [selectedProgramme]);
+
 
 
   const trendingItems = news.slice(0, 5);
@@ -279,7 +219,7 @@ export default function App() {
     </header>
     <main>
       <section className="live-section section" id="live"><div className="section-heading"><div><div className="eyebrow"><span className="eyebrow-line"/> THE BROADCAST</div><h2>Live on <em>CAT CPN TV</em></h2></div><span className="status-pill"><i/> {anyPlatformLive ? 'ON AIR' : 'OFF AIR'}</span></div>
-        <div className="live-panel">{live.status === 'live' && youtubeEmbedUrl(live.playbackUrl) ? <div className="live-player-wrap"><iframe src={youtubeEmbedUrl(live.playbackUrl)} title="CAT CPN TV live broadcast" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerPolicy="strict-origin-when-cross-origin" allowFullScreen style={{ width: '100%', aspectRatio: '16 / 9', border: 0, display: 'block' }} /></div> : live.status === 'live' && live.playbackUrl ? <div className="live-player-wrap"><video ref={livePlayerRef} controls playsInline autoPlay aria-label="CAT CPN TV live broadcast">Your browser does not support live video playback.</video></div> : <div className="live-visual"><div className="live-logo">CAT CPN <b>TV</b></div><div className="live-play"><Radio size={30}/></div><span className="live-label">{live.status === 'live' ? 'ON AIR' : 'OFF AIR'}</span></div>}<div className="live-info"><span className="muted-label">{live.status === 'live' ? 'LIVE BROADCAST' : 'CAT CPN TV · WEBSITE ONLINE'}</span><h3>{live.status === 'live' ? live.title : 'We’re between broadcasts'}</h3>{live.status !== 'live' && <p>Our website is open. Watch recorded programmes, the latest newsroom stories and short videos while you wait for our next live transmission.</p>}</div></div>
+        <div className="live-panel">{live.status === 'live' && live.playbackUrl ? <div className="live-player-wrap"><UniversalVideoPlayer url={live.playbackUrl} title="CAT CPN TV live broadcast" autoPlay /></div> : <div className="live-visual"><div className="live-logo">CAT CPN <b>TV</b></div><div className="live-play"><Radio size={30}/></div><span className="live-label">{live.status === 'live' ? 'ON AIR' : 'OFF AIR'}</span></div>}<div className="live-info"><span className="muted-label">{live.status === 'live' ? 'LIVE BROADCAST' : 'CAT CPN TV · WEBSITE ONLINE'}</span><h3>{live.status === 'live' ? live.title : 'We’re between broadcasts'}</h3>{live.status !== 'live' && <p>Our website is open. Watch recorded programmes, the latest newsroom stories and short videos while you wait for our next live transmission.</p>}</div></div>
       </section>
     <ShortVideos />
       <section className="trending-bar" aria-label="Trending stories">
@@ -317,7 +257,7 @@ export default function App() {
         </div>
       </section>
     </main>
-    {selectedProgramme && <div className="watch-modal-backdrop" onClick={() => setSelectedProgramme(null)}><section className="watch-modal" role="dialog" aria-modal="true" aria-label={selectedProgramme.title} onClick={event => event.stopPropagation()}><header className="watch-modal-header"><div><span className="muted-label">CAT CPN TV · PROGRAMME</span><h2>{selectedProgramme.title}</h2></div><button type="button" onClick={() => setSelectedProgramme(null)} aria-label="Close player"><X size={20}/></button></header>{selectedProgramme.videoUrl && youtubeEmbedUrl(selectedProgramme.videoUrl) ? <div className="watch-modal-video-frame"><iframe src={youtubeEmbedUrl(selectedProgramme.videoUrl)} title={selectedProgramme.title} allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerPolicy="strict-origin-when-cross-origin" allowFullScreen style={{ width: '100%', aspectRatio: '16 / 9', border: 0, display: 'block' }} /></div> : selectedProgramme.videoUrl ? <video ref={playerRef} controls playsInline autoPlay aria-label={selectedProgramme.title}>Your browser does not support video playback.</video> : <div className="watch-modal-empty"><Film size={34}/><h3>Episode coming soon</h3><p>This programme has been listed, but its recorded video has not been added yet.</p></div>}<p className="watch-modal-description">{selectedProgramme.description}</p></section></div>}
+    {selectedProgramme && <div className="watch-modal-backdrop" onClick={() => setSelectedProgramme(null)}><section className="watch-modal" role="dialog" aria-modal="true" aria-label={selectedProgramme.title} onClick={event => event.stopPropagation()}><header className="watch-modal-header"><div><span className="muted-label">CAT CPN TV · PROGRAMME</span><h2>{selectedProgramme.title}</h2></div><button type="button" onClick={() => setSelectedProgramme(null)} aria-label="Close player"><X size={20}/></button></header>{selectedProgramme.videoUrl ? <div className="watch-modal-video-frame"><UniversalVideoPlayer url={selectedProgramme.videoUrl} title={selectedProgramme.title} poster={selectedProgramme.thumbnailUrl} autoPlay /></div> : <div className="watch-modal-empty"><Film size={34}/><h3>Episode coming soon</h3><p>This programme has been listed, but its recorded video has not been added yet.</p></div>}<p className="watch-modal-description">{selectedProgramme.description}</p></section></div>}
     <footer><a className="brand" href="#"><img className="brand-logo" src="/cat-cpn-tv-logo.svg" alt="" /><span>CAT CPN <b>TV</b><small>YOUR WORLD. YOUR STORIES.</small></span></a><span>© {new Date().getFullYear()} CAT CPN TV. All rights reserved.</span><div className="footer-links"><a href="#contact">Contact & updates</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/copyright">Copyright</a><a href="/editorial">Editorial policy</a><a href="/contact-policy">Complaints</a><a href="/admin">Station team</a></div><a href="https://catcpn.cc.cd">A CAT CPN NETWORK</a></footer>
   </div>;
 }
