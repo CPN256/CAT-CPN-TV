@@ -1,0 +1,3 @@
+stream.catcpn.cc.cd {
+    reverse_proxy mediamtx:8888
+}
