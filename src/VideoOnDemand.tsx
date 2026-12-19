@@ -1,6 +1,6 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { ArrowLeft, Film, Play, Search, X, Clock3, Tv2 } from 'lucide-react';
-import Hls from 'hls.js';
+import UniversalVideoPlayer from './UniversalVideoPlayer';
 
 type Episode = {
   _id?: string;
@@ -27,21 +27,6 @@ function safeHttps(value?: string | null) {
   } catch { return ''; }
 }
 
-function youtubeEmbed(value?: string) {
-  const safe = safeHttps(value);
-  if (!safe) return '';
-  try {
-    const url = new URL(safe);
-    const host = url.hostname.toLowerCase();
-    let id = '';
-    if (host === 'youtu.be') id = url.pathname.split('/').filter(Boolean)[0] || '';
-    else if (['youtube.com', 'www.youtube.com', 'm.youtube.com', 'youtube-nocookie.com', 'www.youtube-nocookie.com'].includes(host)) {
-      id = url.searchParams.get('v') || url.pathname.match(/^\/(?:embed|live|shorts)\/([\w-]{11})/)?.[1] || '';
-    }
-    return /^[\w-]{11}$/.test(id) ? 'https://www.youtube-nocookie.com/embed/' + id + '?autoplay=1&playsinline=1' : '';
-  } catch { return ''; }
-}
-
 export default function VideoOnDemand() {
   const [episodes, setEpisodes] = useState<Episode[]>([]);
   const [loading, setLoading] = useState(true);
@@ -49,7 +34,6 @@ export default function VideoOnDemand() {
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState('ALL');
   const [selected, setSelected] = useState<Episode | null>(null);
-  const videoRef = useRef<HTMLVideoElement>(null);
 
   useEffect(() => {
     let active = true;
@@ -65,27 +49,6 @@ export default function VideoOnDemand() {
     return () => { active = false; };
   }, []);
 
-  useEffect(() => {
-    const video = videoRef.current;
-    const source = safeHttps(selected?.videoUrl);
-    if (!video || !source || youtubeEmbed(source)) return;
-    let hls: Hls | undefined;
-    if (source.toLowerCase().includes('.m3u8') && Hls.isSupported()) {
-      hls = new Hls();
-      hls.loadSource(source);
-      hls.attachMedia(video);
-    } else if (source.toLowerCase().includes('.m3u8') && video.canPlayType('application/vnd.apple.mpegurl')) {
-      video.src = source;
-    } else {
-      video.src = source;
-    }
-    return () => {
-      hls?.destroy();
-      video.pause();
-      video.removeAttribute('src');
-      video.load();
-    };
-  }, [selected]);
 
   useEffect(() => {
     if (!selected) return;
@@ -158,7 +121,7 @@ export default function VideoOnDemand() {
     {selected && <div role="presentation" onMouseDown={event => { if (event.target === event.currentTarget) setSelected(null); }} style={{ position: 'fixed', inset: 0, zIndex: 1000, background: '#000e', display: 'grid', placeItems: 'center', padding: 16 }}>
       <section role="dialog" aria-modal="true" aria-labelledby="vod-player-title" style={{ width: 'min(100%,980px)', maxHeight: '94vh', overflow: 'auto', border: '1px solid #45474d', borderRadius: 12, background: '#111318', padding: 16 }}>
         <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 14, marginBottom: 14 }}><div><span style={{ color: '#b8bbc2', fontSize: 11, letterSpacing: 1.4 }}>NOW PLAYING · CAT CPN TV</span><h2 id="vod-player-title" style={{ margin: '5px 0 0', fontSize: 22 }}>{selected.title}</h2></div><button type="button" onClick={() => setSelected(null)} aria-label="Close player" style={{ border: 0, background: '#282a30', color: 'white', borderRadius: 7, padding: 9, cursor: 'pointer' }}><X size={20}/></button></div>
-        {youtubeEmbed(selected.videoUrl) ? <div style={{ aspectRatio: '16 / 9', background: '#000' }}><iframe src={youtubeEmbed(selected.videoUrl)} title={selected.title} allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerPolicy="strict-origin-when-cross-origin" allowFullScreen style={{ width: '100%', height: '100%', border: 0 }}/></div> : <video ref={videoRef} controls playsInline autoPlay aria-label={selected.title} style={{ display: 'block', width: '100%', maxHeight: '65vh', background: '#000' }}>Your browser does not support video playback.</video>}
+        <UniversalVideoPlayer url={selected.videoUrl} title={selected.title} poster={selected.thumbnailUrl} autoPlay style={{ maxHeight: '65vh' }} />
         {selected.description && <p style={{ color: '#c2c4ca', lineHeight: 1.65 }}>{selected.description}</p>}
       </section>
     </div>}
