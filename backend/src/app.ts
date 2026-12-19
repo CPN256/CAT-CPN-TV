@@ -387,8 +387,8 @@ app.get('/api/media/tiktok-embed', async (req, res) => {
     });
     if (!response.ok) return res.status(422).json({ error: 'TikTok could not provide an embeddable player for this video.' });
     const data = await response.json() as { embed_product_id?: string; html?: string };
-    const id = data.embed_product_id || data.html?.match(/player\\/v1\\/(\\d{8,25})/)?.[1] || '';
-    if (!/^\\d{8,25}$/.test(id)) return res.status(422).json({ error: 'This TikTok link did not return a valid public video.' });
+    const id = data.embed_product_id || data.html?.match(/player\/v1\/(\d{8,25})/)?.[1] || '';
+    if (!/^\d{8,25}$/.test(id)) return res.status(422).json({ error: 'This TikTok link did not return a valid public video.' });
     res.setHeader('Cache-Control', 'public, max-age=300, s-maxage=300');
     return res.json({ embedUrl: 'https://www.tiktok.com/player/v1/' + id + '?autoplay=0&controls=1&description=1' });
   } catch {
