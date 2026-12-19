@@ -47,7 +47,7 @@ function safeMediaUrl(value?: string) {
     return undefined;
   }
 }
-(value?: string) {
+function isTikTokLiveUrl(value?: string) {
   if (!value) return false;
   try {
     const url = new URL(value);
