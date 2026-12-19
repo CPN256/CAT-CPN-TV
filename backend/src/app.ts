@@ -372,6 +372,29 @@ app.put('/api/admin/live', requireAuth, requireRoles('admin', 'producer'), async
   ).select('-updatedBy');
   res.json({ item });
 });
+app.get('/api/media/tiktok-embed', async (req, res) => {
+  const rawUrl = typeof req.query.url === 'string' ? req.query.url : '';
+  let source: URL;
+  try { source = new URL(rawUrl); } catch { return res.status(400).json({ error: 'A valid TikTok URL is required.' }); }
+  const allowedHosts = new Set(['tiktok.com', 'www.tiktok.com', 'm.tiktok.com', 'vm.tiktok.com', 'vt.tiktok.com']);
+  if (source.protocol !== 'https:' || !allowedHosts.has(source.hostname.toLowerCase())) {
+    return res.status(400).json({ error: 'Only TikTok video links can be resolved.' });
+  }
+  try {
+    const response = await fetch('https://www.tiktok.com/oembed?url=' + encodeURIComponent(source.toString()), {
+      headers: { Accept: 'application/json' },
+      signal: AbortSignal.timeout(8000)
+    });
+    if (!response.ok) return res.status(422).json({ error: 'TikTok could not provide an embeddable player for this video.' });
+    const data = await response.json() as { embed_product_id?: string; html?: string };
+    const id = data.embed_product_id || data.html?.match(/player\\/v1\\/(\\d{8,25})/)?.[1] || '';
+    if (!/^\\d{8,25}$/.test(id)) return res.status(422).json({ error: 'This TikTok link did not return a valid public video.' });
+    res.setHeader('Cache-Control', 'public, max-age=300, s-maxage=300');
+    return res.json({ embedUrl: 'https://www.tiktok.com/player/v1/' + id + '?autoplay=0&controls=1&description=1' });
+  } catch {
+    return res.status(502).json({ error: 'TikTok could not be reached. Open the original link to check its availability.' });
+  }
+});
 app.get('/api/videos', async (_req, res) => {
   const items = await Programme.find({ status: 'published' }).sort({ scheduledAt: 1, createdAt: -1 }).select('-createdBy');
   res.json({ items });
