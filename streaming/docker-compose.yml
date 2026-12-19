@@ -1,0 +1,39 @@
+services:
+  mediamtx:
+    image: bluenviron/mediamtx:1
+    container_name: catcpn-mediamtx
+    restart: unless-stopped
+    environment:
+      MTX_AUTHINTERNALUSERS_1_PASS: ${CATCPN_RTMP_PASSWORD:?Set CATCPN_RTMP_PASSWORD in streaming/.env}
+    ports:
+      - "1935:1935/tcp"
+    expose:
+      - "8888"
+    volumes:
+      - ./mediamtx.yml:/mediamtx.yml:ro
+    networks:
+      - catcpn-stream
+
+  caddy:
+    image: caddy:2
+    container_name: catcpn-stream-caddy
+    restart: unless-stopped
+    depends_on:
+      - mediamtx
+    ports:
+      - "80:80/tcp"
+      - "443:443/tcp"
+      - "443:443/udp"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    networks:
+      - catcpn-stream
+
+networks:
+  catcpn-stream:
+
+volumes:
+  caddy_data:
+  caddy_config:
