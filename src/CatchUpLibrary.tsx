@@ -1,6 +1,6 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Search, Play, X, Film, Clock3, Bookmark, BookmarkCheck } from 'lucide-react';
-import Hls from 'hls.js';
+import UniversalVideoPlayer from './UniversalVideoPlayer';
 
 type Recording = {
   _id?: string;
@@ -20,23 +20,6 @@ function publicHttpsUrl(value?: string | null) {
   try {
     const url = new URL(value);
     return url.protocol === 'https:' ? url.toString() : '';
-  } catch {
-    return '';
-  }
-}
-
-function youtubeEmbedUrl(value?: string) {
-  const safe = publicHttpsUrl(value);
-  if (!safe) return '';
-  try {
-    const url = new URL(safe);
-    const host = url.hostname.toLowerCase();
-    let id = '';
-    if (host === 'youtu.be') id = url.pathname.split('/').filter(Boolean)[0] || '';
-    else if (['youtube.com', 'www.youtube.com', 'm.youtube.com', 'youtube-nocookie.com', 'www.youtube-nocookie.com'].includes(host)) {
-      id = url.searchParams.get('v') || url.pathname.match(/^\/(?:embed|live|shorts)\/([\w-]{11})/)?.[1] || '';
-    }
-    return /^[\w-]{11}$/.test(id) ? 'https://www.youtube-nocookie.com/embed/' + id + '?autoplay=1&playsinline=1' : '';
   } catch {
     return '';
   }
@@ -72,7 +55,6 @@ export default function CatchUpLibrary() {
       return next;
     });
   };
-  const videoRef = useRef<HTMLVideoElement>(null);
 
   useEffect(() => {
     let active = true;
@@ -96,25 +78,6 @@ export default function CatchUpLibrary() {
     return () => { active = false; };
   }, []);
 
-  useEffect(() => {
-    const video = videoRef.current;
-    const source = publicHttpsUrl(selected?.videoUrl);
-    if (!video || !source || youtubeEmbedUrl(source)) return;
-    let hls: Hls | undefined;
-    if (source.toLowerCase().includes('.m3u8') && Hls.isSupported()) {
-      hls = new Hls();
-      hls.loadSource(source);
-      hls.attachMedia(video);
-    } else {
-      video.src = source;
-    }
-    return () => {
-      hls?.destroy();
-      video.pause();
-      video.removeAttribute('src');
-      video.load();
-    };
-  }, [selected]);
 
   const categories = useMemo(() => ['ALL', ...Array.from(new Set(recordings.map(item => item.category.trim()).filter(Boolean))).sort()], [recordings]);
   const filtered = useMemo(() => recordings.filter(item =>
@@ -171,8 +134,7 @@ export default function CatchUpLibrary() {
     {selected && <div className="catchup-player-backdrop" role="presentation" onMouseDown={event => { if (event.target === event.currentTarget) setSelected(null); }}>
       <section className="catchup-player-dialog" role="dialog" aria-modal="true" aria-labelledby="catchup-player-title">
         <div className="catchup-player-head"><div><span className="muted-label">CAT CPN TV · CATCH-UP</span><h3 id="catchup-player-title">{selected.title}</h3></div><button type="button" onClick={() => setSelected(null)} aria-label="Close player"><X size={21}/></button></div>
-        {youtubeEmbedUrl(selected.videoUrl) ? <div className="catchup-video-frame"><iframe src={youtubeEmbedUrl(selected.videoUrl)} title={selected.title} allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerPolicy="strict-origin-when-cross-origin" allowFullScreen/></div>
-          : <div className="catchup-video-frame"><video ref={videoRef} controls playsInline autoPlay aria-label={selected.title}>Your browser does not support video playback.</video></div>}
+        <div className="catchup-video-frame"><UniversalVideoPlayer url={selected.videoUrl} title={selected.title} poster={selected.thumbnailUrl} autoPlay /></div>
         {selected.description && <p className="catchup-player-description">{selected.description}</p>}
       </section>
     </div>}
