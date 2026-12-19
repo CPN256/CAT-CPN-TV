@@ -1,0 +1,29 @@
+logLevel: info
+logDestinations: [stdout]
+
+rtmp: yes
+rtmpAddress: :1935
+
+hls: yes
+hlsAddress: :8888
+hlsAllowOrigins:
+  - https://tv.catcpn.cc.cd
+hlsVariant: fmp4
+
+authMethod: internal
+authInternalUsers:
+  - user: any
+    pass:
+    ips: []
+    permissions:
+      - action: read
+        path: live/catcpn
+  - user: publisher
+    pass: CHANGE_ME_WITH_A_LONG_RANDOM_PASSWORD
+    ips: []
+    permissions:
+      - action: publish
+        path: live/catcpn
+
+paths:
+  live/catcpn: {}
