@@ -52,9 +52,6 @@ export default function ShortVideos() {
     return () => window.removeEventListener('keydown', closeOnEscape);
   }, [selected]);
 
-  const isDirect = isDirectMedia(selectedSource);
-  const isTikTokResolving = selectedDescriptor?.provider === 'TikTok' && !embedUrl && !embedError;
-
   return <section className="short-videos-section section" id="short-videos">
     <div className="short-videos-heading">
       <div>
