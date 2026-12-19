@@ -28,7 +28,7 @@ function videoEmbed(value?: string): { url: string; provider: string } | null {
   if (!safe) return null;
   try {
     const url = new URL(safe);
-    const host = url.hostname.toLowerCase().replace(/^www\\./, '');
+    const host = url.hostname.toLowerCase().replace(/^www\./, '');
     const parts = url.pathname.split('/').filter(Boolean);
     const id = (host === 'youtu.be' ? parts[0] : url.searchParams.get('v')) || '';
     const youtubeId = /^[A-Za-z0-9_-]{11}$/.test(id) ? id : (
@@ -38,17 +38,17 @@ function videoEmbed(value?: string): { url: string; provider: string } | null {
       return { url: 'https://www.youtube-nocookie.com/embed/' + youtubeId + '?playsinline=1', provider: 'YouTube' };
     }
     if (['tiktok.com', 'm.tiktok.com'].includes(host)) {
-      const match = url.pathname.match(/\\/video\\/(\\d{8,25})/);
+      const match = url.pathname.match(/\/video\/(\d{8,25})/);
       if (match) return { url: 'https://www.tiktok.com/player/v1/' + match[1] + '?autoplay=0&controls=1&description=1', provider: 'TikTok' };
       return { url: '', provider: 'TikTok' };
     }
     if (['vm.tiktok.com', 'vt.tiktok.com'].includes(host)) return { url: '', provider: 'TikTok' };
     if (host === 'vimeo.com' || host === 'player.vimeo.com') {
-      const match = url.pathname.match(/\\/(?:video\\/)?(\\d+)/);
+      const match = url.pathname.match(/\/(?:video\/)?(\d+)/);
       if (match) return { url: 'https://player.vimeo.com/video/' + match[1], provider: 'Vimeo' };
     }
     if (['dailymotion.com', 'dai.ly'].includes(host)) {
-      const match = host === 'dai.ly' ? parts[0] : url.pathname.match(/\\/video\\/([^_]+)/)?.[1];
+      const match = host === 'dai.ly' ? parts[0] : url.pathname.match(/\/video\/([^_]+)/)?.[1];
       if (match) return { url: 'https://www.dailymotion.com/embed/video/' + match, provider: 'Dailymotion' };
     }
     if (host === 'facebook.com' || host === 'm.facebook.com' || host === 'fb.watch') {
@@ -65,11 +65,11 @@ function videoEmbed(value?: string): { url: string; provider: string } | null {
       if (parts[0]) return { url: 'https://player.twitch.tv/?channel=' + encodeURIComponent(parts[0]) + '&parent=tv.catcpn.cc.cd', provider: 'Twitch' };
     }
     if (host === 'drive.google.com') {
-      const match = url.pathname.match(/\\/file\\/d\\/([^/]+)/);
+      const match = url.pathname.match(/\/file\/d\/([^/]+)/);
       if (match) return { url: 'https://drive.google.com/file/d/' + match[1] + '/preview', provider: 'Google Drive' };
     }
     if (host === 'twitter.com' || host === 'x.com') {
-      const match = url.pathname.match(/\\/status\\/(\\d+)/);
+      const match = url.pathname.match(/\/status\/(\d+)/);
       if (match) return { url: 'https://platform.twitter.com/embed/Tweet.html?id=' + match[1], provider: 'X' };
     }
     return null;
@@ -79,7 +79,7 @@ function videoEmbed(value?: string): { url: string; provider: string } | null {
 function isDirectMedia(value?: string) {
   const safe = safeUrl(value);
   if (!safe) return false;
-  return /\\.(mp4|m4v|webm|ogv|ogg|m3u8)(?:$|[?#])/i.test(safe);
+  return /\.(mp4|m4v|webm|ogv|ogg|m3u8)(?:$|[?#])/i.test(safe);
 }
 
 export default function ShortVideos() {
