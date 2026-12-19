@@ -152,7 +152,7 @@ export default function CatchUpLibrary() {
       : filtered.length ? <div className="catchup-grid">
         {filtered.map((item, index) => <article className="catchup-card" key={item._id || item.videoUrl || item.title + index}>
           <button type="button" className="catchup-thumb" onClick={() => setSelected(item)} aria-label={'Watch ' + item.title}>
-            {publicHttpsUrl(item.thumbnailUrl) ? <img src={publicHttpsUrl(item.thumbnailUrl)} alt="" loading="lazy"/> : <span className="catchup-placeholder"><Film size={35}/><b>CAT CPN TV</b></span>}
+            {publicHttpsUrl(item.thumbnailUrl) ? <img src={publicHttpsUrl(item.thumbnailUrl)} alt="" loading="lazy" onError={event => { event.currentTarget.onerror = null; event.currentTarget.src = '/cat-cpn-tv-logo.svg'; }}/> : <span className="catchup-placeholder"><Film size={35}/><b>CAT CPN TV</b></span>}
             <span className="catchup-play"><Play size={19} fill="currentColor"/></span>
             <span className="catchup-watch-label">WATCH</span>
           </button>
