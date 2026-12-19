@@ -1,3 +1,4 @@
+import UniversalVideoPlayer from './UniversalVideoPlayer';
 import { useEffect, useMemo, useState } from 'react';
 import { ArrowLeft, Globe2, Trophy, ExternalLink, Radio, Tv2, ShieldCheck, RefreshCw, Search, CalendarDays, Clock3, PlayCircle } from 'lucide-react';
 
@@ -179,6 +180,6 @@ export default function FootballLive() {
       </section>
       <p style={{padding:'0 0 38px'}}><a href="/sports" style={{color:'#fff',fontWeight:800,textDecoration:'none'}}>← Back to Sports Desk</a></p>
     </div>
-    {selectedVideo && <div className="football-video-backdrop" role="presentation" onClick={() => setSelectedVideo(null)}><section className="football-video-dialog" role="dialog" aria-modal="true" aria-label={selectedVideo.title} onClick={event => event.stopPropagation()}><header className="football-video-header"><strong>{selectedVideo.title}</strong><button type="button" onClick={() => setSelectedVideo(null)}>Close</button></header><iframe className="football-video-frame" src={selectedVideo.url} title={selectedVideo.title + ' official match video'} allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerPolicy="strict-origin-when-cross-origin" allowFullScreen /></section></div>}
+    {selectedVideo && <div className="football-video-backdrop" role="presentation" onClick={() => setSelectedVideo(null)}><section className="football-video-dialog" role="dialog" aria-modal="true" aria-label={selectedVideo.title} onClick={event => event.stopPropagation()}><header className="football-video-header"><strong>{selectedVideo.title}</strong><button type="button" onClick={() => setSelectedVideo(null)}>Close</button></header><UniversalVideoPlayer className="football-video-frame" url={selectedVideo.url} title={selectedVideo.title + ' official match video'} autoPlay /></section></div>}
   </main>;
 }
