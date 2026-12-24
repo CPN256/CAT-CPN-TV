@@ -47,6 +47,7 @@ export default function ShortVideos() {
 
   useEffect(() => {
     if (!selected) return;
+    if (selected._id) void fetch(API + '/api/analytics/view', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ contentType: 'short', contentId: selected._id, title: selected.title }) }).catch(() => undefined);
     const closeOnEscape = (event: KeyboardEvent) => { if (event.key === 'Escape') setSelected(null); };
     window.addEventListener('keydown', closeOnEscape);
     return () => window.removeEventListener('keydown', closeOnEscape);
