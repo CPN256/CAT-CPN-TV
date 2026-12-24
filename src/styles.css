@@ -1104,3 +1104,112 @@ footer>a:last-child{color:#A8DCC0}
 .short-video-player-frame iframe,.short-video-player-frame video{display:block;width:100%;height:100%;border:0;object-fit:contain;background:#000}
 .short-video-player-description{color:#c4d0c8;font-size:13px;line-height:1.6}
 @media(max-width:760px){.short-videos-section{padding:36px 6%}.short-videos-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.short-videos-heading{align-items:flex-start;flex-direction:column}.short-video-player-dialog{width:min(100%,430px)}}
+
+/* Reference-inspired CAT CPN TV refresh: dark broadcast shell, emerald accents, compact station header and stacked mobile layout. */
+:root{font-family:'DM Sans',Arial,sans-serif;color:#f5f6f7;background:#111;--muted:#a5a5a5;--line:rgba(255,255,255,.09)}
+body{background:#111;color:#f4f4f4}
+.site-shell{background:#111;color:#f4f4f4}
+.topbar{height:82px;padding:0 clamp(20px,7vw,86px);background:#101010;border-bottom:1px solid #242424;gap:22px;position:sticky;top:0;z-index:40}
+.brand{gap:13px;font:800 21px Manrope,Arial,sans-serif;letter-spacing:-.03em;color:#f6f6f6}
+.brand-logo{width:62px;height:62px;object-fit:contain;border-radius:50%;background:#063d31}
+.brand b{color:#f6f6f6}
+.brand small{font-size:11px;letter-spacing:0;font-weight:500;color:#999;margin-top:3px}
+.station-air-badge{display:inline-flex;align-items:center;gap:8px;white-space:nowrap;margin-left:auto;padding:12px 18px;border-radius:28px;background:linear-gradient(#555,#252525);box-shadow:0 3px 12px #0008;color:#f4f4f4;font-size:12px;font-weight:800;letter-spacing:.04em}
+.station-air-badge i{width:8px;height:8px;border-radius:50%;background:#aaa}
+.station-air-badge.is-on-air i{background:#13d39b;box-shadow:0 0 0 4px #13d39b25}
+.menu-toggle{display:grid;place-items:center;color:#eee}
+.nav{gap:22px;color:#c5c5c5;font-size:12px}
+.nav-more{position:relative}.nav-more summary{cursor:pointer;list-style:none}.nav-more-menu{position:absolute;right:0;top:28px;z-index:50;min-width:220px;max-height:70vh;overflow:auto;background:#171717;border:1px solid #303030;padding:10px;display:grid;gap:0;box-shadow:0 15px 40px #0009}.nav-more-menu a{padding:10px 12px;border-radius:4px}.nav-more-menu a:hover{background:#063d31;color:#fff}
+.reference-hero{background:#111;padding:68px 7% 76px;text-align:center}
+.reference-hero-inner{max-width:900px;margin:auto}
+.reference-kicker{display:inline-block;color:#19c99a;font-size:10px;font-weight:800;letter-spacing:.2em;margin-bottom:20px}
+.reference-hero h1{max-width:850px;margin:0 auto 22px;font:800 clamp(38px,5.1vw,64px)/1.12 Georgia,serif;letter-spacing:-.025em;color:#f5f5f5}
+.reference-hero p{max-width:760px;margin:0 auto;color:#aaa;font-size:clamp(16px,2vw,20px);line-height:1.85}
+.reference-hero-actions{display:grid;gap:14px;max-width:580px;margin:38px auto 0}
+.reference-primary,.reference-secondary{min-height:58px;display:flex;align-items:center;justify-content:center;gap:12px;padding:14px 22px;border-radius:9px;font-size:17px;font-weight:700}
+.reference-primary{background:#12c995;color:#06251c}
+.reference-primary:hover{background:#24dfaa}
+.reference-secondary{background:#fff;color:#111}
+.section{padding:65px 7%}
+.section h2,.schedule-band h2{font-family:Georgia,serif;letter-spacing:-.02em}
+.section h2 em{color:#18c99a}
+.eyebrow,.muted-label{color:#1acb9a}
+.eyebrow-line{background:#18c99a}
+.live-section{padding-top:18px}
+.section-heading{margin-bottom:26px}
+.section-heading h2{font-size:clamp(27px,3vw,40px)}
+.status-pill{background:#292929;color:#eee;border:1px solid #444}
+.status-pill i{background:#999}
+.live-panel{display:flex;flex-direction:column;background:#111;border:0;border-radius:0;overflow:hidden}
+.live-visual{min-height:clamp(230px,48vw,510px);background:linear-gradient(135deg,#d9e2ff,#f3f5ff 55%,#c9d4f4);color:#063d31}
+.live-logo{color:#064a39}.live-logo b{color:#0c8b69}
+.live-play{width:86px;height:86px;border:0;background:#111c;color:#13c995}
+.live-label{background:#222;color:#fff;padding:9px 16px;border-radius:24px;letter-spacing:0}
+.live-info{padding:24px 0 8px;background:#111}
+.live-info h3{font:700 25px Georgia,serif}
+.live-info p{font-size:14px}
+.live-player-wrap{width:100%;flex:initial}
+.trending-bar{background:#07382d;border:0;padding:16px 7%;color:#e5fff7}
+.trending-label{color:#18d4a0}
+.trending-track a{color:#e9fff7}
+.public-news-grid{gap:20px}
+.public-news-card{background:#181818;border:0;border-radius:0;padding:0 0 20px}
+.public-news-image{width:100%;height:auto;aspect-ratio:16/9;margin:0 0 17px;background:#222}
+.public-news-card h3{font:700 20px/1.35 'DM Sans',Arial,sans-serif;padding:0 17px}
+.public-news-meta,.public-news-card details,.public-news-card>p{margin-left:17px;margin-right:17px}
+.public-news-meta{color:#18c99a}
+.public-news-card details{border-color:#333}
+.public-news-card summary{color:#18c99a}
+.category-filter{background:#1b1b1b;border-color:#393939;color:#bbb}
+.category-filter.active{background:#12c995;border-color:#12c995;color:#06251c}
+.schedule-band{margin:0 7%;padding:28px;background:#07382d;border:0;border-radius:0;color:#f4fff9}
+.schedule-icon{background:#0b5b46;color:#1bdfaa}
+.schedule-band p,.public-schedule-item span{color:#b4d2c8}
+.public-schedule-date,.schedule-day-heading{color:#1bd4a0}
+.guide-status-card{background:#0b2c24;border-color:#1d5b49}
+.guide-status-card b{color:#fff}
+.contact-card{background:#07382d;border:0;border-radius:0}
+.contact-section{padding-top:70px;padding-bottom:70px}
+.contact-icon-link{color:#e5fff7}
+.contact-icon-link:hover{color:#20d8a4}
+.reference-footer{margin-top:0;background:#06382d;border:0;padding:55px 7% 28px;display:flex;flex-direction:column;align-items:center;gap:34px;color:#c0d8d0;text-align:center}
+.footer-brand{justify-content:center}
+.footer-main-links,.footer-social-links{display:flex;align-items:center;justify-content:center;gap:clamp(15px,3vw,36px);flex-wrap:wrap}
+.footer-main-links{font-size:16px;color:#d4e5df}
+.footer-social-links a{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:#145547;color:#fff;font-size:10px;font-weight:700}
+.footer-social-links a:hover{background:#12c995;color:#06251c}
+.footer-bottom{width:100%;border-top:1px solid #ffffff20;padding-top:24px;display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;font-size:12px}
+.footer-links{display:flex;gap:18px;flex-wrap:wrap;justify-content:center}
+.footer-bottom .footer-links a{color:#c0d8d0}
+@media(min-width:761px){.reference-hero-actions{grid-template-columns:1fr 1fr}.live-section{padding-top:30px}.live-panel{display:grid;grid-template-columns:1fr 1fr}.live-visual{min-height:360px}.live-info{padding:38px}.footer-social-links a{width:52px;height:52px}}
+@media(max-width:760px){
+.topbar{height:84px;padding:0 5%;gap:12px}
+.brand{font-size:19px;gap:10px}
+.brand-logo{width:58px;height:58px}
+.brand small{font-size:10px}
+.station-air-badge{padding:10px 12px;font-size:10px;margin-left:auto}
+.menu-toggle{margin:0;padding:5px}
+.nav{display:none;position:absolute;top:84px;left:0;right:0;background:#151515;padding:20px 7%;z-index:50;flex-direction:column;align-items:stretch;gap:5px;border-bottom:1px solid #333}
+.nav.open{display:flex}
+.nav>a,.nav-more summary{padding:11px 0}
+.nav-more-menu{position:static;box-shadow:none;margin-top:8px;max-height:45vh}
+.reference-hero{padding:55px 7% 62px}
+.reference-hero h1{font-size:clamp(35px,9vw,48px)}
+.reference-hero p{font-size:16px;line-height:1.8}
+.reference-hero-actions{margin-top:30px}
+.reference-primary,.reference-secondary{min-height:58px;font-size:16px}
+.section{padding:48px 7%}
+.live-section{padding-top:15px}
+.live-panel{display:flex}
+.live-visual{min-height:250px}
+.live-info{padding:20px 0}
+.public-news-grid{grid-template-columns:1fr}
+.public-news-image{aspect-ratio:16/9}
+.schedule-band{margin:0 7%;padding:22px;display:flex;flex-direction:column}
+.reference-footer{padding:42px 7% 25px;gap:30px}
+.footer-main-links{gap:17px 22px;font-size:15px}
+.footer-social-links{gap:12px}
+.footer-social-links a{width:44px;height:44px}
+.footer-bottom{justify-content:center;flex-direction:column;line-height:1.7}
+.footer-links{gap:12px 17px}
+}
