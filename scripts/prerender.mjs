@@ -1,7 +1,6 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
-import { dirname, join } from 'node:path';
+import { dirname } from 'node:path';
 
-const dist = new URL('../dist/', import.meta.url);
 const template = await readFile(new URL('../dist/index.html', import.meta.url), 'utf8');
 const site = 'https://tv.catcpn.cc.cd';
 
@@ -32,7 +31,7 @@ const escapeHtml = value => value.replaceAll('&', '&amp;').replaceAll('"', '&quo
 async function writeRoute(route, title, description, noindex = false) {
   const canonical = site + (route === '/' ? '/' : route);
   let html = template;
-  html = html.replace(/<title>[^<]*<\\/title>/, '<title>' + escapeHtml(title) + '</title>');
+  html = html.replace('<title>CAT CPN TV | Your World. Your Stories. Your TV.</title>', '<title>' + escapeHtml(title) + '</title>');
   html = html.replace(/<meta name="description" content="[^"]*" \/>/, '<meta name="description" content="' + escapeHtml(description) + '" />');
   html = html.replace(/<meta name="robots" content="[^"]*" \/>/, '<meta name="robots" content="' + (noindex ? 'noindex,nofollow' : 'index,follow,max-image-preview:large') + '" />');
   html = html.replace(/<link rel="canonical" href="[^"]*" \/>/, '<link rel="canonical" href="' + canonical + '" />');
