@@ -1338,3 +1338,42 @@ html,body,#root{background:#050505;color:#f5f5f5}
   .station-air-badge{display:none!important}
   .topbar{gap:7px}
 }
+
+
+/* Full-width live broadcast first: editorial serif typography and mobile-first player. */
+.live-first-section{padding:0 0 24px!important;margin:0;background:#050505!important}
+.live-first-heading{min-height:62px;padding:12px clamp(16px,5vw,56px);display:flex;align-items:center;justify-content:space-between;gap:12px;background:#080808;border-bottom:1px solid #222}
+.live-first-heading h1{margin:0;font:700 clamp(23px,3vw,34px)/1.15 Georgia,'Times New Roman',serif;letter-spacing:-.025em;color:#f5f5f5}
+.live-first-heading h1 span{color:#18c99a}
+.live-now-pill{display:inline-flex;align-items:center;gap:8px;padding:8px 13px;border-radius:22px;background:#252525;color:#eee;font-size:11px;font-weight:800;white-space:nowrap}
+.live-now-pill i{width:7px;height:7px;border-radius:50%;background:#999}
+.live-now-pill.is-live i{background:#ef4444;box-shadow:0 0 0 4px #ef444422}
+.live-full-panel{width:100%;margin:0;border:0;border-radius:0;background:#000;display:block}
+.live-full-panel .live-player-wrap{width:100%;aspect-ratio:16/9;min-height:0;max-height:72vh;background:#000;overflow:hidden}
+.live-full-panel .live-player-wrap iframe,.live-full-panel .live-player-wrap video{display:block;width:100%;height:100%;border:0;object-fit:contain;background:#000}
+.live-full-visual{width:100%;aspect-ratio:16/9;min-height:210px;max-height:72vh;background:radial-gradient(ellipse at center,#1b1b1b 0%,#080808 70%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px}
+.live-full-visual .live-logo{font:800 clamp(25px,5vw,48px)/1 Manrope,Arial,sans-serif;letter-spacing:-.04em;color:#f5f5f5}
+.live-full-visual .live-logo b{color:#18c99a}
+.live-full-visual .live-play{width:62px;height:62px;display:grid;place-items:center;border:1px solid #18c99a55;border-radius:50%;background:#18c99a18;color:#18c99a}
+.live-full-visual .live-label{font-size:11px}
+.live-engagement{padding:17px clamp(16px,5vw,56px) 18px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;border-bottom:1px solid #202020;background:#090909}
+.live-audience,.live-actions{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.live-audience{color:#a9a9a9;font-size:13px}
+.live-audience svg,.live-audience b{color:#18c99a}
+.live-actions{gap:10px}
+.live-action{min-height:38px;display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:8px 12px;border:1px solid #2c2c2c;border-radius:6px;background:#151515;color:#d7d7d7;font:600 12px Manrope,Arial,sans-serif;cursor:pointer}
+.live-action svg{color:#18c99a}
+.live-action:hover,.live-action.is-active{background:#0d2b21;border-color:#147d5c;color:#fff}
+.live-action.is-active svg{fill:#18c99a}
+@media(max-width:760px){
+ .live-first-section{padding-bottom:18px!important}
+ .live-first-heading{min-height:54px;padding:9px 16px}
+ .live-first-heading h1{font-size:23px}
+ .live-full-panel .live-player-wrap{aspect-ratio:16/9;max-height:none}
+ .live-full-visual{aspect-ratio:16/9;min-height:200px;max-height:none}
+ .live-engagement{padding:13px 15px;display:grid;gap:12px}
+ .live-audience{font-size:12px}
+ .live-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+ .live-action{padding:8px 5px;font-size:10px;gap:5px;white-space:nowrap}
+ .live-action svg{width:16px;height:16px;flex:0 0 auto}
+}
