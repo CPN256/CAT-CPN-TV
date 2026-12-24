@@ -34,9 +34,9 @@ type DisplayProgramme = { _id?: string; category: string; title: string; descrip
 const API = (import.meta as ImportMeta & { env?: { VITE_API_URL?: string } }).env?.VITE_API_URL || '';
 function trackView(contentType: 'programme' | 'news', contentId: string | undefined, title: string) { if (!contentId) return; void fetch(API + '/api/analytics/view', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ contentType, contentId, title }) }).catch(() => undefined); }
 const fallbackProgrammes: DisplayProgramme[] = [
-  { category: 'NEWS', title: 'The World in Focus', description: 'Stories and perspectives shaping the world.', time: 'Daily · 7:00 PM', tone: 'news' },
-  { category: 'CULTURE', title: 'The Culture Lounge', description: 'Music, people, creativity and culture.', time: 'Fridays · 8:30 PM', tone: 'culture' },
-  { category: 'SPORTS', title: 'The Matchday Review', description: 'A fresh look at the biggest sporting moments.', time: 'Weekends · 6:00 PM', tone: 'sports' },
+  { category: 'NEWS', title: 'The World in Focus', description: 'Stories and perspectives shaping the world.', time: 'Daily · 7:00 PM', tone: 'news', views: 0 },
+  { category: 'CULTURE', title: 'The Culture Lounge', description: 'Music, people, creativity and culture.', time: 'Fridays · 8:30 PM', tone: 'culture', views: 0 },
+  { category: 'SPORTS', title: 'The Matchday Review', description: 'A fresh look at the biggest sporting moments.', time: 'Weekends · 6:00 PM', tone: 'sports', views: 0 },
 ];
 function safeMediaUrl(value?: string) {
   if (!value) return undefined;
