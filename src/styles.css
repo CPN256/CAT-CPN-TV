@@ -1330,3 +1330,11 @@ html,body,#root{background:#050505;color:#f5f5f5}
 .icon-only-footer .footer-social-links img{width:18px;height:18px;object-fit:contain}
 @media(max-width:760px){.topbar{padding:0 4%;gap:8px}.header-live-link{margin-left:auto;font-size:12px}.station-air-badge{display:none}.short-videos-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.short-video-copy{padding:7px}.short-video-copy h3{font-size:10px}.short-video-copy small{font-size:8px}.most-viewed-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.most-viewed-art{height:105px}.most-viewed-copy{padding:10px}.most-viewed-copy h3{font-size:12px}}
 @media(min-width:761px){.short-videos-grid{grid-template-columns:repeat(auto-fill,minmax(145px,1fr))}}
+
+
+/* Header alignment: place LIVE TV immediately beside the station name. */
+@media(max-width:760px){
+  .header-live-link{margin-left:8px!important;flex:0 0 auto;padding:9px 10px;font-size:10px}
+  .station-air-badge{display:none!important}
+  .topbar{gap:7px}
+}
