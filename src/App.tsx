@@ -23,7 +23,7 @@ import CatchUpLibrary from './CatchUpLibrary';
 import ShortVideos from './ShortVideos';
 import ThemeToggle from './ThemeToggle';
 import EmbedPlayer from './EmbedPlayer';
-import { Play, Radio, Menu, Search, Clock3, Globe2, Tv2, ChevronRight, X, Film, Newspaper, Trophy, GraduationCap, Music2 } from 'lucide-react';
+import { Play, Radio, Menu, Search, Clock3, Globe2, Tv2, ChevronRight, X, Film, Newspaper, Trophy, GraduationCap, Music2, ThumbsUp, Users, Share2, Eye } from 'lucide-react';
 import UniversalVideoPlayer from './UniversalVideoPlayer';
 
 type Programme = { _id?: string; title: string; contentType?: 'programme' | 'movie' | 'documentary'; category: string; description?: string; scheduledAt?: string | null; videoUrl?: string; thumbnailUrl?: string; views?: number; viewCount?: number };
@@ -113,6 +113,8 @@ export default function App() {
   const [news, setNews] = useState<NewsArticle[]>([]);
   const [live, setLive] = useState<LiveChannel>({ status: 'offline', title: 'CAT CPN TV Live', description: 'Our website is available. Live programmes appear here when a broadcast begins.', playbackUrl: '', tiktokStatus: 'offline', tiktokUrl: '' });
   const [selectedProgramme, setSelectedProgramme] = useState<DisplayProgramme | null>(null);
+  const [likedLive, setLikedLive] = useState(false);
+  const [followingStation, setFollowingStation] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -215,11 +217,17 @@ export default function App() {
       </nav>
     </header>
     <main>
-      <section className="reference-hero">
-        <div className="reference-hero-inner"><span className="reference-kicker">CAT CPN BROADCAST NETWORK</span><h1>CAT CPN TV — Your World. Your Stories. Your Television.</h1></div>
-      </section>
-      <section className="live-section section" id="live"><div className="section-heading"><div><div className="eyebrow"><span className="eyebrow-line"/> THE BROADCAST</div><h2>Live on <em>CAT CPN TV</em></h2></div><span className="status-pill"><i/> {anyPlatformLive ? 'ON AIR' : 'OFF AIR'}</span></div>
-        <div className="live-panel">{live.status === 'live' && live.playbackUrl ? <div className="live-player-wrap"><UniversalVideoPlayer url={live.playbackUrl} title="CAT CPN TV live broadcast" autoPlay /></div> : <div className="live-visual"><div className="live-logo">CAT CPN <b>TV</b></div><div className="live-play"><Radio size={30}/></div><span className="live-label">{live.status === 'live' ? 'ON AIR' : 'OFF AIR'}</span></div>}<div className="live-info"><span className="muted-label">{live.status === 'live' ? 'LIVE BROADCAST' : 'CAT CPN TV · WEBSITE ONLINE'}</span><h3>{live.status === 'live' ? live.title : 'We’re between broadcasts'}</h3>{live.status !== 'live' && <p>Our website is open. Watch recorded programmes, the latest newsroom stories and short videos while you wait for our next live transmission.</p>}</div></div>
+      <section className="live-section live-first-section" id="live" aria-label="CAT CPN TV live broadcast">
+        <div className="live-first-heading"><h1>CAT CPN TV <span>Live</span></h1><span className={anyPlatformLive ? "live-now-pill is-live" : "live-now-pill"}><i/> {anyPlatformLive ? "ON AIR" : "OFF AIR"}</span></div>
+        <div className="live-panel live-full-panel">{live.status === 'live' && live.playbackUrl ? <div className="live-player-wrap"><UniversalVideoPlayer url={live.playbackUrl} title="CAT CPN TV live broadcast" autoPlay /></div> : <div className="live-visual live-full-visual"><div className="live-logo">CAT CPN <b>TV</b></div><div className="live-play"><Radio size={30}/></div><span className="live-label">OFF AIR</span></div>}</div>
+        <div className="live-engagement">
+          <div className="live-audience"><Globe2 size={19}/><span>Viewers from <b>around the world</b></span></div>
+          <div className="live-actions">
+            <button type="button" className={likedLive ? "live-action is-active" : "live-action"} onClick={() => setLikedLive(value => !value)} aria-pressed={likedLive}><ThumbsUp size={19}/>{likedLive ? "Liked" : "Like"}</button>
+            <button type="button" className={followingStation ? "live-action is-active follow-action" : "live-action follow-action"} onClick={() => setFollowingStation(value => !value)} aria-pressed={followingStation}><Users size={19}/>{followingStation ? "Following" : "Follow CAT CPN TV"}</button>
+            <button type="button" className="live-action" onClick={() => { const url = window.location.href; if (navigator.share) void navigator.share({ title: "CAT CPN TV", url }).catch(() => undefined); else if (navigator.clipboard) void navigator.clipboard.writeText(url); }}><Share2 size={19}/>Share</button>
+          </div>
+        </div>
       </section>
     <ShortVideos />
       <section className="trending-bar" aria-label="Trending stories">
