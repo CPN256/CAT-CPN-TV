@@ -1,21 +1,16 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://tv.catcpn.cc.cd/</loc></url>
-  <url><loc>https://tv.catcpn.cc.cd/movies</loc></url>
-  <url><loc>https://tv.catcpn.cc.cd/sports</loc></url>
-  <url><loc>https://tv.catcpn.cc.cd/football-live</loc></url>
-  <url><loc>https://tv.catcpn.cc.cd/education</loc></url>
-  <url><loc>https://tv.catcpn.cc.cd/business-tech</loc></url>
-  <url><loc>https://tv.catcpn.cc.cd/world-news</loc></url>
-  <url><loc>https://tv.catcpn.cc.cd/community</loc></url>
-  <url><loc>https://tv.catcpn.cc.cd/weather-travel</loc></url>
-  <url><loc>https://tv.catcpn.cc.cd/kids-family</loc></url>
-  <url><loc>https://tv.catcpn.cc.cd/entertainment</loc></url>
-  <url><loc>https://tv.catcpn.cc.cd/vod</loc></url>
-  <url><loc>https://tv.catcpn.cc.cd/guide</loc></url>
-  <url><loc>https://tv.catcpn.cc.cd/privacy</loc></url>
-  <url><loc>https://tv.catcpn.cc.cd/terms</loc></url>
-  <url><loc>https://tv.catcpn.cc.cd/copyright</loc></url>
-  <url><loc>https://tv.catcpn.cc.cd/editorial</loc></url>
-  <url><loc>https://tv.catcpn.cc.cd/contact-policy</loc></url>
+  <url><loc>https://tv.catcpn.cc.cd/</loc><changefreq>daily</changefreq><priority>1.0</priority></url>
+  <url><loc>https://tv.catcpn.cc.cd/movies</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://tv.catcpn.cc.cd/sports</loc><changefreq>daily</changefreq><priority>0.8</priority></url>
+  <url><loc>https://tv.catcpn.cc.cd/football-live</loc><changefreq>daily</changefreq><priority>0.8</priority></url>
+  <url><loc>https://tv.catcpn.cc.cd/education</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://tv.catcpn.cc.cd/business-tech</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://tv.catcpn.cc.cd/world-news</loc><changefreq>daily</changefreq><priority>0.8</priority></url>
+  <url><loc>https://tv.catcpn.cc.cd/community</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://tv.catcpn.cc.cd/weather-travel</loc><changefreq>daily</changefreq><priority>0.6</priority></url>
+  <url><loc>https://tv.catcpn.cc.cd/kids-family</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://tv.catcpn.cc.cd/entertainment</loc><changefreq>daily</changefreq><priority>0.7</priority></url>
+  <url><loc>https://tv.catcpn.cc.cd/vod</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://tv.catcpn.cc.cd/guide</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>
 </urlset>
