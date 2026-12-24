@@ -158,7 +158,7 @@ const mediaCompleteSchema = z.object({
 });
 
 const viewSchema = z.object({
-  contentType: z.enum(['programme', 'news']),
+  contentType: z.enum(['programme', 'news', 'short']),
   contentId: z.string().trim().min(1).max(80),
   title: z.string().trim().min(1).max(150)
 });
@@ -166,9 +166,9 @@ app.post('/api/analytics/view', async (req, res) => {
   const parsed = viewSchema.safeParse(req.body);
   if (!parsed.success) return res.status(400).json({ error: 'View event is invalid.' });
   const { contentType, contentId, title } = parsed.data;
-  const published = contentType === 'programme'
-    ? await Programme.exists({ _id: contentId, status: 'published' })
-    : await NewsArticle.exists({ _id: contentId, status: 'published' });
+  const published = contentType === 'news'
+    ? await NewsArticle.exists({ _id: contentId, status: 'published' })
+    : await Programme.exists({ _id: contentId, status: 'published', ...(contentType === 'short' ? { contentType: 'short' } : { contentType: { $in: ['programme', null] } }) });
   if (!published) return res.status(404).json({ error: 'Published content was not found.' });
   const day = new Date().toISOString().slice(0, 10);
   await AnalyticsCounter.updateOne(
