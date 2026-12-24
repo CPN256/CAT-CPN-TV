@@ -25,6 +25,7 @@ import ThemeToggle from './ThemeToggle';
 import EmbedPlayer from './EmbedPlayer';
 import { Play, Radio, Menu, Search, Clock3, Globe2, Tv2, ChevronRight, X, Film, Newspaper, Trophy, GraduationCap, Music2, ThumbsUp, Users, Share2 } from 'lucide-react';
 import UniversalVideoPlayer from './UniversalVideoPlayer';
+import RouteSeo from './RouteSeo';
 
 type Programme = { _id?: string; title: string; contentType?: 'programme' | 'movie' | 'documentary'; category: string; description?: string; scheduledAt?: string | null; videoUrl?: string; thumbnailUrl?: string; views?: number; viewCount?: number };
 type ScheduleProgramme = { title: string; category: string; scheduledAt: string };
@@ -83,27 +84,27 @@ function programmeTime(value?: string | null) {
 }
 
 export default function App() {
-  if (window.location.pathname === '/embed' || window.location.pathname === '/embed/') return <EmbedPlayer />;
-  if (window.location.pathname.startsWith('/admin')) return <Admin />;
-  if (window.location.pathname === '/reporter') return <ReporterPortal />;
-  if (window.location.pathname === '/newsroom') return <NewsroomDashboard />;
-  if (window.location.pathname === '/graphics') return <GraphicsStudio />;
-  if (window.location.pathname === '/control-room') return <BroadcastControlRoom />;
-  if (window.location.pathname === '/collaboration') return <CollaborationCentre />;
-  if (window.location.pathname === '/guide') return <ProgrammeGuide />;
-  if (window.location.pathname === '/vod') return <VideoOnDemand />;
-  if (window.location.pathname === '/movies') return <MoviesDocumentaries />;
-  if (window.location.pathname === '/sports') return <SportsDesk />;
-  if (window.location.pathname === '/football-live') return <FootballLive />;
-  if (window.location.pathname === '/education') return <EducationDesk />;
-  if (window.location.pathname === '/business-tech') return <BusinessTechDesk />;
-  if (window.location.pathname === '/world-news') return <WorldNewsDesk />;
-  if (window.location.pathname === '/community') return <CommunityDesk />;
-  if (window.location.pathname === '/weather-travel') return <WeatherTravelDesk />;
-  if (window.location.pathname === '/kids-family') return <KidsFamilyDesk />;
-  if (window.location.pathname === '/entertainment') return <EntertainmentDesk />;
-  if (window.location.pathname === '/editorial-desk') return <ReporterPortal reviewOnly />;
-  if (['/privacy', '/terms', '/copyright', '/editorial', '/contact-policy'].includes(window.location.pathname)) return <LegalPages />;
+  if (window.location.pathname === '/embed' || window.location.pathname === '/embed/') return <><RouteSeo path="/embed" /><EmbedPlayer /></>;
+  if (window.location.pathname.startsWith('/admin')) return <><RouteSeo path={window.location.pathname} /><Admin /></>;
+  if (window.location.pathname === '/reporter') return <><RouteSeo path="/reporter" /><ReporterPortal /></>;
+  if (window.location.pathname === '/newsroom') return <><RouteSeo path="/newsroom" /><NewsroomDashboard /></>;
+  if (window.location.pathname === '/graphics') return <><RouteSeo path="/graphics" /><GraphicsStudio /></>;
+  if (window.location.pathname === '/control-room') return <><RouteSeo path="/control-room" /><BroadcastControlRoom /></>;
+  if (window.location.pathname === '/collaboration') return <><RouteSeo path="/collaboration" /><CollaborationCentre /></>;
+  if (window.location.pathname === '/guide') return <><RouteSeo path="/guide" /><ProgrammeGuide /></>;
+  if (window.location.pathname === '/vod') return <><RouteSeo path="/vod" /><VideoOnDemand /></>;
+  if (window.location.pathname === '/movies') return <><RouteSeo path="/movies" /><MoviesDocumentaries /></>;
+  if (window.location.pathname === '/sports') return <><RouteSeo path="/sports" /><SportsDesk /></>;
+  if (window.location.pathname === '/football-live') return <><RouteSeo path="/football-live" /><FootballLive /></>;
+  if (window.location.pathname === '/education') return <><RouteSeo path="/education" /><EducationDesk /></>;
+  if (window.location.pathname === '/business-tech') return <><RouteSeo path="/business-tech" /><BusinessTechDesk /></>;
+  if (window.location.pathname === '/world-news') return <><RouteSeo path="/world-news" /><WorldNewsDesk /></>;
+  if (window.location.pathname === '/community') return <><RouteSeo path="/community" /><CommunityDesk /></>;
+  if (window.location.pathname === '/weather-travel') return <><RouteSeo path="/weather-travel" /><WeatherTravelDesk /></>;
+  if (window.location.pathname === '/kids-family') return <><RouteSeo path="/kids-family" /><KidsFamilyDesk /></>;
+  if (window.location.pathname === '/entertainment') return <><RouteSeo path="/entertainment" /><EntertainmentDesk /></>;
+  if (window.location.pathname === '/editorial-desk') return <><RouteSeo path="/editorial-desk" /><ReporterPortal reviewOnly /></>;
+  if (['/privacy', '/terms', '/copyright', '/editorial', '/contact-policy'].includes(window.location.pathname)) return <><RouteSeo path={window.location.pathname} /><LegalPages /></>;
   const [menuOpen, setMenuOpen] = useState(false);
   const [query, setQuery] = useState('');
   const [categoryFilter, setCategoryFilter] = useState('ALL');
@@ -219,7 +220,7 @@ export default function App() {
   const topViewedStories = [...news].sort((a, b) => Number(b.views ?? b.viewCount ?? 0) - Number(a.views ?? a.viewCount ?? 0)).slice(0, 5);
   const topViewedVideos = [...programmes].filter(item => item.videoUrl).sort((a, b) => b.views - a.views).slice(0, 5);
 
-  return <div className="site-shell" id="top"><ThemeToggle />
+  return <div className="site-shell" id="top"><RouteSeo path="/" /><ThemeToggle />
     <header className="topbar">
       <a className="brand" href="#top" onClick={() => setMenuOpen(false)}><img className="brand-logo" src="/cat-cpn-tv-logo.svg" alt="CAT CPN TV logo" /><span>CAT CPN TV<small>YOUR WORLD. YOUR STORIES.</small></span></a>
       <a className="header-live-link" href="#live"><Radio size={15}/> LIVE TV</a><span className={anyPlatformLive ? "station-air-badge is-on-air" : "station-air-badge"}><i/> {anyPlatformLive ? "ON AIR" : "OFF AIR"}</span>
