@@ -223,9 +223,9 @@ export default function App() {
         <div className="live-engagement">
           <div className="live-audience"><Globe2 size={19}/><span>Viewers from <b>around the world</b></span></div>
           <div className="live-actions">
-            <button type="button" className={likedLive ? "live-action is-active" : "live-action"} onClick={() => setLikedLive(value => !value)} aria-pressed={likedLive}><ThumbsUp size={19}/>{likedLive ? "Liked" : "Like"}</button>
-            <button type="button" className={followingStation ? "live-action is-active follow-action" : "live-action follow-action"} onClick={() => setFollowingStation(value => !value)} aria-pressed={followingStation}><Users size={19}/>{followingStation ? "Following" : "Follow CAT CPN TV"}</button>
-            <button type="button" className="live-action" onClick={() => { const url = window.location.href; if (navigator.share) void navigator.share({ title: "CAT CPN TV", url }).catch(() => undefined); else if (navigator.clipboard) void navigator.clipboard.writeText(url); }}><Share2 size={19}/>Share</button>
+            <button type="button" className="live-action live-icon-only" aria-label="Like" title="Like" onClick={() => setLikedLive(value => !value)} aria-pressed={likedLive}><ThumbsUp size={21}/></button>
+            <button type="button" className="live-action live-icon-only" aria-label="Follow CAT CPN TV" title="Follow CAT CPN TV" onClick={() => setFollowingStation(value => !value)} aria-pressed={followingStation}><Users size={21}/></button>
+            <button type="button" className="live-action live-icon-only" aria-label="Share" title="Share" onClick={() => { const url = window.location.href; if (navigator.share) void navigator.share({ title: "CAT CPN TV", url }).catch(() => undefined); else if (navigator.clipboard) void navigator.clipboard.writeText(url); }}><Share2 size={21}/></button>
           </div>
         </div>
       </section>
