@@ -1278,3 +1278,55 @@ body,.site-shell{background:#050505;color:#f5f5f5}
  .icon-only-footer .footer-social-links a{width:40px;height:40px;padding:10px}
 }
 @media(min-width:761px){.short-videos-grid{grid-template-columns:repeat(auto-fill,minmax(125px,1fr))}}
+
+/* CAT CPN TV clean true-black broadcast theme */
+:root{color:#f5f5f5;background:#050505;--muted:#a3a3a3;--line:rgba(255,255,255,.1);font-family:Inter,'DM Sans',Arial,sans-serif}
+html,body,#root{background:#050505;color:#f5f5f5}
+.site-shell{background:#050505;color:#f5f5f5}
+.topbar{background:#050505;border-bottom:1px solid #202020}
+.brand{font-family:Manrope,Inter,Arial,sans-serif;letter-spacing:-.025em}
+.header-live-link{display:inline-flex;align-items:center;gap:8px;margin-left:24px;color:#f5f5f5;font-weight:750;font-size:13px;white-space:nowrap}
+.header-live-link svg{color:#16c784}
+.live-dot{width:7px;height:7px;border-radius:50%;background:#777}
+.live-dot.is-live{background:#ef4444;box-shadow:0 0 0 4px #ef444422}
+.station-air-badge{background:#171717;border:1px solid #333;color:#ddd}
+.hero,.reference-hero{background:#050505!important}
+.hero h1,.reference-hero h1,.section h2,.about-section h2{font-family:Manrope,Inter,Arial,sans-serif;letter-spacing:-.045em}
+.hero h1 em,.section h2 em,.reference-hero h1 em{color:#19c987}
+.hero-copy>p,.reference-hero p,.section p{color:#a7a7a7}
+.primary-button,.reference-primary,.watch-button{background:#13c987;color:#04170f}
+.section,.shows-section{background:#050505}
+.live-panel,.programme-card,.public-news-card,.most-viewed-card{background:#101010;border:1px solid #252525;border-radius:12px}
+.live-visual{background:radial-gradient(circle at center,#1d1d1d,#080808 72%)}
+.live-info{background:#101010}
+.live-info .text-link{color:#19c987}
+.trending-bar,.schedule-band,.contact-card{background:#0b241a!important;border-color:#153d2b!important}
+.short-videos-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:13px}
+.short-video-card{min-width:0;background:#101010;border:1px solid #242424;border-radius:9px;overflow:hidden}
+.short-video-thumb{width:100%;aspect-ratio:1/1;display:block;position:relative;overflow:hidden;border:0;padding:0;background:#171717}
+.short-video-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.short-video-placeholder{height:100%;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:8px;color:#777;font-size:10px}
+.short-video-play{position:absolute;inset:0;display:grid;place-items:center;background:linear-gradient(transparent 45%,#0007)}
+.short-video-play>span{width:37px;height:37px;border-radius:50%;display:grid;place-items:center;background:#13c987;color:#04170f}
+.short-video-copy{padding:9px 10px 11px}
+.short-video-copy small{font-size:9px;color:#19c987;letter-spacing:.1em;text-transform:uppercase}
+.short-video-copy h3{font-size:12px;line-height:1.35;margin:5px 0 0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.short-videos-heading h2{font:800 clamp(28px,4vw,42px)/1.15 Manrope,Inter,Arial,sans-serif;letter-spacing:-.04em}
+.short-videos-heading h2 em{color:#19c987;font-style:normal}
+.most-viewed-section{background:#080808;border-top:1px solid #1e1e1e;border-bottom:1px solid #1e1e1e}
+.most-viewed-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:16px}
+.most-viewed-card{position:relative;overflow:hidden}
+.most-viewed-rank{position:absolute;z-index:2;top:10px;left:10px;background:#13c987;color:#04170f;font-weight:850;font-size:12px;padding:5px 8px;border-radius:5px}
+.most-viewed-art{height:135px;background:#191919;position:relative;display:grid;place-items:center;color:#777;font-weight:800;letter-spacing:.1em}
+.most-viewed-art img{width:100%;height:100%;object-fit:cover}
+.most-viewed-art b{position:absolute;right:9px;bottom:9px;background:#050505d9;color:#fff;padding:5px 8px;border-radius:4px;font-size:9px}
+.most-viewed-copy{padding:13px}
+.most-viewed-copy small{font-size:9px;color:#19c987;letter-spacing:.08em}
+.most-viewed-copy h3{font-size:14px;line-height:1.4;margin:7px 0 10px}
+.most-viewed-copy>span{display:flex;align-items:center;gap:6px;color:#999;font-size:11px}
+.icon-only-footer{background:#050505!important;border-top:1px solid #222;padding:27px 7%}
+.icon-only-footer .footer-social-links{display:flex;gap:13px}
+.icon-only-footer .footer-social-links a{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:#141414;border:1px solid #292929}
+.icon-only-footer .footer-social-links img{width:18px;height:18px;object-fit:contain}
+@media(max-width:760px){.topbar{padding:0 4%;gap:8px}.header-live-link{margin-left:auto;font-size:12px}.station-air-badge{display:none}.short-videos-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.short-video-copy{padding:7px}.short-video-copy h3{font-size:10px}.short-video-copy small{font-size:8px}.most-viewed-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.most-viewed-art{height:105px}.most-viewed-copy{padding:10px}.most-viewed-copy h3{font-size:12px}}
+@media(min-width:761px){.short-videos-grid{grid-template-columns:repeat(auto-fill,minmax(145px,1fr))}}
