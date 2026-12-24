@@ -47,7 +47,7 @@ function setProperty(property: string, content: string) {
 
 export default function RouteSeo({ path }: { path: string }) {
   useEffect(() => {
-    const normalizedPath = path === '/' ? '/' : path.replace(/\\/+$/, '');
+    const normalizedPath = path === '/' ? '/' : (path.endsWith('/') ? path.slice(0, -1) : path);
     const isPrivate = privatePaths.some(route => normalizedPath === route || normalizedPath.startsWith(route + '/'));
     const page = pages[normalizedPath];
     const title = isPrivate ? 'Staff Portal | CAT CPN TV' : page?.title || 'CAT CPN TV | Your World. Your Stories. Your TV.';
