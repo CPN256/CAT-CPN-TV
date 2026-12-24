@@ -170,11 +170,26 @@ export default function App() {
 
   useEffect(() => {
     let active = true;
-    fetch(API + '/api/live')
-      .then(response => { if (!response.ok) throw new Error('Live channel unavailable'); return response.json(); })
-      .then((data: LiveChannel) => { if (!active) return; const tiktokUrl = safeMediaUrl(data.tiktokUrl); const tiktokStatus = data.tiktokStatus === 'live' && isTikTokLiveUrl(tiktokUrl) ? 'live' : 'offline'; if (data.status === 'live' && safeMediaUrl(data.playbackUrl)) setLive({ ...data, playbackUrl: safeMediaUrl(data.playbackUrl)!, tiktokStatus, tiktokUrl: tiktokUrl || '' }); else setLive({ status: 'offline', title: data.title || 'CAT CPN TV Live', description: data.description || 'Our broadcast stream will appear here when the station is on air.', playbackUrl: '', tiktokStatus, tiktokUrl: tiktokUrl || '' }); })
-      .catch(() => { if (active) setLive({ status: 'offline', title: 'CAT CPN TV Live', description: 'Our broadcast stream will appear here when the station is on air.', playbackUrl: '', tiktokStatus: 'offline', tiktokUrl: '' }); });
-    return () => { active = false; };
+    const loadLiveStatus = () => {
+      fetch(API + '/api/live')
+        .then(response => { if (!response.ok) throw new Error('Live channel unavailable'); return response.json(); })
+        .then((data: LiveChannel) => {
+          if (!active) return;
+          const tiktokUrl = safeMediaUrl(data.tiktokUrl);
+          const tiktokStatus = data.tiktokStatus === 'live' && isTikTokLiveUrl(tiktokUrl) ? 'live' : 'offline';
+          if (data.status === 'live' && safeMediaUrl(data.playbackUrl)) {
+            setLive({ ...data, playbackUrl: safeMediaUrl(data.playbackUrl)!, tiktokStatus, tiktokUrl: tiktokUrl || '' });
+          } else {
+            setLive({ status: 'offline', title: data.title || 'CAT CPN TV Live', description: data.description || 'Our broadcast stream will appear here when the station is on air.', playbackUrl: '', tiktokStatus, tiktokUrl: tiktokUrl || '' });
+          }
+        })
+        .catch(() => {
+          if (active) setLive({ status: 'offline', title: 'CAT CPN TV Live', description: 'Our broadcast stream will appear here when the station is on air.', playbackUrl: '', tiktokStatus: 'offline', tiktokUrl: '' });
+        });
+    };
+    loadLiveStatus();
+    const poll = window.setInterval(loadLiveStatus, 15000);
+    return () => { active = false; window.clearInterval(poll); };
   }, []);
 
   useEffect(() => {
@@ -219,7 +234,7 @@ export default function App() {
     <main>
       <section className="live-section live-first-section" id="live" aria-label="CAT CPN TV live broadcast">
         <div className="live-first-heading"><h1>CAT CPN TV <span>Live</span></h1><span className={anyPlatformLive ? "live-now-pill is-live" : "live-now-pill"}><i/> {anyPlatformLive ? "ON AIR" : "OFF AIR"}</span></div>
-        <div className="live-panel live-full-panel">{live.status === 'live' && live.playbackUrl ? <div className="live-player-wrap"><UniversalVideoPlayer url={live.playbackUrl} title="CAT CPN TV live broadcast" autoPlay /></div> : <div className="live-visual live-full-visual"><div className="live-logo">CAT CPN <b>TV</b></div><div className="live-play"><Radio size={30}/></div><span className="live-label">OFF AIR</span></div>}</div>
+        <div className="live-panel live-full-panel">{live.status === 'live' && live.playbackUrl ? <div className="live-player-wrap"><UniversalVideoPlayer url={live.playbackUrl} title="CAT CPN TV live broadcast" autoPlay /></div> : <div className="live-waiting-screen"><video className="live-waiting-video" src="/videos/cat-cpn-tv-waiting.mp4" autoPlay muted loop playsInline preload="auto" aria-label="CAT CPN TV waiting screen" /><div className="live-waiting-message">WE'RE COMING UP SHORTLY AFTER THE BREAK</div></div>}</div>
         <div className="live-engagement">
           <div className="live-audience"><Globe2 size={19}/><span>Viewers from <b>around the world</b></span></div>
           <div className="live-actions">
