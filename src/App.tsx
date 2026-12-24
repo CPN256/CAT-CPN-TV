@@ -23,7 +23,7 @@ import CatchUpLibrary from './CatchUpLibrary';
 import ShortVideos from './ShortVideos';
 import ThemeToggle from './ThemeToggle';
 import EmbedPlayer from './EmbedPlayer';
-import { Play, Radio, Menu, Search, Clock3, Globe2, Tv2, ChevronRight, X, Film, Newspaper, Trophy, GraduationCap, Music2, ThumbsUp, Users, Share2, Eye } from 'lucide-react';
+import { Play, Radio, Menu, Search, Clock3, Globe2, Tv2, ChevronRight, X, Film, Newspaper, Trophy, GraduationCap, Music2, ThumbsUp, Users, Share2 } from 'lucide-react';
 import UniversalVideoPlayer from './UniversalVideoPlayer';
 
 type Programme = { _id?: string; title: string; contentType?: 'programme' | 'movie' | 'documentary'; category: string; description?: string; scheduledAt?: string | null; videoUrl?: string; thumbnailUrl?: string; views?: number; viewCount?: number };
