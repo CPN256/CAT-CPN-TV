@@ -1213,3 +1213,68 @@ body{background:#111;color:#f4f4f4}
 .footer-bottom{justify-content:center;flex-direction:column;line-height:1.7}
 .footer-links{gap:12px 17px}
 }
+
+/* Clean true-black CAT CPN TV finishing pass */
+:root{color-scheme:dark;font-family:Manrope,Inter,"Segoe UI",Arial,sans-serif;background:#050505;color:#f5f5f5}
+html{background:#050505;scroll-behavior:smooth}
+body,.site-shell{background:#050505;color:#f5f5f5}
+.topbar{background:#050505;border-bottom:1px solid #202020;box-shadow:0 8px 24px #0008}
+.brand{font-family:Manrope,Inter,"Segoe UI",sans-serif;font-weight:800;letter-spacing:-.045em}
+.header-live-link{display:inline-flex;align-items:center;gap:7px;white-space:nowrap;margin-left:12px;padding:10px 15px;border-radius:6px;background:#10c995;color:#03130e;font-size:12px;font-weight:900;letter-spacing:.04em}
+.header-live-link:hover{background:#39e5b1}
+.station-air-badge{margin-left:auto}
+.reference-hero{background:#050505}
+.reference-hero h1{font-family:Manrope,Inter,"Segoe UI",sans-serif;font-weight:850;letter-spacing:-.055em}
+.section,.newsroom-section,.shows-section{background:#050505}
+.section h2,.schedule-band h2{font-family:Manrope,Inter,"Segoe UI",sans-serif;font-weight:800;letter-spacing:-.045em}
+.section h2 em{font-style:normal;color:#12d49c}
+.live-panel,.live-info{background:#050505}
+.live-info h3{font-family:Manrope,Inter,"Segoe UI",sans-serif;font-weight:750}
+.trending-bar{background:#090909;border-top:1px solid #202020;border-bottom:1px solid #202020}
+.public-news-card,.programme-card,.short-video-card{background:#0d0d0d;border:1px solid #242424;border-radius:8px}
+.public-news-card h3,.programme-card h3{font-family:Manrope,Inter,"Segoe UI",sans-serif;font-weight:750;letter-spacing:-.025em}
+.schedule-band{background:#0c0c0c;border:1px solid #252525;border-radius:10px}
+.contact-section{display:none!important}
+.reference-footer.icon-only-footer{background:#050505;border-top:1px solid #202020;padding:32px 7% 36px;min-height:110px}
+.icon-only-footer .footer-social-links{display:flex;justify-content:center;align-items:center;gap:14px}
+.icon-only-footer .footer-social-links a{width:46px;height:46px;padding:12px;background:#111;border:1px solid #292929;border-radius:50%;transition:transform .18s ease,border-color .18s ease,background .18s ease}
+.icon-only-footer .footer-social-links a:hover{transform:translateY(-3px);background:#151515;border-color:#12c995}
+.icon-only-footer .footer-social-links img{display:block;width:100%;height:100%;object-fit:contain}
+.short-videos-section{background:#050505;border-top:1px solid #1e1e1e;border-bottom:1px solid #1e1e1e}
+.short-videos-grid{grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:12px}
+.short-video-card{border-radius:7px}
+.short-video-thumb{aspect-ratio:1/1}
+.short-video-thumb img{object-fit:cover}
+.short-video-copy{padding:8px}
+.short-video-copy small{font-size:9px}
+.short-video-copy h3{font-size:11px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.top-viewed-section{background:#050505}
+.top-viewed-columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:34px}
+.top-viewed-subtitle{margin:0 0 15px;font-size:15px;font-weight:800;color:#eaeaea}
+.top-viewed-row{display:flex;align-items:center;gap:12px;width:100%;min-width:0;padding:10px 0;border:0;border-bottom:1px solid #202020;background:transparent;color:#f4f4f4;text-align:left;text-decoration:none;cursor:pointer}
+.top-viewed-row img,.top-viewed-placeholder{width:86px;height:62px;flex:0 0 86px;object-fit:cover;border-radius:5px;background:#171717}
+.top-viewed-placeholder{display:grid;place-items:center;color:#12c995}
+.top-viewed-rank{display:grid;place-items:center;width:25px;height:25px;flex:0 0 25px;border-radius:5px;background:#12c995;color:#04130e;font-size:12px;font-weight:900}
+.top-viewed-copy{display:grid;gap:5px;min-width:0}
+.top-viewed-copy b{font-size:13px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.top-viewed-copy small{font-size:10px;color:#999}
+.top-viewed-video:hover .top-viewed-copy b,.top-viewed-row[href]:hover .top-viewed-copy b{color:#18d6a1}
+@media(max-width:760px){
+ .topbar{height:74px;min-height:74px;padding:0 4%;gap:8px}
+ .brand{font-size:15px;gap:8px}
+ .brand-logo{width:43px;height:43px}
+ .brand small{font-size:8px}
+ .header-live-link{margin-left:3px;padding:9px 10px;font-size:10px;gap:5px}
+ .station-air-badge{padding:8px 9px;font-size:8px;gap:5px}
+ .menu-toggle{width:34px;height:36px;margin-left:0}
+ .nav{top:74px}
+ .short-videos-section{padding:32px 5%}
+ .short-videos-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+ .short-video-copy{padding:7px}
+ .short-video-copy h3{font-size:10px}
+ .top-viewed-columns{grid-template-columns:1fr;gap:28px}
+ .top-viewed-row img,.top-viewed-placeholder{width:92px;height:65px;flex-basis:92px}
+ .icon-only-footer .footer-social-links{gap:10px}
+ .icon-only-footer .footer-social-links a{width:40px;height:40px;padding:10px}
+}
+@media(min-width:761px){.short-videos-grid{grid-template-columns:repeat(auto-fill,minmax(125px,1fr))}}
