@@ -1384,8 +1384,8 @@ html,body,#root{background:#050505;color:#f5f5f5}
 
 /* Minimal icon-only live actions, using the site's emerald accent without button fills. */
 .live-actions .live-icon-only,.live-actions .live-icon-only:hover,.live-actions .live-icon-only:focus,.live-actions .live-icon-only.is-active{
-  width:40px;min-width:40px;height:40px;min-height:40px;padding:0;
-  display:inline-grid;place-items:center;border:0!important;border-radius:50%;
+  width:auto;min-width:52px;height:42px;min-height:42px;padding:7px 5px;
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0!important;border-radius:8px;
   background:transparent!important;box-shadow:none!important;
   color:#18c99a!important;outline-offset:3px;
 }
