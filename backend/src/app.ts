@@ -8,7 +8,7 @@ import cookieParser from 'cookie-parser';
 import bcrypt from 'bcryptjs';
 import mongoose from 'mongoose';
 import { z } from 'zod';
-import { AnalyticsCounter, LiveBroadcast, NewsArticle, Programme, ProductionPlan, StaffAnnouncement, StaffTask, MediaAsset, NewsSubmission, User, FootballVideo } from './models.js';
+import { AnalyticsCounter, LiveBroadcast, NewsArticle, Programme, ProductionPlan, StaffAnnouncement, StaffTask, MediaAsset, NewsSubmission, User, FootballVideo, StationEngagement } from './models.js';
 import { clearSessionCookie, issueSession, requireAuth, requireRoles, setSessionCookie, type StaffRole } from './auth.js';
 
 export const app = express();
@@ -174,6 +174,36 @@ app.post('/api/analytics/view', async (req, res) => {
   await AnalyticsCounter.updateOne(
     { contentType, contentId, day },
     { $inc: { views: 1 }, $set: { title } },
+    { upsert: true }
+  );
+  res.status(202).json({ ok: true });
+});
+const engagementSchema = z.object({
+  action: z.enum(['like', 'follow', 'share', 'watch']),
+  visitorKey: z.string().trim().min(8).max(120),
+  eventKey: z.string().trim().min(8).max(120).optional()
+});
+app.get('/api/engagement', async (_req, res) => {
+  const activeSince = new Date(Date.now() - 75000);
+  const [likes, follows, shares, viewers] = await Promise.all([
+    StationEngagement.countDocuments({ action: 'like' }),
+    StationEngagement.countDocuments({ action: 'follow' }),
+    StationEngagement.countDocuments({ action: 'share' }),
+    StationEngagement.countDocuments({ action: 'watch', lastSeen: { $gte: activeSince } })
+  ]);
+  res.setHeader('Cache-Control', 'no-store');
+  res.json({ likes, follows, shares, viewers, generatedAt: new Date().toISOString() });
+});
+app.post('/api/engagement', async (req, res) => {
+  const parsed = engagementSchema.safeParse(req.body);
+  if (!parsed.success) return res.status(400).json({ error: 'Engagement event is invalid.' });
+  const { action, visitorKey, eventKey } = parsed.data;
+  const key = action === 'share' ? (eventKey || visitorKey) : visitorKey;
+  const visitorHash = createHash('sha256').update(key).digest('hex');
+  const now = new Date();
+  await StationEngagement.updateOne(
+    { action, visitorHash },
+    { $set: { lastSeen: now }, $setOnInsert: { action, visitorHash, createdAt: now } },
     { upsert: true }
   );
   res.status(202).json({ ok: true });
