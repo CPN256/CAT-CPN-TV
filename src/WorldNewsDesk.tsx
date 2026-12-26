@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { ArrowLeft, Globe2, Newspaper, CalendarDays, RefreshCw, Tv2 } from 'lucide-react';
+import { ArrowLeft, Globe2, Newspaper, RefreshCw, Tv2 } from 'lucide-react';
 
 type WorldNewsStory = { _id: string; title: string; category: string; summary: string; content: string; imageUrl?: string; publishedAt?: string };
 type WorldNewsProgramme = { _id?: string; contentType?: 'programme' | 'movie' | 'documentary'; title: string; category: string; description?: string; scheduledAt?: string | null; thumbnailUrl?: string; videoUrl?: string };
@@ -38,10 +38,10 @@ export default function WorldNewsDesk() {
       <div style={{ maxWidth: 1200, margin: '0 auto' }}>
         <a href="/" style={{ display: 'inline-flex', gap: 8, alignItems: 'center', color: '#d2d2d2', textDecoration: 'none', marginBottom: 42 }}><ArrowLeft size={17}/> CAT CPN TV</a>
         <div style={{ display: 'flex', alignItems: 'center', gap: 10, color: '#bdbdbd', fontSize: 12, fontWeight: 800, letterSpacing: 2 }}><Globe2 size={19}/> CAT CPN TV · WORLD NEWS</div>
-        <h1 style={{ fontSize: 'clamp(42px,8vw,82px)', lineHeight: 0.98, letterSpacing: '-3px', margin: '18px 0' }}>Learn.<br/><span style={{ color: '#bdbdbd' }}>Explore more.</span></h1>
-        <p style={{ maxWidth: 650, color: '#c4c5c8', lineHeight: 1.7, fontSize: 16 }}>International and regional reporting from Uganda, Africa and around the world. Explore verified stories and programmes published by the CAT CPN TV newsroom.</p>
+        <h1 style={{ fontSize: 'clamp(42px,8vw,82px)', lineHeight: 0.98, letterSpacing: '-3px', margin: '18px 0' }}>World News.<br/><span style={{ color: '#bdbdbd' }}>A wider view.</span></h1>
+        <p style={{ maxWidth: 650, color: '#c4c5c8', lineHeight: 1.7, fontSize: 16 }}>Follow important developments in Uganda, across Africa and internationally. CAT CPN TV brings together newsroom-selected reports, regional context and global coverage, with dates and sources made clear in each published story.</p>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, marginTop: 24 }}>
-          <a href="/guide" style={{ background: '#fff', color: '#111', padding: '12px 17px', borderRadius: 6, fontWeight: 800, textDecoration: 'none', display: 'inline-flex', gap: 8, alignItems: 'center' }}><CalendarDays size={16}/> TV Guide</a>
+          <a href="/vod" style={{ background: '#fff', color: '#111', padding: '12px 17px', borderRadius: 6, fontWeight: 800, textDecoration: 'none', display: 'inline-flex', gap: 8, alignItems: 'center' }}><Tv2 size={16}/> Watch reports</a>
           <a href="/reporter" style={{ border: '1px solid #777', color: '#fff', padding: '12px 17px', borderRadius: 6, fontWeight: 700, textDecoration: 'none' }}>Submit a world news story</a>
         </div>
       </div>
@@ -53,7 +53,7 @@ export default function WorldNewsDesk() {
       </div>
       {loading ? <p>Loading world-news coverage…</p> : error ? <p role="status">{error}</p> : sortedStories.length ? <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%,290px),1fr))', gap: 20 }}>
         {sortedStories.map(story => <article key={story._id} style={{ background: '#fff', border: '1px solid #e2e2df', borderRadius: 10, overflow: 'hidden' }}>
-          {safeImage(story.imageUrl) ? <img src={safeImage(story.imageUrl)} alt="" loading="lazy" style={{ width: '100%', aspectRatio: '16/9', objectFit: 'cover' }}/> : <div style={{ aspectRatio: '16/9', display: 'grid', placeItems: 'center', background: '#e8e8e5' }}><Newspaper size={38} color="#777"/></div>}
+          {safeImage(story.imageUrl) ? <img src={safeImage(story.imageUrl)} alt={story.title} loading="lazy" style={{ width: '100%', aspectRatio: '16/9', objectFit: 'cover' }}/> : <div style={{ aspectRatio: '16/9', display: 'grid', placeItems: 'center', background: '#e8e8e5' }}><Newspaper size={38} color="#777"/></div>}
           <div style={{ padding: 18 }}><div style={{ color: '#666', fontSize: 11, fontWeight: 800, letterSpacing: 1 }}>WORLD NEWS{story.publishedAt ? ' · ' + new Date(story.publishedAt).toLocaleDateString() : ''}</div><h3 style={{ fontSize: 21, lineHeight: 1.25, margin: '10px 0' }}>{story.title}</h3><p style={{ color: '#555', lineHeight: 1.6 }}>{story.summary}</p><button type="button" onClick={() => setSelected(story)} style={{ border: 0, background: 'transparent', padding: 0, fontWeight: 800, cursor: 'pointer' }}>Read story →</button></div>
         </article>)}
       </div> : <div style={{ background: '#fff', border: '1px dashed #ccc', borderRadius: 10, padding: 32, textAlign: 'center' }}><Newspaper size={30} color="#777"/><h3>World News stories are coming soon</h3><p style={{ color: '#666' }}>Published world-news stories from the CAT CPN TV newsroom will appear here.</p></div>}
