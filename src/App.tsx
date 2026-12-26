@@ -23,7 +23,7 @@ import CatchUpLibrary from './CatchUpLibrary';
 import ShortVideos from './ShortVideos';
 import ThemeToggle from './ThemeToggle';
 import EmbedPlayer from './EmbedPlayer';
-import { Play, Radio, Menu, Search, Clock3, Globe2, Tv2, ChevronRight, X, Film, Newspaper, Trophy, GraduationCap, Music2, ThumbsUp, Users, Share2 } from 'lucide-react';
+import { Play, Radio, Menu, Search, Clock3, Globe2, Tv2, ChevronRight, X, Film, Newspaper, Trophy, GraduationCap, Music2, ThumbsUp, Users, Share2, Eye } from 'lucide-react';
 import UniversalVideoPlayer from './UniversalVideoPlayer';
 import RouteSeo from './RouteSeo';
 
@@ -34,11 +34,7 @@ type LiveChannel = { status: 'offline' | 'live'; title: string; description: str
 type DisplayProgramme = { _id?: string; category: string; title: string; description: string; time: string; tone: string; videoUrl?: string; thumbnailUrl?: string; views: number };
 const API = (import.meta as ImportMeta & { env?: { VITE_API_URL?: string } }).env?.VITE_API_URL || '';
 function trackView(contentType: 'programme' | 'news', contentId: string | undefined, title: string) { if (!contentId) return; void fetch(API + '/api/analytics/view', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ contentType, contentId, title }) }).catch(() => undefined); }
-const fallbackProgrammes: DisplayProgramme[] = [
-  { category: 'NEWS', title: 'The World in Focus', description: 'Stories and perspectives shaping the world.', time: 'Daily · 7:00 PM', tone: 'news', views: 0 },
-  { category: 'CULTURE', title: 'The Culture Lounge', description: 'Music, people, creativity and culture.', time: 'Fridays · 8:30 PM', tone: 'culture', views: 0 },
-  { category: 'SPORTS', title: 'The Matchday Review', description: 'A fresh look at the biggest sporting moments.', time: 'Weekends · 6:00 PM', tone: 'sports', views: 0 },
-];
+const fallbackProgrammes: DisplayProgramme[] = [];
 function safeMediaUrl(value?: string) {
   if (!value) return undefined;
   try {
@@ -116,6 +112,58 @@ export default function App() {
   const [selectedProgramme, setSelectedProgramme] = useState<DisplayProgramme | null>(null);
   const [likedLive, setLikedLive] = useState(false);
   const [followingStation, setFollowingStation] = useState(false);
+  const [engagement, setEngagement] = useState({ likes: 0, follows: 0, shares: 0, viewers: 0 });
+  const [engagementKey, setEngagementKey] = useState('');
+
+  useEffect(() => {
+    let key = window.localStorage.getItem('catcpn-tv-engagement-key');
+    if (!key) {
+      key = window.crypto?.randomUUID?.() || 'cpn-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2);
+      window.localStorage.setItem('catcpn-tv-engagement-key', key);
+    }
+    setEngagementKey(key);
+    setLikedLive(window.localStorage.getItem('catcpn-tv-liked') === '1');
+    setFollowingStation(window.localStorage.getItem('catcpn-tv-following') === '1');
+  }, []);
+
+  useEffect(() => {
+    if (!engagementKey) return;
+    let active = true;
+    const send = (action: 'watch') => fetch(API + '/api/engagement', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action, visitorKey: engagementKey })
+    }).catch(() => undefined);
+    const refresh = () => fetch(API + '/api/engagement')
+      .then(response => { if (!response.ok) throw new Error('Engagement unavailable'); return response.json(); })
+      .then(data => { if (active) setEngagement({ likes: Number(data.likes) || 0, follows: Number(data.follows) || 0, shares: Number(data.shares) || 0, viewers: Number(data.viewers) || 0 }); })
+      .catch(() => undefined);
+    void send('watch');
+    void refresh();
+    const heartbeat = window.setInterval(() => { void send('watch'); }, 25000);
+    const poll = window.setInterval(refresh, 15000);
+    const onVisible = () => { if (document.visibilityState === 'visible') { void send('watch'); void refresh(); } };
+    document.addEventListener('visibilitychange', onVisible);
+    return () => { active = false; window.clearInterval(heartbeat); window.clearInterval(poll); document.removeEventListener('visibilitychange', onVisible); };
+  }, [engagementKey]);
+
+  const recordStationAction = async (action: 'like' | 'follow' | 'share') => {
+    if (!engagementKey) return;
+    const eventKey = action === 'share' ? (window.crypto?.randomUUID?.() || String(Date.now()) + Math.random()) : engagementKey;
+    try {
+      const response = await fetch(API + '/api/engagement', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action, visitorKey: engagementKey, eventKey })
+      });
+      if (!response.ok) throw new Error('Could not save engagement');
+      const data = await fetch(API + '/api/engagement');
+      if (data.ok) {
+        const counts = await data.json();
+        setEngagement({ likes: Number(counts.likes) || 0, follows: Number(counts.follows) || 0, shares: Number(counts.shares) || 0, viewers: Number(counts.viewers) || 0 });
+      }
+      if (action === 'like') { setLikedLive(true); window.localStorage.setItem('catcpn-tv-liked', '1'); }
+      if (action === 'follow') { setFollowingStation(true); window.localStorage.setItem('catcpn-tv-following', '1'); }
+    } catch { /* Keep the UI honest when the analytics service is unavailable. */ }
+  };
 
   useEffect(() => {
     let active = true;
@@ -237,11 +285,12 @@ export default function App() {
         <div className="live-first-heading"><h1>CAT CPN TV <span>Live</span></h1><span className={anyPlatformLive ? "live-now-pill is-live" : "live-now-pill"}><i/> {anyPlatformLive ? "ON AIR" : "OFF AIR"}</span></div>
         <div className="live-panel live-full-panel">{live.status === 'live' && live.playbackUrl ? <div className="live-player-wrap"><UniversalVideoPlayer url={live.playbackUrl} title="CAT CPN TV live broadcast" autoPlay /></div> : <div className="live-waiting-screen"><video className="live-waiting-video" src="/videos/cat-cpn-tv-waiting.mp4" autoPlay muted loop playsInline preload="auto" aria-label="CAT CPN TV waiting screen" /><div className="live-waiting-message">WE'RE COMING UP SHORTLY AFTER THE BREAK</div></div>}</div>
         <div className="live-engagement">
-          <div className="live-audience"><Globe2 size={19}/><span>Viewers from <b>around the world</b></span></div>
-          <div className="live-actions">
-            <button type="button" className="live-action live-icon-only" aria-label="Like" title="Like" onClick={() => setLikedLive(value => !value)} aria-pressed={likedLive}><ThumbsUp size={21}/></button>
-            <button type="button" className="live-action live-icon-only" aria-label="Follow CAT CPN TV" title="Follow CAT CPN TV" onClick={() => setFollowingStation(value => !value)} aria-pressed={followingStation}><Users size={21}/></button>
-            <button type="button" className="live-action live-icon-only" aria-label="Share" title="Share" onClick={() => { const url = window.location.href; if (navigator.share) void navigator.share({ title: "CAT CPN TV", url }).catch(() => undefined); else if (navigator.clipboard) void navigator.clipboard.writeText(url); }}><Share2 size={21}/></button>
+          <div className="live-audience"><Globe2 size={18}/><span>CAT CPN TV audience</span></div>
+          <div className="live-actions" aria-label="Live audience activity">
+            <button type="button" className={likedLive ? "live-action live-icon-only is-active" : "live-action live-icon-only"} aria-label={`Like, ${engagement.likes} likes`} title="Like" onClick={() => { if (!likedLive) void recordStationAction('like'); }} aria-pressed={likedLive}><ThumbsUp size={20}/><span className="live-action-count">{engagement.likes.toLocaleString()}</span></button>
+            <button type="button" className={followingStation ? "live-action live-icon-only is-active" : "live-action live-icon-only"} aria-label={`Follow, ${engagement.follows} followers`} title="Follow CAT CPN TV" onClick={() => { if (!followingStation) void recordStationAction('follow'); }} aria-pressed={followingStation}><Users size={20}/><span className="live-action-count">{engagement.follows.toLocaleString()}</span></button>
+            <button type="button" className="live-action live-icon-only" aria-label={`Share, ${engagement.shares} shares`} title="Share" onClick={async () => { const url = window.location.href; try { if (navigator.share) await navigator.share({ title: "CAT CPN TV", url }); else if (navigator.clipboard) await navigator.clipboard.writeText(url); else return; await recordStationAction('share'); } catch { /* A cancelled share is not counted. */ } }}><Share2 size={20}/><span className="live-action-count">{engagement.shares.toLocaleString()}</span></button>
+            <span className="live-action live-watch-count" title="People currently watching"><Eye size={20}/><span className="live-action-count">{engagement.viewers.toLocaleString()}</span><span className="live-watch-label">watching</span></span>
           </div>
         </div>
       </section>
