@@ -10,6 +10,7 @@ import mongoose from 'mongoose';
 import { z } from 'zod';
 import { AnalyticsCounter, LiveBroadcast, NewsArticle, Programme, ProductionPlan, StaffAnnouncement, StaffTask, MediaAsset, NewsSubmission, User, FootballVideo, StationEngagement } from './models.js';
 import { clearSessionCookie, issueSession, requireAuth, requireRoles, setSessionCookie, type StaffRole } from './auth.js';
+import { ingestNewsFeeds } from './news-ingest.js';
 
 export const app = express();
 // Vercel forwards requests through one trusted proxy; required for client IP rate limiting.
@@ -430,8 +431,23 @@ app.get('/api/videos', async (_req, res) => {
   res.json({ items });
 });
 app.get('/api/news', async (_req, res) => {
-  const items = await NewsArticle.find({ status: 'published' }).sort({ publishedAt: -1 }).select('title category summary content imageUrl publishedAt');
+  const items = await NewsArticle.find({ status: 'published' }).sort({ publishedAt: -1 }).limit(15).select('title category summary content imageUrl sourceUrl sourceName publishedAt').lean();
+  res.setHeader('Cache-Control', 'public, max-age=60, s-maxage=120, stale-while-revalidate=300');
   res.json({ items });
+});
+
+// Vercel Schedule: collect RSS headlines into newsroom drafts; never auto-publish unverified stories.
+app.get('/api/cron/news-ingest', async (req, res) => {
+  const secret = process.env.CRON_SECRET;
+  if (!secret) return res.status(503).json({ error: 'CRON_SECRET is not configured.' });
+  if (req.headers.authorization !== 'Bearer ' + secret) return res.status(401).json({ error: 'Unauthorized.' });
+  try {
+    const result = await ingestNewsFeeds();
+    res.setHeader('Cache-Control', 'no-store');
+    return res.json({ ok: true, ...result });
+  } catch {
+    return res.status(500).json({ error: 'News collection failed. Check the API logs.' });
+  }
 });
 app.get('/api/schedule', async (_req, res) => {
   const items = await Programme.find({
