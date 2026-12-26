@@ -4,10 +4,10 @@ const SITE = 'https://tv.catcpn.cc.cd';
 
 const pages: Record<string, { title: string; description: string }> = {
   '/': { title: 'CAT CPN TV | Live TV, News, Sport & Entertainment', description: 'Watch CAT CPN TV for news, sport, culture, education and entertainment from Uganda for a worldwide audience. Explore live broadcasts, programmes and on-demand videos.' },
-  '/education': { title: 'Education News & Programmes | CAT CPN TV', description: 'Discover education stories, learning features and educational programmes from CAT CPN TV.' },
-  '/world-news': { title: 'World News | CAT CPN TV', description: 'Read international news and global stories covered by the CAT CPN TV newsroom.' },
-  '/entertainment': { title: 'Entertainment News & Programmes | CAT CPN TV', description: 'Discover entertainment news, music, culture and programme highlights from CAT CPN TV.' },
-  '/vod': { title: 'Watch On Demand | CAT CPN TV', description: 'Browse recorded programmes and catch-up videos from CAT CPN TV and watch when it suits you.' },
+  '/education': { title: 'Education News, Learning & Programmes in Uganda | CAT CPN TV', description: 'Read education news and learning features from Uganda and beyond. Explore school and university developments, skills, science, technology and educational programmes from CAT CPN TV.' },
+  '/world-news': { title: 'World News & International Updates | CAT CPN TV', description: 'Follow news and current affairs from Uganda, Africa and around the world. Explore regional developments, international reports and global stories selected by the CAT CPN TV newsroom.' },
+  '/entertainment': { title: 'Entertainment News, Music & Culture | CAT CPN TV', description: 'Explore entertainment news, music, film, television, arts, culture and creator stories, plus available CAT CPN TV programmes.' },
+  '/vod': { title: 'Watch TV Programmes On Demand | CAT CPN TV', description: 'Browse CAT CPN TV recorded programmes and available catch-up episodes. Search the video library by programme title or category and watch on demand.' },
   '/privacy': { title: 'Privacy Policy | CAT CPN TV', description: 'Read how CAT CPN TV handles information when visitors use its website and services.' },
   '/terms': { title: 'Terms of Use | CAT CPN TV', description: 'Read the terms that apply when using the CAT CPN TV website, programmes and services.' },
   '/copyright': { title: 'Copyright & Media Policy | CAT CPN TV', description: 'Learn about CAT CPN TV copyright, media permissions, attribution and content submission policies.' },
