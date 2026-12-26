@@ -5,17 +5,9 @@ import NewsroomDashboard from './NewsroomDashboard';
 import GraphicsStudio from './GraphicsStudio';
 import BroadcastControlRoom from './BroadcastControlRoom';
 import CollaborationCentre from './CollaborationCentre';
-import ProgrammeGuide from './ProgrammeGuide';
 import VideoOnDemand from './VideoOnDemand';
-import MoviesDocumentaries from './MoviesDocumentaries';
-import SportsDesk from './SportsDesk';
-import FootballLive from './FootballLive';
 import EducationDesk from './EducationDesk';
-import BusinessTechDesk from './BusinessTechDesk';
 import WorldNewsDesk from './WorldNewsDesk';
-import CommunityDesk from './CommunityDesk';
-import WeatherTravelDesk from './WeatherTravelDesk';
-import KidsFamilyDesk from './KidsFamilyDesk';
 import EntertainmentDesk from './EntertainmentDesk';
 import LegalPages from './LegalPages';
 import EditorialSections from './EditorialSections';
@@ -87,17 +79,9 @@ export default function App() {
   if (window.location.pathname === '/graphics') return <><RouteSeo path="/graphics" /><GraphicsStudio /></>;
   if (window.location.pathname === '/control-room') return <><RouteSeo path="/control-room" /><BroadcastControlRoom /></>;
   if (window.location.pathname === '/collaboration') return <><RouteSeo path="/collaboration" /><CollaborationCentre /></>;
-  if (window.location.pathname === '/guide') return <><RouteSeo path="/guide" /><ProgrammeGuide /></>;
   if (window.location.pathname === '/vod') return <><RouteSeo path="/vod" /><VideoOnDemand /></>;
-  if (window.location.pathname === '/movies') return <><RouteSeo path="/movies" /><MoviesDocumentaries /></>;
-  if (window.location.pathname === '/sports') return <><RouteSeo path="/sports" /><SportsDesk /></>;
-  if (window.location.pathname === '/football-live') return <><RouteSeo path="/football-live" /><FootballLive /></>;
   if (window.location.pathname === '/education') return <><RouteSeo path="/education" /><EducationDesk /></>;
-  if (window.location.pathname === '/business-tech') return <><RouteSeo path="/business-tech" /><BusinessTechDesk /></>;
   if (window.location.pathname === '/world-news') return <><RouteSeo path="/world-news" /><WorldNewsDesk /></>;
-  if (window.location.pathname === '/community') return <><RouteSeo path="/community" /><CommunityDesk /></>;
-  if (window.location.pathname === '/weather-travel') return <><RouteSeo path="/weather-travel" /><WeatherTravelDesk /></>;
-  if (window.location.pathname === '/kids-family') return <><RouteSeo path="/kids-family" /><KidsFamilyDesk /></>;
   if (window.location.pathname === '/entertainment') return <><RouteSeo path="/entertainment" /><EntertainmentDesk /></>;
   if (window.location.pathname === '/editorial-desk') return <><RouteSeo path="/editorial-desk" /><ReporterPortal reviewOnly /></>;
   if (['/privacy', '/terms', '/copyright', '/editorial', '/contact-policy'].includes(window.location.pathname)) return <><RouteSeo path={window.location.pathname} /><LegalPages /></>;
@@ -274,9 +258,9 @@ export default function App() {
       <a className="header-live-link" href="#live"><Radio size={15}/> LIVE TV</a><span className={anyPlatformLive ? "station-air-badge is-on-air" : "station-air-badge"}><i/> {anyPlatformLive ? "ON AIR" : "OFF AIR"}</span>
       <button className="menu-toggle" onClick={() => setMenuOpen(!menuOpen)} aria-label={menuOpen ? "Close menu" : "Open menu"} aria-expanded={menuOpen}>{menuOpen ? <X /> : <Menu />}</button>
       <nav className={menuOpen ? "nav open" : "nav"} aria-label="Main navigation">
-        <a href="#shows" onClick={() => setMenuOpen(false)}>Programs</a><a href="#catch-up" onClick={() => setMenuOpen(false)}>Videos</a><a href="#news" onClick={() => setMenuOpen(false)}>News</a><a href="#schedule" onClick={() => setMenuOpen(false)}>TV Guide</a>
+        <a href="#shows" onClick={() => setMenuOpen(false)}>Programs</a><a href="#catch-up" onClick={() => setMenuOpen(false)}>Videos</a><a href="#news" onClick={() => setMenuOpen(false)}>News</a><a href="#schedule" onClick={() => setMenuOpen(false)}>Schedule</a>
         <details className="nav-more"><summary>More <ChevronRight size={13}/></summary><div className="nav-more-menu">
-          <a href="/sports" onClick={() => setMenuOpen(false)}>Sports</a><a href="/football-live" onClick={() => setMenuOpen(false)}>Football Live</a><a href="/education" onClick={() => setMenuOpen(false)}>Education</a><a href="/business-tech" onClick={() => setMenuOpen(false)}>Business & Technology</a><a href="/world-news" onClick={() => setMenuOpen(false)}>World News</a><a href="/community" onClick={() => setMenuOpen(false)}>Community</a><a href="/weather-travel" onClick={() => setMenuOpen(false)}>Weather & Travel</a><a href="/kids-family" onClick={() => setMenuOpen(false)}>Kids & Family</a><a href="/entertainment" onClick={() => setMenuOpen(false)}>Entertainment</a><a href="/vod" onClick={() => setMenuOpen(false)}>On Demand</a><a href="/movies" onClick={() => setMenuOpen(false)}>Movies & Docs</a><a href="/guide" onClick={() => setMenuOpen(false)}>TV Guide</a>
+          <a href="/education" onClick={() => setMenuOpen(false)}>Education</a><a href="/world-news" onClick={() => setMenuOpen(false)}>World News</a><a href="/entertainment" onClick={() => setMenuOpen(false)}>Entertainment</a><a href="/vod" onClick={() => setMenuOpen(false)}>On Demand</a>
         </div></details>
       </nav>
     </header>
