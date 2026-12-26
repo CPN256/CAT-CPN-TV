@@ -70,6 +70,17 @@ export default function UniversalVideoPlayer({ url, title, poster, autoPlay = fa
   const [resolvedTikTok, setResolvedTikTok] = useState('');
   const [message, setMessage] = useState('');
   const embedUrl = descriptor?.url || resolvedTikTok;
+  const playableEmbedUrl = useMemo(() => {
+    if (!embedUrl) return '';
+    try {
+      const parsed = new URL(embedUrl);
+      if (autoPlay) {
+        parsed.searchParams.set('autoplay', '1');
+        if (descriptor?.provider === 'YouTube') parsed.searchParams.set('mute', '1');
+      }
+      return parsed.toString();
+    } catch { return embedUrl; }
+  }, [embedUrl, autoPlay, descriptor?.provider]);
   const direct = !descriptor && !!source;
   const isHls = /\.m3u8(?:$|[?#])/i.test(source);
 
@@ -105,7 +116,7 @@ export default function UniversalVideoPlayer({ url, title, poster, autoPlay = fa
 
   const frameStyle: CSSProperties = { width: '100%', aspectRatio, background: '#000', ...style };
   if (!source) return <div className={className} style={{ ...frameStyle, display: 'grid', placeItems: 'center', color: '#bbb' }}>Video link unavailable.</div>;
-  if (embedUrl) return <div className={className} style={frameStyle}><iframe src={embedUrl} title={title} allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen" referrerPolicy="strict-origin-when-cross-origin" allowFullScreen loading="eager" style={{ width: '100%', height: '100%', minHeight: 220, border: 0, display: 'block' }}/></div>;
+  if (playableEmbedUrl) return <div className={className} style={frameStyle}><iframe src={playableEmbedUrl} title={title} allow="autoplay; accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen" referrerPolicy="strict-origin-when-cross-origin" allowFullScreen loading="eager" style={{ width: '100%', height: '100%', minHeight: 220, border: 0, display: 'block' }}/></div>;
   if (descriptor?.provider === 'TikTok') return <div className={className} style={{ ...frameStyle, minHeight: 260, display: 'grid', placeItems: 'center', padding: 20, color: '#ddd', textAlign: 'center' }}><div>{message || 'Preparing TikTok player…'}<p><a href={source} target="_blank" rel="noopener noreferrer">Open original video</a></p></div></div>;
-  return <div className={className} style={frameStyle}><video ref={videoRef} controls playsInline autoPlay={autoPlay} poster={allowed(poster) || undefined} aria-label={title} onError={() => setMessage('This link may be a webpage rather than a direct video file.') } style={{ width: '100%', height: '100%', maxHeight: '70vh', display: 'block', objectFit: 'contain', background: '#000' }}>Your browser does not support video playback.</video>{message && <div style={{ color: '#ddd', padding: 10, fontSize: 13 }}>{message} <a href={source} target="_blank" rel="noopener noreferrer">Open source</a></div>}</div>;
+  return <div className={className} style={frameStyle}><video ref={videoRef} controls playsInline muted={autoPlay} autoPlay={autoPlay} poster={allowed(poster) || undefined} aria-label={title} onError={() => setMessage('This link may be a webpage rather than a direct video file.') } style={{ width: '100%', height: '100%', display: 'block', objectFit: 'contain', background: '#000' }}>Your browser does not support video playback.</video>{message && <div style={{ color: '#ddd', padding: 10, fontSize: 13 }}>{message} <a href={source} target="_blank" rel="noopener noreferrer">Open source</a></div>}</div>;
 }
