@@ -11,5 +11,12 @@
       "src": "/(.*)",
       "dest": "/api/[...all].ts"
     }
-  ]
+  ],
+  "schedules": {
+    "news-ingest": {
+      "path": "/api/cron/news-ingest",
+      "schedule": "*/30 * * * *",
+      "requestMethod": "GET"
+    }
+  }
 }
