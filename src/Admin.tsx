@@ -31,7 +31,7 @@ function youtubeEmbedUrl(value?: string) {
     const validVideoId = /^[A-Za-z0-9_-]{11}$/.test(videoId);
     const listId = url.searchParams.get('list') || '';
     if (validVideoId) {
-      const params = new URLSearchParams({ autoplay: '1', playsinline: '1' });
+      const params = new URLSearchParams({ autoplay: '1', mute: '1', playsinline: '1' });
       if (listId) params.set('list', listId);
       return `https://www.youtube-nocookie.com/embed/${videoId}?${params.toString()}`;
     }
