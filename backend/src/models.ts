@@ -34,10 +34,14 @@ const newsArticleSchema = new Schema({
   summary: { type: String, trim: true, maxlength: 280, default: '' },
   content: { type: String, required: true, trim: true, maxlength: 12000 },
   imageUrl: { type: String, trim: true, default: '' },
+  sourceUrl: { type: String, trim: true, maxlength: 2000, default: '' },
+  sourceName: { type: String, trim: true, maxlength: 160, default: '' },
+  imported: { type: Boolean, default: false, index: true },
   status: { type: String, enum: ['draft', 'published'], default: 'draft' },
   publishedAt: { type: Date, default: null },
   createdBy: { type: Schema.Types.ObjectId, ref: 'User', required: true }
 }, { timestamps: true });
+newsArticleSchema.index({ sourceUrl: 1 }, { unique: true, sparse: true });
 
 export type NewsArticleDocument = InferSchemaType<typeof newsArticleSchema> & mongoose.Document;
 export const NewsArticle = mongoose.models.NewsArticle || mongoose.model('NewsArticle', newsArticleSchema);
