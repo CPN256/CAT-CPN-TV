@@ -6,18 +6,10 @@ const site = 'https://tv.catcpn.cc.cd';
 
 const pages = {
   '/': ['CAT CPN TV | Live TV, News, Sport & Entertainment', 'Watch CAT CPN TV for news, sport, culture, education and entertainment from Uganda for a worldwide audience. Explore live broadcasts, programmes and on-demand videos.'],
-  '/movies': ['Movies & Documentaries | CAT CPN TV', 'Explore the CAT CPN TV collection of selected movies and documentaries, with titles available to watch online.'],
-  '/sports': ['Sports News & Programmes | CAT CPN TV', 'Follow sports reporting, headlines, programme highlights and stories from Uganda and across the sporting world on CAT CPN TV.'],
-  '/football-live': ['Football Fixtures, Live Updates & Highlights | CAT CPN TV', 'Follow football fixtures, match updates and authorised highlights from African and international competitions with CAT CPN TV.'],
   '/education': ['Education News & Programmes | CAT CPN TV', 'Discover education stories, learning features and educational programmes from CAT CPN TV.'],
-  '/business-tech': ['Business & Technology | CAT CPN TV', 'Explore business, innovation and technology reporting from Uganda and around the world on CAT CPN TV.'],
   '/world-news': ['World News | CAT CPN TV', 'Read international news and global stories covered by the CAT CPN TV newsroom.'],
-  '/community': ['Community Stories | CAT CPN TV', 'Discover community news, local voices and stories that matter to people and neighbourhoods.'],
-  '/weather-travel': ['Weather & Travel | CAT CPN TV', 'Explore weather, travel ideas and destination stories from CAT CPN TV.'],
-  '/kids-family': ['Kids & Family Programmes | CAT CPN TV', 'Explore family-friendly programmes and stories selected by CAT CPN TV.'],
   '/entertainment': ['Entertainment News & Programmes | CAT CPN TV', 'Discover entertainment news, music, culture and programme highlights from CAT CPN TV.'],
   '/vod': ['Watch On Demand | CAT CPN TV', 'Browse recorded programmes and catch-up videos from CAT CPN TV and watch when it suits you.'],
-  '/guide': ['TV Schedule & Programme Guide | CAT CPN TV', 'Check the CAT CPN TV programme guide and find upcoming broadcasts and scheduled shows.'],
   '/privacy': ['Privacy Policy | CAT CPN TV', 'Read how CAT CPN TV handles information when visitors use its website and services.'],
   '/terms': ['Terms of Use | CAT CPN TV', 'Read the terms that apply when using the CAT CPN TV website, programmes and services.'],
   '/copyright': ['Copyright & Media Policy | CAT CPN TV', 'Learn about CAT CPN TV copyright, media permissions, attribution and content submission policies.'],
