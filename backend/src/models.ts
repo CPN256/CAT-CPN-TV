@@ -69,6 +69,18 @@ analyticsCounterSchema.index({ contentType: 1, contentId: 1, day: 1 }, { unique:
 analyticsCounterSchema.index({ day: 1 });
 export const AnalyticsCounter = mongoose.models.AnalyticsCounter || mongoose.model('AnalyticsCounter', analyticsCounterSchema);
 
+// Anonymous station-wide engagement and short-lived audience presence.
+// Only a one-way hash of a random browser key is stored; no names, emails or IPs.
+const stationEngagementSchema = new Schema({
+  action: { type: String, enum: ['like', 'follow', 'share', 'watch'], required: true },
+  visitorHash: { type: String, required: true },
+  lastSeen: { type: Date, default: Date.now }
+}, { timestamps: true });
+stationEngagementSchema.index({ action: 1, visitorHash: 1 }, { unique: true });
+stationEngagementSchema.index({ action: 1, lastSeen: 1 });
+export const StationEngagement = mongoose.models.StationEngagement || mongoose.model('StationEngagement', stationEngagementSchema);
+
+
 
 // Shared presenter and production plans, keyed by programme for access across staff devices.
 const productionSegmentSchema = new Schema({
