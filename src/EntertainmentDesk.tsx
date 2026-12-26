@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { ArrowLeft, Clapperboard, Film, CalendarDays, RefreshCw, Tv2 } from 'lucide-react';
+import { ArrowLeft, Clapperboard, Film, RefreshCw, Tv2 } from 'lucide-react';
 
 type EntertainmentStory = { _id: string; title: string; category: string; summary: string; content: string; imageUrl?: string; publishedAt?: string };
 type EntertainmentProgramme = { _id?: string; contentType?: 'programme' | 'movie' | 'documentary'; title: string; category: string; description?: string; scheduledAt?: string | null; thumbnailUrl?: string; videoUrl?: string };
@@ -39,9 +39,9 @@ export default function EntertainmentDesk() {
         <a href="/" style={{ display: 'inline-flex', gap: 8, alignItems: 'center', color: '#d2d2d2', textDecoration: 'none', marginBottom: 42 }}><ArrowLeft size={17}/> CAT CPN TV</a>
         <div style={{ display: 'flex', alignItems: 'center', gap: 10, color: '#bdbdbd', fontSize: 12, fontWeight: 800, letterSpacing: 2 }}><Clapperboard size={19}/> CAT CPN TV · ENTERTAINMENT</div>
         <h1 style={{ fontSize: 'clamp(42px,8vw,82px)', lineHeight: 0.98, letterSpacing: '-3px', margin: '18px 0' }}>Watch.<br/><span style={{ color: '#bdbdbd' }}>Feel the moment.</span></h1>
-        <p style={{ maxWidth: 650, color: '#c4c5c8', lineHeight: 1.7, fontSize: 16 }}>Entertainment reporting, music, culture and programmes from CAT CPN TV. Explore published content selected by our newsroom.</p>
+        <p style={{ maxWidth: 650, color: '#c4c5c8', lineHeight: 1.7, fontSize: 16 }}>Discover entertainment reporting, music, film, television, arts, culture and creator stories selected by the CAT CPN TV newsroom. Browse published features and watch available station programmes.</p>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, marginTop: 24 }}>
-          <a href="/guide" style={{ background: '#fff', color: '#111', padding: '12px 17px', borderRadius: 6, fontWeight: 800, textDecoration: 'none', display: 'inline-flex', gap: 8, alignItems: 'center' }}><CalendarDays size={16}/> TV Guide</a>
+          <a href="/vod" style={{ background: '#fff', color: '#111', padding: '12px 17px', borderRadius: 6, fontWeight: 800, textDecoration: 'none', display: 'inline-flex', gap: 8, alignItems: 'center' }}><Tv2 size={16}/> Watch programmes</a>
           <a href="/reporter" style={{ border: '1px solid #777', color: '#fff', padding: '12px 17px', borderRadius: 6, fontWeight: 700, textDecoration: 'none' }}>Submit an entertainment story</a>
         </div>
       </div>
@@ -53,7 +53,7 @@ export default function EntertainmentDesk() {
       </div>
       {loading ? <p>Loading entertainment coverage…</p> : error ? <p role="status">{error}</p> : sortedStories.length ? <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%,290px),1fr))', gap: 20 }}>
         {sortedStories.map(story => <article key={story._id} style={{ background: '#fff', border: '1px solid #e2e2df', borderRadius: 10, overflow: 'hidden' }}>
-          {safeImage(story.imageUrl) ? <img src={safeImage(story.imageUrl)} alt="" loading="lazy" style={{ width: '100%', aspectRatio: '16/9', objectFit: 'cover' }}/> : <div className="entertainment-art-fallback"><Film size={34}/><span>CAT CPN TV · ENTERTAINMENT</span></div>}
+          {safeImage(story.imageUrl) ? <img src={safeImage(story.imageUrl)} alt={story.title} loading="lazy" style={{ width: '100%', aspectRatio: '16/9', objectFit: 'cover' }}/> : <div className="entertainment-art-fallback"><Film size={34}/><span>CAT CPN TV · ENTERTAINMENT</span></div>}
           <div style={{ padding: 18 }}><div style={{ color: '#666', fontSize: 11, fontWeight: 800, letterSpacing: 1 }}>ENTERTAINMENT{story.publishedAt ? ' · ' + new Date(story.publishedAt).toLocaleDateString() : ''}</div><h3 style={{ fontSize: 21, lineHeight: 1.25, margin: '10px 0' }}>{story.title}</h3><p style={{ color: '#555', lineHeight: 1.6 }}>{story.summary}</p><button type="button" onClick={() => setSelected(story)} style={{ border: 0, background: 'transparent', padding: 0, fontWeight: 800, cursor: 'pointer' }}>Read story →</button></div>
         </article>)}
       </div> : <div style={{ background: '#fff', border: '1px dashed #ccc', borderRadius: 10, padding: 32, textAlign: 'center' }}><Film size={30} color="#777"/><h3>Entertainment stories are coming soon</h3><p style={{ color: '#666' }}>Published entertainment stories from the CAT CPN TV newsroom will appear here.</p></div>}
@@ -69,7 +69,7 @@ export default function EntertainmentDesk() {
     </div>
     {selected && <div role="dialog" aria-modal="true" aria-label={selected.title} onMouseDown={event => { if (event.target === event.currentTarget) setSelected(null); }} style={{ position: 'fixed', inset: 0, zIndex: 1000, background: '#000b', display: 'grid', placeItems: 'center', padding: 16 }}>
       <article style={{ width: 'min(760px,100%)', maxHeight: '90vh', overflow: 'auto', background: '#fff', color: '#111', borderRadius: 10, padding: 'clamp(18px,4vw,32px)' }}>
-        <button type="button" onClick={() => setSelected(null)} style={{ float: 'right', border: '1px solid #ccc', borderRadius: 6, padding: '7px 12px', background: '#fff' }}>Close</button><div style={{ color: '#666', fontSize: 11, fontWeight: 800, letterSpacing: 1 }}>CAT CPN TV · EDUCATION</div><h2 style={{ fontSize: 30, lineHeight: 1.2 }}>{selected.title}</h2><p style={{ color: '#666' }}>{selected.publishedAt ? new Date(selected.publishedAt).toLocaleDateString() : ''}</p><div style={{ whiteSpace: 'pre-wrap', lineHeight: 1.75 }}>{selected.content}</div>
+        <button type="button" onClick={() => setSelected(null)} style={{ float: 'right', border: '1px solid #ccc', borderRadius: 6, padding: '7px 12px', background: '#fff' }}>Close</button><div style={{ color: '#666', fontSize: 11, fontWeight: 800, letterSpacing: 1 }}>CAT CPN TV · ENTERTAINMENT</div><h2 style={{ fontSize: 30, lineHeight: 1.2 }}>{selected.title}</h2><p style={{ color: '#666' }}>{selected.publishedAt ? new Date(selected.publishedAt).toLocaleDateString() : ''}</p><div style={{ whiteSpace: 'pre-wrap', lineHeight: 1.75 }}>{selected.content}</div>
       </article>
     </div>}
   </main>;
