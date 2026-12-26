@@ -41,7 +41,7 @@ const newsArticleSchema = new Schema({
   publishedAt: { type: Date, default: null },
   createdBy: { type: Schema.Types.ObjectId, ref: 'User', required: true }
 }, { timestamps: true });
-newsArticleSchema.index({ sourceUrl: 1 }, { unique: true, sparse: true });
+newsArticleSchema.index({ sourceUrl: 1 });
 
 export type NewsArticleDocument = InferSchemaType<typeof newsArticleSchema> & mongoose.Document;
 export const NewsArticle = mongoose.models.NewsArticle || mongoose.model('NewsArticle', newsArticleSchema);
