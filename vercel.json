@@ -12,5 +12,47 @@
       "source": "/(.*)",
       "destination": "/index.html"
     }
+  ],
+  "redirects": [
+    {
+      "source": "/movies",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/sports",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/football-live",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/business-tech",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/community",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/weather-travel",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/kids-family",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/guide",
+      "destination": "/",
+      "permanent": true
+    }
   ]
 }
