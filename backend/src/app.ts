@@ -406,6 +406,35 @@ app.get('/api/admin/live', requireAuth, requireRoles('admin', 'producer'), async
 app.put('/api/admin/live', requireAuth, requireRoles('admin', 'producer'), async (req, res) => {
   const parsed = liveSchema.safeParse(req.body);
   if (!parsed.success) return res.status(400).json({ error: 'Broadcast settings are invalid. A live channel requires a valid HTTPS playback URL.', details: parsed.error.flatten() });
+  const previous = await LiveBroadcast.findOne({});
+  const shouldArchivePrevious = previous?.status === 'live'
+    && Boolean(previous.playbackUrl)
+    && (parsed.data.status !== 'live' || parsed.data.playbackUrl !== previous.playbackUrl);
+  if (shouldArchivePrevious && previous?.playbackUrl) {
+    try {
+      const replayUrl = new URL(previous.playbackUrl);
+      const host = replayUrl.hostname.toLowerCase().replace(/^www\\./, '');
+      const videoId = host === 'youtu.be'
+        ? replayUrl.pathname.split('/').filter(Boolean)[0]
+        : (replayUrl.searchParams.get('v') || replayUrl.pathname.match(/\\/(?:live|embed|shorts|v)\\/([A-Za-z0-9_-]{11})/)?.[1] || '');
+      const isYouTube = ['youtube.com', 'm.youtube.com', 'youtu.be', 'youtube-nocookie.com'].includes(host);
+      if (isYouTube && /^[A-Za-z0-9_-]{11}$/.test(videoId || '') && !(await Programme.exists({ videoUrl: previous.playbackUrl }))) {
+        await Programme.create({
+          title: (previous.title || 'CAT CPN TV Broadcast') + ' — Replay',
+          contentType: 'programme',
+          category: 'Other',
+          description: 'Recorded broadcast replay. Availability depends on the original YouTube channel having live-stream archiving enabled.',
+          scheduledAt: previous.updatedAt || new Date(),
+          status: 'published',
+          videoUrl: previous.playbackUrl,
+          thumbnailUrl: 'https://img.youtube.com/vi/' + videoId + '/hqdefault.jpg',
+          createdBy: req.staff!.id
+        });
+      }
+    } catch {
+      // A non-YouTube stream may not provide a replay URL after it ends.
+    }
+  }
   const item = await LiveBroadcast.findOneAndUpdate(
     {},
     { ...parsed.data, updatedBy: req.staff!.id },
