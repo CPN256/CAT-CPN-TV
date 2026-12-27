@@ -20,8 +20,8 @@ function field(block: string, name: string) {
 
 function extractImage(block: string): string {
   const candidates = [
-    ...[...block.matchAll(/<(?:media:thumbnail|media:content|enclosure)\\b[^>]*url=[\"']([^\"']+)[\"'][^>]*>/gi)].map(match => match[1]),
-    ...[...block.matchAll(/<img\\b[^>]*src=[\"']([^\"']+)[\"'][^>]*>/gi)].map(match => match[1])
+    ...[...block.matchAll(/<(?:media:thumbnail|media:content|enclosure)\b[^>]*url=[\"']([^\"']+)[\"'][^>]*>/gi)].map(match => match[1]),
+    ...[...block.matchAll(/<img\b[^>]*src=[\"']([^\"']+)[\"'][^>]*>/gi)].map(match => match[1])
   ];
   for (const candidate of candidates) {
     try {
@@ -91,7 +91,7 @@ export async function ingestNewsFeeds() {
           title: item.title.slice(0, 150),
           category,
           summary: summary || 'New report collected from an external publisher.',
-          content: [detail || 'A new report has been published by ' + item.source + '.', '', 'SOURCE-REPORTED UPDATE: This brief is based on the linked publisher feed. CAT CPN TV has not independently verified every claim.'].join('\\n').slice(0, 12000),
+          content: [detail || 'A new report has been published by ' + item.source + '.', '', 'SOURCE-REPORTED UPDATE: This brief is based on the linked publisher feed. CAT CPN TV has not independently verified every claim.'].join('\n').slice(0, 12000),
           sourceUrl: item.link,
           sourceName: item.source.slice(0, 160),
           imported: true,
