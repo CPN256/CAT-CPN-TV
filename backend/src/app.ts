@@ -413,10 +413,10 @@ app.put('/api/admin/live', requireAuth, requireRoles('admin', 'producer'), async
   if (shouldArchivePrevious && previous?.playbackUrl) {
     try {
       const replayUrl = new URL(previous.playbackUrl);
-      const host = replayUrl.hostname.toLowerCase().replace(/^www\\./, '');
+      const host = replayUrl.hostname.toLowerCase().replace(/^www\./, '');
       const videoId = host === 'youtu.be'
         ? replayUrl.pathname.split('/').filter(Boolean)[0]
-        : (replayUrl.searchParams.get('v') || replayUrl.pathname.match(/\\/(?:live|embed|shorts|v)\\/([A-Za-z0-9_-]{11})/)?.[1] || '');
+        : (replayUrl.searchParams.get('v') || replayUrl.pathname.match(/\/(?:live|embed|shorts|v)\/([A-Za-z0-9_-]{11})/)?.[1] || '');
       const isYouTube = ['youtube.com', 'm.youtube.com', 'youtu.be', 'youtube-nocookie.com'].includes(host);
       if (isYouTube && /^[A-Za-z0-9_-]{11}$/.test(videoId || '') && !(await Programme.exists({ videoUrl: previous.playbackUrl }))) {
         await Programme.create({
