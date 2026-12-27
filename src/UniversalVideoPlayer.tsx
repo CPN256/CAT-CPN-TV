@@ -9,6 +9,7 @@ type Props = {
   className?: string;
   style?: CSSProperties;
   aspectRatio?: string;
+  logoSrc?: string;
 };
 
 const API = (import.meta as ImportMeta & { env?: { VITE_API_URL?: string } }).env?.VITE_API_URL || 'https://cat-cpntv-api.vercel.app';
@@ -63,7 +64,7 @@ function detectEmbed(value: string): { url: string; provider: string } | null {
   } catch { return null; }
 }
 
-export default function UniversalVideoPlayer({ url, title, poster, autoPlay = false, className, style, aspectRatio = '16 / 9' }: Props) {
+export default function UniversalVideoPlayer({ url, title, poster, autoPlay = false, className, style, aspectRatio = '16 / 9', logoSrc }: Props) {
   const source = allowed(url);
   const descriptor = useMemo(() => source ? detectEmbed(source) : null, [source]);
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -114,9 +115,10 @@ export default function UniversalVideoPlayer({ url, title, poster, autoPlay = fa
     return () => { video.removeEventListener('error', onError); hls?.destroy(); video.pause(); video.removeAttribute('src'); video.load(); };
   }, [source, direct, isHls]);
 
-  const frameStyle: CSSProperties = { width: '100%', aspectRatio, background: '#000', ...style };
+  const frameStyle: CSSProperties = { width: '100%', aspectRatio, background: '#000', position: 'relative', overflow: 'hidden', ...style };
+  const channelLogo = logoSrc && <img src={logoSrc} alt="CAT CPN TV channel logo" className="live-player-channel-logo" style={{ position: 'absolute', zIndex: 5, top: 12, left: 12, width: 'clamp(76px, 13vw, 124px)', maxHeight: 62, objectFit: 'contain', pointerEvents: 'none', filter: 'drop-shadow(0 2px 5px rgba(0,0,0,.8))' }} />;
   if (!source) return <div className={className} style={{ ...frameStyle, display: 'grid', placeItems: 'center', color: '#bbb' }}>Video link unavailable.</div>;
-  if (playableEmbedUrl) return <div className={className} style={frameStyle}><iframe src={playableEmbedUrl} title={title} allow="autoplay; accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen" referrerPolicy="strict-origin-when-cross-origin" allowFullScreen loading="eager" style={{ width: '100%', height: '100%', minHeight: 220, border: 0, display: 'block' }}/></div>;
+  if (playableEmbedUrl) return <div className={className} style={frameStyle}><iframe src={playableEmbedUrl} title={title} allow="autoplay; accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen" referrerPolicy="strict-origin-when-cross-origin" allowFullScreen loading="eager" style={{ width: '100%', height: '100%', minHeight: 220, border: 0, display: 'block' }}/>{channelLogo}</div>;
   if (descriptor?.provider === 'TikTok') return <div className={className} style={{ ...frameStyle, minHeight: 260, display: 'grid', placeItems: 'center', padding: 20, color: '#ddd', textAlign: 'center' }}><div>{message || 'Preparing TikTok player…'}<p><a href={source} target="_blank" rel="noopener noreferrer">Open original video</a></p></div></div>;
-  return <div className={className} style={frameStyle}><video ref={videoRef} controls playsInline muted={autoPlay} autoPlay={autoPlay} poster={allowed(poster) || undefined} aria-label={title} onError={() => setMessage('This link may be a webpage rather than a direct video file.') } style={{ width: '100%', height: '100%', display: 'block', objectFit: 'contain', background: '#000' }}>Your browser does not support video playback.</video>{message && <div style={{ color: '#ddd', padding: 10, fontSize: 13 }}>{message} <a href={source} target="_blank" rel="noopener noreferrer">Open source</a></div>}</div>;
+  return <div className={className} style={frameStyle}><video ref={videoRef} controls playsInline muted={autoPlay} autoPlay={autoPlay} poster={allowed(poster) || undefined} aria-label={title} onError={() => setMessage('This link may be a webpage rather than a direct video file.') } style={{ width: '100%', height: '100%', display: 'block', objectFit: 'contain', background: '#000' }}>Your browser does not support video playback.</video>{channelLogo}{message && <div style={{ color: '#ddd', padding: 10, fontSize: 13 }}>{message} <a href={source} target="_blank" rel="noopener noreferrer">Open source</a></div>}</div>;
 }
