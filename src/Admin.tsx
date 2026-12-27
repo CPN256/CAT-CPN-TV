@@ -199,7 +199,7 @@ export default function Admin() {
       }
       const data = await api('/api/admin/live', { method: 'PUT', body: JSON.stringify({ ...liveSettings, tiktokUrl }) });
       setLiveSettings({ title: data.item.title, description: data.item.description || '', status: data.item.status, playbackUrl: data.item.playbackUrl || '', logoKey: data.item.logoKey || 'main', tiktokStatus: data.item.tiktokStatus === 'live' ? 'live' : 'offline', tiktokUrl: data.item.tiktokUrl || '' });
-      setNotice(data.item.tiktokStatus === 'live' ? 'TikTok LIVE destination saved. The website link is ready; the broadcast itself is managed in TikTok.' : data.item.status === 'live' ? 'Broadcast settings saved. The channel is marked LIVE.' : 'Channel taken offline. Public playback has been disabled.');
+      setNotice(data.archivedPrevious ? 'Previous YouTube broadcast added to the Catch-up library. Playback is available if YouTube channel archiving was enabled.' : data.item.tiktokStatus === 'live' ? 'TikTok LIVE destination saved. The website link is ready; the broadcast itself is managed in TikTok.' : data.item.status === 'live' ? 'Broadcast settings saved. The channel is marked LIVE.' : 'Channel taken offline. Public playback has been disabled.');
     } catch (e) { setError(e instanceof Error ? e.message : 'Could not save broadcast settings.'); }
     finally { setBusy(false); }
   }
