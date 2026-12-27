@@ -22,7 +22,8 @@ import VideoStudio from './VideoStudio';
 type Programme = { _id?: string; title: string; contentType?: 'programme' | 'movie' | 'documentary'; category: string; description?: string; scheduledAt?: string | null; videoUrl?: string; thumbnailUrl?: string; views?: number; viewCount?: number };
 type ScheduleProgramme = { title: string; category: string; scheduledAt: string };
 type NewsArticle = { _id: string; title: string; category: string; summary: string; content: string; imageUrl?: string; videoUrl?: string; sourceUrl?: string; sourceName?: string; imported?: boolean; publishedAt?: string; views?: number; viewCount?: number };
-type LiveChannel = { status: 'offline' | 'live'; title: string; description: string; playbackUrl: string; tiktokStatus?: 'offline' | 'live'; tiktokUrl?: string };
+type LiveChannel = { status: 'offline' | 'live'; title: string; description: string; playbackUrl: string; logoKey?: string; tiktokStatus?: 'offline' | 'live'; tiktokUrl?: string };
+const LIVE_LOGO_SOURCES: Record<string, string> = { main: '/cat-cpn-tv-logo.svg', news: '/cat-cpn-news-logo.svg', sports: '/cat-cpn-sports-logo.svg', entertainment: '/cat-cpn-entertainment-logo.svg', world: '/cat-cpn-world-logo.svg', compact: '/cat-cpn-tv-watermark.svg' };
 type DisplayProgramme = { _id?: string; category: string; title: string; description: string; time: string; tone: string; videoUrl?: string; thumbnailUrl?: string; views: number };
 const API = (import.meta as ImportMeta & { env?: { VITE_API_URL?: string } }).env?.VITE_API_URL || '';
 function trackView(contentType: 'programme' | 'news', contentId: string | undefined, title: string) { if (!contentId) return; void fetch(API + '/api/analytics/view', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ contentType, contentId, title }) }).catch(() => undefined); }
@@ -93,7 +94,7 @@ export default function App() {
   const [programmeSource, setProgrammeSource] = useState<'sample' | 'live'>('sample');
   const [schedule, setSchedule] = useState<ScheduleProgramme[]>([]);
   const [news, setNews] = useState<NewsArticle[]>([]);
-  const [live, setLive] = useState<LiveChannel>({ status: 'offline', title: 'CAT CPN TV Live', description: 'Our website is available. Live programmes appear here when a broadcast begins.', playbackUrl: '', tiktokStatus: 'offline', tiktokUrl: '' });
+  const [live, setLive] = useState<LiveChannel>({ status: 'offline', title: 'CAT CPN TV Live', description: 'Our website is available. Live programmes appear here when a broadcast begins.', playbackUrl: '', logoKey: 'main', tiktokStatus: 'offline', tiktokUrl: '' });
   const [selectedProgramme, setSelectedProgramme] = useState<DisplayProgramme | null>(null);
   const [selectedNews, setSelectedNews] = useState<NewsArticle | null>(null);
   const [likedLive, setLikedLive] = useState(false);
@@ -285,7 +286,7 @@ export default function App() {
     <main>
       <section className="live-section live-first-section" id="live" aria-label="CAT CPN TV live broadcast">
         <div className="live-first-heading"><h1>CAT CPN TV <span>Live</span></h1><span className={anyPlatformLive ? "live-now-pill is-live" : "live-now-pill"}><i/> {anyPlatformLive ? "ON AIR" : "OFF AIR"}</span></div>
-        <div className="live-panel live-full-panel">{live.status === 'live' && live.playbackUrl ? <div className="live-player-wrap"><UniversalVideoPlayer url={live.playbackUrl} title="CAT CPN TV live broadcast" autoPlay /></div> : <div className="live-waiting-screen" role="status"><div className="live-waiting-message">WE'RE COMING UP SHORTLY AFTER THE BREAK</div></div>}</div>
+        <div className="live-panel live-full-panel">{live.status === 'live' && live.playbackUrl ? <div className="live-player-wrap"><UniversalVideoPlayer url={live.playbackUrl} title="CAT CPN TV live broadcast" autoPlay logoSrc={LIVE_LOGO_SOURCES[live.logoKey || 'main'] || LIVE_LOGO_SOURCES.main} /></div> : <div className="live-waiting-screen" role="status"><div className="live-waiting-message">WE'RE COMING UP SHORTLY AFTER THE BREAK</div></div>}</div>
         <div className="live-engagement">
           <div className="live-audience"><Globe2 size={18}/><span>CAT CPN TV audience</span></div>
           <div className="live-actions" aria-label="Live audience activity">
