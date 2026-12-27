@@ -96,8 +96,17 @@ export default function App() {
   const [selectedNews, setSelectedNews] = useState<NewsArticle | null>(null);
   const [likedLive, setLikedLive] = useState(false);
   const [followingStation, setFollowingStation] = useState(false);
-  const [engagement, setEngagement] = useState({ likes: 0, follows: 0, shares: 0, viewers: 0 });
+  const [engagement, setEngagement] = useState({ likes: 0, follows: 0, shares: 0, viewers: 0, totalVisits: 0 });
   const [engagementKey, setEngagementKey] = useState('');
+
+  useEffect(() => {
+    try {
+      if (window.sessionStorage.getItem('catcpn-tv-visit-sent') !== '1') {
+        window.sessionStorage.setItem('catcpn-tv-visit-sent', '1');
+        void fetch(API + '/api/analytics/visit', { method: 'POST', keepalive: true }).catch(() => undefined);
+      }
+    } catch { void fetch(API + '/api/analytics/visit', { method: 'POST', keepalive: true }).catch(() => undefined); }
+  }, []);
 
   useEffect(() => {
     let key = window.localStorage.getItem('catcpn-tv-engagement-key');
@@ -119,7 +128,7 @@ export default function App() {
     }).catch(() => undefined);
     const refresh = () => fetch(API + '/api/engagement')
       .then(response => { if (!response.ok) throw new Error('Engagement unavailable'); return response.json(); })
-      .then(data => { if (active) setEngagement({ likes: Number(data.likes) || 0, follows: Number(data.follows) || 0, shares: Number(data.shares) || 0, viewers: Number(data.viewers) || 0 }); })
+      .then(data => { if (active) setEngagement({ likes: Number(data.likes) || 0, follows: Number(data.follows) || 0, shares: Number(data.shares) || 0, viewers: Number(data.viewers) || 0, totalVisits: Number(data.totalVisits) || 0 }); })
       .catch(() => undefined);
     void send('watch');
     void refresh();
@@ -142,7 +151,7 @@ export default function App() {
       const data = await fetch(API + '/api/engagement');
       if (data.ok) {
         const counts = await data.json();
-        setEngagement({ likes: Number(counts.likes) || 0, follows: Number(counts.follows) || 0, shares: Number(counts.shares) || 0, viewers: Number(counts.viewers) || 0 });
+        setEngagement({ likes: Number(counts.likes) || 0, follows: Number(counts.follows) || 0, shares: Number(counts.shares) || 0, viewers: Number(counts.viewers) || 0, totalVisits: Number(counts.totalVisits) || 0 });
       }
       if (action === 'like') { setLikedLive(true); window.localStorage.setItem('catcpn-tv-liked', '1'); }
       if (action === 'follow') { setFollowingStation(true); window.localStorage.setItem('catcpn-tv-following', '1'); }
@@ -281,7 +290,7 @@ export default function App() {
             <button type="button" className={likedLive ? "live-action live-icon-only is-active" : "live-action live-icon-only"} aria-label={`Like, ${engagement.likes} likes`} title="Like" onClick={() => { if (!likedLive) void recordStationAction('like'); }} aria-pressed={likedLive}><ThumbsUp size={20}/><span className="live-action-count">{engagement.likes.toLocaleString()}</span></button>
             <button type="button" className={followingStation ? "live-action live-icon-only is-active" : "live-action live-icon-only"} aria-label={`Follow, ${engagement.follows} followers`} title="Follow CAT CPN TV" onClick={() => { if (!followingStation) void recordStationAction('follow'); }} aria-pressed={followingStation}><Users size={20}/><span className="live-action-count">{engagement.follows.toLocaleString()}</span></button>
             <button type="button" className="live-action live-icon-only" aria-label={`Share, ${engagement.shares} shares`} title="Share" onClick={async () => { const url = window.location.href; try { if (navigator.share) await navigator.share({ title: "CAT CPN TV", url }); else if (navigator.clipboard) await navigator.clipboard.writeText(url); else return; await recordStationAction('share'); } catch { /* A cancelled share is not counted. */ } }}><Share2 size={20}/><span className="live-action-count">{engagement.shares.toLocaleString()}</span></button>
-            <span className="live-action live-watch-count" title="People currently watching"><Eye size={20}/><span className="live-action-count">{engagement.viewers.toLocaleString()}</span><span className="live-watch-label">watching</span></span>
+            <span className="live-action live-watch-count" title="People currently watching"><Eye size={20}/><span className="live-action-count">{engagement.viewers.toLocaleString()}</span><span className="live-watch-label">watching now</span></span><span className="live-action live-watch-count" title="Total CAT CPN TV website visits"><Globe2 size={20}/><span className="live-action-count">{engagement.totalVisits.toLocaleString()}</span><span className="live-watch-label">total views</span></span>
           </div>
         </div>
       </section>
