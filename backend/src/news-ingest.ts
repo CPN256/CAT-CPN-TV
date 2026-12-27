@@ -70,13 +70,13 @@ export async function ingestNewsFeeds() {
           title: item.title.slice(0, 150),
           category,
           summary: summary || 'New report collected from an external publisher. Review the original source before publication.',
-          content: [summary, '', 'This is an automatically collected newsroom lead, not a CAT CPN TV-verified report.', 'Read the original publisher report: ' + item.link].join('\n').slice(0, 12000),
+          content: [summary || 'A new report has been published by ' + item.source + '.', '', 'SOURCE-REPORTED UPDATE: This brief is based on the linked publisher report and has not been independently verified by CAT CPN TV.', 'Read the original publisher report: ' + item.link].join('\n').slice(0, 12000),
           sourceUrl: item.link,
           sourceName: item.source.slice(0, 160),
           imported: true,
           imageUrl: '',
-          status: 'draft',
-          publishedAt: item.date || null,
+          status: 'published',
+          publishedAt: item.date || new Date(),
           createdBy: editor._id
         });
         imported++;
