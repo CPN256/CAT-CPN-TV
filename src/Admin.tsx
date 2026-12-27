@@ -15,7 +15,15 @@ type Staff = { email: string; role: 'admin' | 'editor' | 'producer' | 'presenter
 type StaffAccount = { _id: string; email: string; role: 'admin' | 'editor' | 'producer' | 'presenter' | 'reporter'; active: boolean };
 type Programme = { _id: string; title: string; contentType?: 'programme' | 'movie' | 'documentary' | 'short'; category: string; status: 'published' | 'draft'; scheduledAt?: string | null; description?: string; videoUrl?: string; thumbnailUrl?: string; seriesTitle?: string; seasonNumber?: number; episodeNumber?: number };
 type NewsItem = { _id: string; title: string; category: string; summary: string; content: string; imageUrl?: string; videoUrl?: string; status: 'published' | 'draft' };
-type LiveSettings = { title: string; description: string; status: 'offline' | 'live'; playbackUrl: string; tiktokStatus: 'offline' | 'live'; tiktokUrl: string };
+type LiveSettings = { title: string; description: string; status: 'offline' | 'live'; playbackUrl: string; logoKey: string; tiktokStatus: 'offline' | 'live'; tiktokUrl: string };
+const LIVE_LOGO_OPTIONS = [
+  { key: 'main', label: 'CAT CPN TV', src: '/cat-cpn-tv-logo.svg', description: 'Main station identity' },
+  { key: 'news', label: 'CAT CPN NEWS', src: '/cat-cpn-news-logo.svg', description: 'News and current affairs' },
+  { key: 'sports', label: 'CAT CPN SPORTS', src: '/cat-cpn-sports-logo.svg', description: 'Sports broadcasts' },
+  { key: 'entertainment', label: 'CAT CPN ENTERTAINMENT', src: '/cat-cpn-entertainment-logo.svg', description: 'Entertainment programmes' },
+  { key: 'world', label: 'CAT CPN WORLD', src: '/cat-cpn-world-logo.svg', description: 'International coverage' },
+  { key: 'compact', label: 'CAT CPN COMPACT', src: '/cat-cpn-tv-watermark.svg', description: 'Compact corner watermark' }
+];
 const API = (import.meta as ImportMeta & { env?: { VITE_API_URL?: string } }).env?.VITE_API_URL || '';
 function youtubeEmbedUrl(value?: string) {
   if (!value) return undefined;
@@ -107,7 +115,7 @@ export default function Admin() {
   const [editNewsImageUrl, setEditNewsImageUrl] = useState('');
   const [editNewsVideoUrl, setEditNewsVideoUrl] = useState('');
   const [editNewsStatus, setEditNewsStatus] = useState<'draft' | 'published'>('draft');
-  const [liveSettings, setLiveSettings] = useState<LiveSettings>({ title: 'CAT CPN TV Live', description: '', status: 'offline', playbackUrl: '', tiktokStatus: 'offline', tiktokUrl: '' });
+  const [liveSettings, setLiveSettings] = useState<LiveSettings>({ title: 'CAT CPN TV Live', description: '', status: 'offline', playbackUrl: '', logoKey: 'main', tiktokStatus: 'offline', tiktokUrl: '' });
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [title, setTitle] = useState('');
@@ -145,7 +153,7 @@ export default function Admin() {
     setNewsItems(data.items || []);
   }
   async function loadStaff() { const data = await api('/api/admin/staff'); setStaffItems(data.items || []); }
-  async function loadLiveSettings() { const data = await api('/api/admin/live'); if (data.item) setLiveSettings({ title: data.item.title || 'CAT CPN TV Live', description: data.item.description || '', status: data.item.status === 'live' ? 'live' : 'offline', playbackUrl: data.item.playbackUrl || '', tiktokStatus: data.item.tiktokStatus === 'live' ? 'live' : 'offline', tiktokUrl: data.item.tiktokUrl || '' }); }
+  async function loadLiveSettings() { const data = await api('/api/admin/live'); if (data.item) setLiveSettings({ title: data.item.title || 'CAT CPN TV Live', description: data.item.description || '', status: data.item.status === 'live' ? 'live' : 'offline', playbackUrl: data.item.playbackUrl || '', logoKey: data.item.logoKey || 'main', tiktokStatus: data.item.tiktokStatus === 'live' ? 'live' : 'offline', tiktokUrl: data.item.tiktokUrl || '' }); }
   async function loadDashboard() { await Promise.all([loadProgrammes(), loadNews()]); }
 
   useEffect(() => {
@@ -190,7 +198,7 @@ export default function Admin() {
         if (parsedTikTokUrl.protocol !== 'https:' || !['tiktok.com', 'www.tiktok.com', 'm.tiktok.com'].includes(parsedTikTokUrl.hostname.toLowerCase())) throw new Error('Use a public HTTPS TikTok URL.');
       }
       const data = await api('/api/admin/live', { method: 'PUT', body: JSON.stringify({ ...liveSettings, tiktokUrl }) });
-      setLiveSettings({ title: data.item.title, description: data.item.description || '', status: data.item.status, playbackUrl: data.item.playbackUrl || '', tiktokStatus: data.item.tiktokStatus === 'live' ? 'live' : 'offline', tiktokUrl: data.item.tiktokUrl || '' });
+      setLiveSettings({ title: data.item.title, description: data.item.description || '', status: data.item.status, playbackUrl: data.item.playbackUrl || '', logoKey: data.item.logoKey || 'main', tiktokStatus: data.item.tiktokStatus === 'live' ? 'live' : 'offline', tiktokUrl: data.item.tiktokUrl || '' });
       setNotice(data.item.tiktokStatus === 'live' ? 'TikTok LIVE destination saved. The website link is ready; the broadcast itself is managed in TikTok.' : data.item.status === 'live' ? 'Broadcast settings saved. The channel is marked LIVE.' : 'Channel taken offline. Public playback has been disabled.');
     } catch (e) { setError(e instanceof Error ? e.message : 'Could not save broadcast settings.'); }
     finally { setBusy(false); }
@@ -300,6 +308,7 @@ export default function Admin() {
               <div className="platform-setup-heading"><span className="platform-mark youtube-mark">▶</span><div><span className="muted-label">WEBSITE PLAYER</span><h3>CAT CPN TV live player</h3><p>The broadcast appears inside this website, not in a separate app.</p></div><span className={liveSettings.status === 'live' ? 'admin-status published' : 'admin-status draft'}>{liveSettings.status === 'live' ? 'LIVE' : 'OFFLINE'}</span></div>
               <div className="platform-quick-links"><a className="admin-outline-button" href="https://www.youtube.com/@cat-cpntv" target="_blank" rel="noreferrer">Open CAT CPN TV channel</a><a className="admin-outline-button" href="https://studio.youtube.com/" target="_blank" rel="noreferrer">Open YouTube Studio</a></div>
               <label>Video or live-stream URL (YouTube, TikTok, Vimeo, Facebook, Instagram, HLS, etc.)<input type="url" inputMode="url" placeholder="Paste a public video page link or direct MP4 / WebM / HLS stream" value={liveSettings.playbackUrl} onChange={e => setLiveSettings({ ...liveSettings, playbackUrl: e.target.value })}/></label>
+              <div className="live-branding-picker"><div><span className="muted-label">ON-SCREEN CHANNEL LOGO</span><h3>Choose the logo for this broadcast</h3><p>Select the station identity viewers will see over the live player. You can change it whenever you replace the live link.</p></div><div className="live-branding-grid">{LIVE_LOGO_OPTIONS.map(option => <button type="button" key={option.key} className={liveSettings.logoKey === option.key ? 'live-branding-option selected' : 'live-branding-option'} aria-pressed={liveSettings.logoKey === option.key} onClick={() => setLiveSettings({ ...liveSettings, logoKey: option.key })}><img src={option.src} alt="" /><b>{option.label}</b><small>{option.description}</small></button>)}</div><div className="live-branding-preview"><span>Selected player logo</span><img src={LIVE_LOGO_OPTIONS.find(option => option.key === liveSettings.logoKey)?.src || '/cat-cpn-tv-logo.svg'} alt="Selected channel logo preview"/></div></div>
               <p><strong>Multiple video sources are supported.</strong> Paste a public video or live-player URL. CAT CPN TV uses the matching platform player where available, or a direct player for MP4, WebM and HLS streams. Some hosts restrict embedding. Never paste a stream key, private ingest URL, password or API token.</p>
               <div className="platform-status-note"><b>Website status:</b> {liveSettings.status === 'live' ? 'The public website player is set to show the configured stream.' : 'The public player stays on standby.'} Test that it plays before switching to LIVE.</div>
             </div>
@@ -310,7 +319,7 @@ export default function Admin() {
               <label>TikTok public status<select value={liveSettings.tiktokStatus} onChange={e => setLiveSettings({ ...liveSettings, tiktokStatus: e.target.value as 'offline' | 'live' })}><option value="offline">Offline / channel only</option><option value="live">Public LIVE available</option></select></label>
               <p>Only choose Public LIVE available after the eligible account holder has started a public TikTok LIVE and its link opens correctly. This website links to TikTok; it cannot start, host or restream the broadcast. Never enter login details, private ingest URLs or stream keys.</p>
             </div>
-            {liveSettings.playbackUrl.trim().startsWith('https://') && <div className="broadcast-preview"><b>Playback preview</b><UniversalVideoPlayer url={liveSettings.playbackUrl} title="CAT CPN TV broadcast preview" style={{ maxHeight: 260, borderRadius: 10 }}/><span>Test the public broadcast link here. This preview does not publish the channel.</span></div>}
+            {liveSettings.playbackUrl.trim().startsWith('https://') && <div className="broadcast-preview"><b>Playback preview</b><UniversalVideoPlayer url={liveSettings.playbackUrl} title="CAT CPN TV broadcast preview" logoSrc={LIVE_LOGO_OPTIONS.find(option => option.key === liveSettings.logoKey)?.src || '/cat-cpn-tv-logo.svg'} style={{ maxHeight: 260, borderRadius: 10 }}/><span>Test the public broadcast link here. This preview does not publish the channel.</span></div>}
             {liveSettings.playbackUrl.startsWith('https://') && <p><a className="admin-outline-button" href={liveSettings.playbackUrl} target="_blank" rel="noreferrer">Open public broadcast link</a></p>}
             <label>Channel status<select value={liveSettings.status} onChange={e => setLiveSettings({ ...liveSettings, status: e.target.value as 'offline' | 'live' })}><option value="offline">Offline / standby</option><option value="live">Publish as live</option></select></label>
             <button className="admin-add-button" disabled={busy}>{busy ? 'Saving…' : 'Save broadcast settings'}</button>
