@@ -17,6 +17,34 @@ const pages = {
   '/contact-policy': ['Contact Policy | CAT CPN TV', 'Find information about contacting CAT CPN TV and sending appropriate enquiries.']
 };
 
+const seoFallbacks = {
+  '/': {
+    heading: 'CAT CPN TV — Live television, news and programmes',
+    text: 'CAT CPN TV is an online television station based in Uganda, bringing together live broadcasts, news, education, culture, sport, entertainment and recorded programmes for viewers in Uganda and around the world.',
+    links: [['World News', '/world-news'], ['Education', '/education'], ['Entertainment', '/entertainment'], ['Watch On Demand', '/vod']]
+  },
+  '/education': {
+    heading: 'Education news and programmes',
+    text: 'Explore education coverage and learning-related programmes from CAT CPN TV. This section brings together education stories and features for viewers in Uganda and beyond.',
+    links: [['CAT CPN TV home', '/'], ['World News', '/world-news'], ['Watch On Demand', '/vod']]
+  },
+  '/world-news': {
+    heading: 'World news and global stories',
+    text: 'Follow international developments and global stories covered by the CAT CPN TV newsroom. News coverage is presented with source attribution and updates as newsroom material becomes available.',
+    links: [['CAT CPN TV home', '/'], ['Education', '/education'], ['Entertainment', '/entertainment']]
+  },
+  '/entertainment': {
+    heading: 'Entertainment, music and culture',
+    text: 'Discover entertainment coverage, music, culture and programme highlights from CAT CPN TV, with a focus on stories and creative work from Uganda and the wider world.',
+    links: [['CAT CPN TV home', '/'], ['World News', '/world-news'], ['Watch On Demand', '/vod']]
+  },
+  '/vod': {
+    heading: 'Watch CAT CPN TV on demand',
+    text: 'Browse recorded programmes and catch-up videos from CAT CPN TV. On-demand availability depends on the programmes published to the station library.',
+    links: [['CAT CPN TV home', '/'], ['Entertainment', '/entertainment'], ['Education', '/education']]
+  }
+};
+
 const privateRoutes = ['/admin', '/reporter', '/newsroom', '/graphics', '/control-room', '/collaboration', '/editorial-desk', '/embed'];
 const escapeHtml = value => value.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
 
@@ -31,6 +59,11 @@ async function writeRoute(route, title, description, noindex = false) {
   html = html.replace(/<meta property="og:description" content="[^"]*" \/>/, '<meta property="og:description" content="' + escapeHtml(description) + '" />');
   html = html.replace(/<meta property="og:url" content="[^"]*" \/>/, '<meta property="og:url" content="' + canonical + '" />');
   html = html.replace(/<meta name="twitter:card" content="[^"]*" \/>/, '<meta name="twitter:card" content="summary_large_image" />\n    <meta name="twitter:title" content="' + escapeHtml(title) + '" />\n    <meta name="twitter:description" content="' + escapeHtml(description) + '" />');
+  const fallback = seoFallbacks[route];
+  const fallbackHtml = fallback
+    ? '<main class="seo-fallback" aria-label="CAT CPN TV page information"><h1>' + escapeHtml(fallback.heading) + '</h1><p>' + escapeHtml(fallback.text) + '</p><nav aria-label="CAT CPN TV sections"><ul>' + fallback.links.map(([label, href]) => '<li><a href="' + href + '">' + escapeHtml(label) + '</a></li>').join('') + '</ul></nav></main>'
+    : '<main class="seo-fallback"><h1>' + escapeHtml(title) + '</h1><p>' + escapeHtml(description) + '</p></main>';
+  html = html.replace('<div id="root"></div>', '<div id="root">' + fallbackHtml + '</div>');
   const output = route === '/' ? new URL('../dist/index.html', import.meta.url) : new URL('../dist' + route + '/index.html', import.meta.url);
   await mkdir(dirname(output.pathname), { recursive: true });
   await writeFile(output, html, 'utf8');
