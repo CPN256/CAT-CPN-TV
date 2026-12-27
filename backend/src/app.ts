@@ -431,12 +431,12 @@ app.get('/api/videos', async (_req, res) => {
   res.json({ items });
 });
 app.get('/api/news', async (_req, res) => {
-  const items = await NewsArticle.find({ status: 'published' }).sort({ publishedAt: -1 }).limit(15).select('title category summary content imageUrl sourceUrl sourceName publishedAt').lean();
+  const items = await NewsArticle.find({ status: 'published' }).sort({ publishedAt: -1 }).limit(15).select('title category summary content imageUrl sourceUrl sourceName imported publishedAt').lean();
   res.setHeader('Cache-Control', 'public, max-age=60, s-maxage=120, stale-while-revalidate=300');
   res.json({ items });
 });
 
-// Vercel Schedule: collect RSS headlines into newsroom drafts; never auto-publish unverified stories.
+// Vercel Schedule: publish short, attributed source-reported updates; never copy full publisher articles or media.
 app.get('/api/cron/news-ingest', async (req, res) => {
   const secret = process.env.CRON_SECRET;
   if (!secret) return res.status(503).json({ error: 'CRON_SECRET is not configured.' });
