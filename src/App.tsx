@@ -17,6 +17,7 @@ import EmbedPlayer from './EmbedPlayer';
 import { Play, Radio, Menu, Search, Clock3, Globe2, Tv2, ChevronRight, X, Film, Newspaper, Trophy, GraduationCap, Music2, ThumbsUp, Users, Share2, Eye } from 'lucide-react';
 import UniversalVideoPlayer from './UniversalVideoPlayer';
 import RouteSeo from './RouteSeo';
+import VideoStudio from './VideoStudio';
 
 type Programme = { _id?: string; title: string; contentType?: 'programme' | 'movie' | 'documentary'; category: string; description?: string; scheduledAt?: string | null; videoUrl?: string; thumbnailUrl?: string; views?: number; viewCount?: number };
 type ScheduleProgramme = { title: string; category: string; scheduledAt: string };
@@ -71,6 +72,7 @@ function programmeTime(value?: string | null) {
 }
 
 export default function App() {
+  if (window.location.pathname === '/studio' || window.location.pathname === '/studio/') return <><RouteSeo path="/studio" /><VideoStudio /></>;
   if (window.location.pathname === '/embed' || window.location.pathname === '/embed/') return <><RouteSeo path="/embed" /><EmbedPlayer /></>;
   if (window.location.pathname.startsWith('/admin')) return <><RouteSeo path={window.location.pathname} /><Admin /></>;
   if (window.location.pathname === '/reporter') return <><RouteSeo path="/reporter" /><ReporterPortal /></>;
