@@ -45,6 +45,7 @@ const liveSchema = z.object({
   title: z.string().trim().min(1).max(120).default('CAT CPN TV Live'),
   description: z.string().trim().max(1000).default(''),
   playbackUrl: z.string().url().optional().or(z.literal('')).refine(value => !value || new URL(value).protocol === 'https:', 'Playback URL must use HTTPS.'),
+  logoKey: z.enum(['main', 'news', 'sports', 'entertainment', 'world', 'compact']).default('main'),
   tiktokStatus: z.enum(['offline', 'live']).default('offline'),
   tiktokUrl: z.string().url().optional().or(z.literal('')).refine(value => !value || new URL(value).protocol === 'https:', 'TikTok public viewing URL must use HTTPS.')
 }).refine(value => value.status !== 'live' || Boolean(value.playbackUrl), { message: 'Add a secure YouTube/HLS playback URL before marking YouTube live.' })
@@ -386,20 +387,21 @@ app.post('/api/auth/logout', (_req, res) => { clearSessionCookie(res); res.statu
 app.get('/api/auth/me', requireAuth, (req, res) => res.json({ user: req.staff }));
 
 app.get('/api/live', async (_req, res) => {
-  const broadcast = await LiveBroadcast.findOne({}).lean() as { status?: string; playbackUrl?: string; title?: string; description?: string; tiktokStatus?: string; tiktokUrl?: string } | null;
+  const broadcast = await LiveBroadcast.findOne({}).lean() as { status?: string; playbackUrl?: string; title?: string; description?: string; logoKey?: string; tiktokStatus?: string; tiktokUrl?: string } | null;
   const status = broadcast?.status === 'live' && broadcast.playbackUrl ? 'live' : 'offline';
   res.json({
     status,
     title: broadcast?.title || 'CAT CPN TV Live',
     description: broadcast?.description || 'Our live channel is preparing for its next broadcast.',
     playbackUrl: status === 'live' ? broadcast!.playbackUrl : '',
+    logoKey: broadcast?.logoKey || 'main',
     tiktokStatus: broadcast?.tiktokStatus === 'live' && broadcast.tiktokUrl ? 'live' : 'offline',
     tiktokUrl: broadcast?.tiktokUrl || ''
   });
 });
 app.get('/api/admin/live', requireAuth, requireRoles('admin', 'producer'), async (_req, res) => {
   const broadcast = await LiveBroadcast.findOne({}).lean();
-  res.json({ item: broadcast || { title: 'CAT CPN TV Live', description: '', status: 'offline', playbackUrl: '', tiktokStatus: 'offline', tiktokUrl: '' } });
+  res.json({ item: broadcast || { title: 'CAT CPN TV Live', description: '', status: 'offline', playbackUrl: '', logoKey: 'main', tiktokStatus: 'offline', tiktokUrl: '' } });
 });
 app.put('/api/admin/live', requireAuth, requireRoles('admin', 'producer'), async (req, res) => {
   const parsed = liveSchema.safeParse(req.body);
