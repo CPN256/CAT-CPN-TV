@@ -8,7 +8,7 @@ import cookieParser from 'cookie-parser';
 import bcrypt from 'bcryptjs';
 import mongoose from 'mongoose';
 import { z } from 'zod';
-import { AnalyticsCounter, LiveBroadcast, NewsArticle, Programme, ProductionPlan, StaffAnnouncement, StaffTask, MediaAsset, NewsSubmission, User, FootballVideo, StationEngagement } from './models.js';
+import { AnalyticsCounter, LiveBroadcast, NewsArticle, Programme, ProductionPlan, StaffAnnouncement, StaffTask, MediaAsset, NewsSubmission, User, FootballVideo, StationEngagement, StationPageView } from './models.js';
 import { clearSessionCookie, issueSession, requireAuth, requireRoles, setSessionCookie, type StaffRole } from './auth.js';
 import { ingestNewsFeeds } from './news-ingest.js';
 
@@ -187,14 +187,21 @@ const engagementSchema = z.object({
 });
 app.get('/api/engagement', async (_req, res) => {
   const activeSince = new Date(Date.now() - 75000);
-  const [likes, follows, shares, viewers] = await Promise.all([
+  const [likes, follows, shares, viewers, visitRows] = await Promise.all([
     StationEngagement.countDocuments({ action: 'like' }),
     StationEngagement.countDocuments({ action: 'follow' }),
     StationEngagement.countDocuments({ action: 'share' }),
-    StationEngagement.countDocuments({ action: 'watch', lastSeen: { $gte: activeSince } })
+    StationEngagement.countDocuments({ action: 'watch', lastSeen: { $gte: activeSince } }),
+    StationPageView.aggregate([{ $group: { _id: null, total: { $sum: '$views' } } }])
   ]);
+  const totalVisits = visitRows[0]?.total || 0;
   res.setHeader('Cache-Control', 'no-store');
-  res.json({ likes, follows, shares, viewers, generatedAt: new Date().toISOString() });
+  res.json({ likes, follows, shares, viewers, totalVisits, generatedAt: new Date().toISOString() });
+});
+app.post('/api/analytics/visit', async (_req, res) => {
+  const day = new Date().toISOString().slice(0, 10);
+  await StationPageView.updateOne({ day }, { $inc: { views: 1 } }, { upsert: true });
+  res.status(202).json({ ok: true });
 });
 app.post('/api/engagement', async (req, res) => {
   const parsed = engagementSchema.safeParse(req.body);
