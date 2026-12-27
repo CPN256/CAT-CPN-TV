@@ -1,6 +1,6 @@
 import { NewsArticle, User } from './models.js';
 
-type FeedItem = { title: string; link: string; description: string; date?: Date; source: string };
+type FeedItem = { title: string; link: string; description: string; imageUrl: string; date?: Date; source: string };
 
 function decode(value: string) {
   return value
@@ -18,22 +18,38 @@ function field(block: string, name: string) {
   return match ? decode(match[1]) : '';
 }
 
+function extractImage(block: string): string {
+  const candidates = [
+    ...[...block.matchAll(/<(?:media:thumbnail|media:content|enclosure)\\b[^>]*url=[\"']([^\"']+)[\"'][^>]*>/gi)].map(match => match[1]),
+    ...[...block.matchAll(/<img\\b[^>]*src=[\"']([^\"']+)[\"'][^>]*>/gi)].map(match => match[1])
+  ];
+  for (const candidate of candidates) {
+    try {
+      const url = new URL(candidate.replace(/&amp;/g, '&'));
+      if (url.protocol === 'https:') return url.toString();
+    } catch { /* Ignore malformed feed image URLs. */ }
+  }
+  return '';
+}
+
 function parseItems(xml: string): FeedItem[] {
   const blocks = [...xml.matchAll(/<(item|entry)\b[^>]*>([\s\S]*?)<\/\1>/gi)].map(match => match[2]);
   return blocks.map(block => {
     const title = field(block, 'title');
-    const description = field(block, 'description') || field(block, 'summary') || field(block, 'content:encoded') || field(block, 'content');
+    const description = field(block, 'content:encoded') || field(block, 'content') || field(block, 'description') || field(block, 'summary');
     const linkTag = block.match(/<link\b[^>]*href=["']([^"']+)["'][^>]*\/?\s*>/i);
     const link = field(block, 'link') || linkTag?.[1] || '';
     const dateText = field(block, 'pubDate') || field(block, 'published') || field(block, 'updated');
     const source = field(block, 'source') || (() => { try { return new URL(link).hostname.replace(/^www\./, ''); } catch { return 'News publisher'; } })();
     const date = dateText ? new Date(dateText) : undefined;
-    return { title, link, description, source, date: date && Number.isFinite(date.getTime()) ? date : undefined };
+    return { title, link, description, imageUrl: extractImage(block), source, date: date && Number.isFinite(date.getTime()) ? date : undefined };
   }).filter(item => item.title.length >= 12 && /^https:\/\//i.test(item.link));
 }
 
 const DEFAULT_FEEDS = [
   { category: 'News', url: 'https://news.google.com/rss?hl=en-UG&gl=UG&ceid=UG:en' },
+  { category: 'Sports', url: 'https://news.google.com/rss/headlines/section/topic/SPORTS?hl=en-UG&gl=UG&ceid=UG:en' },
+  { category: 'Technology', url: 'https://news.google.com/rss/headlines/section/topic/TECHNOLOGY?hl=en-UG&gl=UG&ceid=UG:en' },
   { category: 'News', url: 'https://www.independent.co.ug/feed/' },
   { category: 'Business', url: 'https://www.monitor.co.ug/service/rss/uganda/1448284/feed.rss' },
   { category: 'Entertainment', url: 'https://news.google.com/rss/headlines/section/topic/ENTERTAINMENT?hl=en&gl=US&ceid=US:en' },
@@ -62,19 +78,24 @@ export async function ingestNewsFeeds() {
       if (!response.ok) throw new Error('HTTP ' + response.status);
       const xml = await response.text();
       for (const item of parseItems(xml).slice(0, 12)) {
-        const exists = await NewsArticle.exists({ sourceUrl: item.link });
-        if (exists) { skipped++; continue; }
-        const summary = item.description.slice(0, 275);
-        const category = feed.category === 'Entertainment' ? 'Entertainment' : feed.category === 'Business' ? 'Business' : 'News';
+        const existing = await NewsArticle.findOne({ sourceUrl: item.link });
+        if (existing) {
+          if (!existing.imageUrl && item.imageUrl) await NewsArticle.updateOne({ _id: existing._id }, { $set: { imageUrl: item.imageUrl } });
+          skipped++;
+          continue;
+        }
+        const detail = item.description.slice(0, 6500);
+        const summary = detail.slice(0, 275);
+        const category = ['Entertainment', 'Business', 'Sports', 'Technology'].includes(feed.category) ? feed.category : 'News';
         await NewsArticle.create({
           title: item.title.slice(0, 150),
           category,
-          summary: summary || 'New report collected from an external publisher. Review the original source before publication.',
-          content: [summary || 'A new report has been published by ' + item.source + '.', '', 'SOURCE-REPORTED UPDATE: This brief is based on the linked publisher report and has not been independently verified by CAT CPN TV.', 'Read the original publisher report: ' + item.link].join('\n').slice(0, 12000),
+          summary: summary || 'New report collected from an external publisher.',
+          content: [detail || 'A new report has been published by ' + item.source + '.', '', 'SOURCE-REPORTED UPDATE: This brief is based on the linked publisher feed. CAT CPN TV has not independently verified every claim.'].join('\\n').slice(0, 12000),
           sourceUrl: item.link,
           sourceName: item.source.slice(0, 160),
           imported: true,
-          imageUrl: '',
+          imageUrl: item.imageUrl,
           status: 'published',
           publishedAt: item.date || new Date(),
           createdBy: editor._id
