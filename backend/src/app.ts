@@ -407,6 +407,7 @@ app.put('/api/admin/live', requireAuth, requireRoles('admin', 'producer'), async
   const parsed = liveSchema.safeParse(req.body);
   if (!parsed.success) return res.status(400).json({ error: 'Broadcast settings are invalid. A live channel requires a valid HTTPS playback URL.', details: parsed.error.flatten() });
   const previous = await LiveBroadcast.findOne({});
+  let archivedPrevious = false;
   const shouldArchivePrevious = previous?.status === 'live'
     && Boolean(previous.playbackUrl)
     && (parsed.data.status !== 'live' || parsed.data.playbackUrl !== previous.playbackUrl);
@@ -430,6 +431,7 @@ app.put('/api/admin/live', requireAuth, requireRoles('admin', 'producer'), async
           thumbnailUrl: 'https://img.youtube.com/vi/' + videoId + '/hqdefault.jpg',
           createdBy: req.staff!.id
         });
+        archivedPrevious = true;
       }
     } catch {
       // A non-YouTube stream may not provide a replay URL after it ends.
@@ -440,7 +442,7 @@ app.put('/api/admin/live', requireAuth, requireRoles('admin', 'producer'), async
     { ...parsed.data, updatedBy: req.staff!.id },
     { new: true, upsert: true, runValidators: true, setDefaultsOnInsert: true }
   ).select('-updatedBy');
-  res.json({ item });
+  res.json({ item, archivedPrevious });
 });
 app.get('/api/media/tiktok-embed', async (req, res) => {
   const rawUrl = typeof req.query.url === 'string' ? req.query.url : '';
