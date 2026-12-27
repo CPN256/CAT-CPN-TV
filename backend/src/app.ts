@@ -472,7 +472,7 @@ app.get('/api/videos', async (_req, res) => {
   res.json({ items });
 });
 app.get('/api/news', async (_req, res) => {
-  const items = await NewsArticle.find({ status: 'published' }).sort({ publishedAt: -1 }).limit(15).select('title category summary content imageUrl videoUrl sourceUrl sourceName imported publishedAt').lean();
+  const items = await NewsArticle.find({ status: 'published' }).sort({ publishedAt: -1 }).limit(15).select('title category summary content imageUrl videoUrl sourceName imported publishedAt').lean();
   res.setHeader('Cache-Control', 'public, max-age=60, s-maxage=120, stale-while-revalidate=300');
   res.json({ items });
 });
