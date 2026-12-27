@@ -117,7 +117,7 @@ export async function ingestNewsFeeds() {
         }
         const preview = (!item.imageUrl || item.description.length < 120) ? await fetchArticlePreview(item.link) : { imageUrl: '', description: '' };
         const imageUrl = item.imageUrl || preview.imageUrl;
-        const detail = (item.description || preview.description).slice(0, 6500);
+        const detail = (preview.description.length > item.description.length ? preview.description : item.description).slice(0, 6500);
         const summary = detail.slice(0, 275) || 'CAT CPN TV is following this report from ' + item.source + '.';
         const category = ['Entertainment', 'Business', 'Sports', 'Technology'].includes(feed.category) ? feed.category : 'News';
         await NewsArticle.create({

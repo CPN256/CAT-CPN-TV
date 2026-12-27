@@ -472,7 +472,9 @@ app.get('/api/videos', async (_req, res) => {
   res.json({ items });
 });
 app.get('/api/news', async (_req, res) => {
-  const items = await NewsArticle.find({ status: 'published' }).sort({ publishedAt: -1 }).limit(15).select('title category summary content imageUrl videoUrl sourceName imported publishedAt').lean();
+  const records = await NewsArticle.find({ status: 'published' }).sort({ publishedAt: -1 }).limit(15).select('title category summary content imageUrl videoUrl sourceName imported publishedAt').lean();
+  const stripPublicUrls = (value: string) => value.replace(/https?:\/\/[^\s<>"']+/gi, '').replace(/\s{2,}/g, ' ').trim();
+  const items = records.map(item => ({ ...item, summary: stripPublicUrls(item.summary || ''), content: stripPublicUrls(item.content || '') }));
   res.setHeader('Cache-Control', 'public, max-age=60, s-maxage=120, stale-while-revalidate=300');
   res.json({ items });
 });
