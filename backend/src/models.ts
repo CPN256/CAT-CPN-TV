@@ -74,6 +74,13 @@ analyticsCounterSchema.index({ contentType: 1, contentId: 1, day: 1 }, { unique:
 analyticsCounterSchema.index({ day: 1 });
 export const AnalyticsCounter = mongoose.models.AnalyticsCounter || mongoose.model('AnalyticsCounter', analyticsCounterSchema);
 
+// Anonymous daily totals for station website visits.
+const stationPageViewSchema = new Schema({
+  day: { type: String, required: true, match: /^\\d{4}-\\d{2}-\\d{2}$/, unique: true },
+  views: { type: Number, default: 0, min: 0 }
+}, { timestamps: true });
+export const StationPageView = mongoose.models.StationPageView || mongoose.model('StationPageView', stationPageViewSchema);
+
 // Anonymous station-wide engagement and short-lived audience presence.
 // Only a one-way hash of a random browser key is stored; no names, emails or IPs.
 const stationEngagementSchema = new Schema({
