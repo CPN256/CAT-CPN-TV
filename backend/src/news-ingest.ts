@@ -34,10 +34,10 @@ function extractImage(block: string): string {
 
 
 function readMeta(html: string, names: string[]): string {
-  for (const tag of html.matchAll(/<meta\\b[^>]*>/gi)) {
+  for (const tag of html.matchAll(/<meta\b[^>]*>/gi)) {
     const raw = tag[0];
     const attrs: Record<string, string> = {};
-    for (const match of raw.matchAll(/([\\w:-]+)\\s*=\\s*(["'])(.*?)\\2/gi)) attrs[match[1].toLowerCase()] = match[3];
+    for (const match of raw.matchAll(/([\w:-]+)\s*=\s*(["'])(.*?)\2/gi)) attrs[match[1].toLowerCase()] = match[3];
     const key = (attrs.property || attrs.name || '').toLowerCase();
     if (names.includes(key) && attrs.content) return decode(attrs.content);
   }
@@ -56,7 +56,7 @@ async function fetchArticlePreview(url: string): Promise<{ imageUrl: string; des
     const rawImage = readMeta(html, ['og:image', 'twitter:image']);
     let imageUrl = '';
     try { const parsed = new URL(rawImage, response.url); if (parsed.protocol === 'https:') imageUrl = parsed.toString(); } catch { /* Ignore invalid publisher artwork. */ }
-    const description = readMeta(html, ['og:description', 'description', 'twitter:description']).replace(/https?:\\/\\/[^\\s]+/gi, '').slice(0, 900);
+    const description = readMeta(html, ['og:description', 'description', 'twitter:description']).replace(/https?:\/\/[^\s]+/gi, '').slice(0, 900);
     return { imageUrl, description };
   } catch {
     return { imageUrl: '', description: '' };
