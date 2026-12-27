@@ -83,6 +83,7 @@ const newsSchema = z.object({
   summary: z.string().trim().max(280).default(''),
   content: z.string().trim().min(20).max(12000),
   imageUrl: z.string().url().or(z.literal('')).optional(),
+  videoUrl: z.string().url().or(z.literal('')).optional(),
   status: z.enum(['draft', 'published']).default('draft')
 });
 const programmeSchema = z.object({
@@ -431,7 +432,7 @@ app.get('/api/videos', async (_req, res) => {
   res.json({ items });
 });
 app.get('/api/news', async (_req, res) => {
-  const items = await NewsArticle.find({ status: 'published' }).sort({ publishedAt: -1 }).limit(15).select('title category summary content imageUrl sourceUrl sourceName imported publishedAt').lean();
+  const items = await NewsArticle.find({ status: 'published' }).sort({ publishedAt: -1 }).limit(15).select('title category summary content imageUrl videoUrl sourceUrl sourceName imported publishedAt').lean();
   res.setHeader('Cache-Control', 'public, max-age=60, s-maxage=120, stale-while-revalidate=300');
   res.json({ items });
 });
