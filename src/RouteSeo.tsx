@@ -3,9 +3,9 @@ import { useEffect } from 'react';
 const SITE = 'https://tv.catcpn.cc.cd';
 
 const pages: Record<string, { title: string; description: string }> = {
-  '/': { title: 'CAT CPN TV | Live TV, News, Sport & Entertainment', description: 'Watch CAT CPN TV for news, sport, culture, education and entertainment from Uganda for a worldwide audience. Explore live broadcasts, programmes and on-demand videos.' },
-  '/education': { title: 'Education News, Learning & Programmes in Uganda | CAT CPN TV', description: 'Read education news and learning features from Uganda and beyond. Explore school and university developments, skills, science, technology and educational programmes from CAT CPN TV.' },
-  '/world-news': { title: 'World News & International Updates | CAT CPN TV', description: 'Follow news and current affairs from Uganda, Africa and around the world. Explore regional developments, international reports and global stories selected by the CAT CPN TV newsroom.' },
+  '/': { title: 'CAT CPN TV | Live TV, News, Sport & Entertainment', description: 'Watch CAT CPN TV for Ugandan and global news, sport, culture and entertainment, plus live broadcasts and on-demand programmes.' },
+  '/education': { title: 'Education News, Learning & Programmes in Uganda | CAT CPN TV', description: 'Education news and learning features from Uganda and beyond, covering schools, skills, science, technology and CAT CPN TV programmes.' },
+  '/world-news': { title: 'World News & International Updates | CAT CPN TV', description: 'Follow verified news from Uganda, Africa and around the world, with regional context and international reports from CAT CPN TV.' },
   '/entertainment': { title: 'Entertainment News, Music & Culture | CAT CPN TV', description: 'Explore entertainment news, music, film, television, arts, culture and creator stories, plus available CAT CPN TV programmes.' },
   '/vod': { title: 'Watch TV Programmes On Demand | CAT CPN TV', description: 'Browse CAT CPN TV recorded programmes and available catch-up episodes. Search the video library by programme title or category and watch on demand.' },
   '/privacy': { title: 'Privacy Policy | CAT CPN TV', description: 'Read how CAT CPN TV handles information when visitors use its website and services.' },
