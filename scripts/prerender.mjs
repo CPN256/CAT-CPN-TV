@@ -5,9 +5,9 @@ const template = await readFile(new URL('../dist/index.html', import.meta.url), 
 const site = 'https://tv.catcpn.cc.cd';
 
 const pages = {
-  '/': ['CAT CPN TV | Live TV, News, Sport & Entertainment', 'Watch CAT CPN TV for news, sport, culture, education and entertainment from Uganda for a worldwide audience. Explore live broadcasts, programmes and on-demand videos.'],
-  '/education': ['Education News, Learning & Programmes in Uganda | CAT CPN TV', 'Read education news and learning features from Uganda and beyond. Explore school and university developments, skills, science, technology and educational programmes from CAT CPN TV.'],
-  '/world-news': ['World News & International Updates | CAT CPN TV', 'Follow news and current affairs from Uganda, Africa and around the world. Explore regional developments, international reports and global stories selected by the CAT CPN TV newsroom.'],
+  '/': ['CAT CPN TV | Live TV, News, Sport & Entertainment', 'Watch CAT CPN TV for Ugandan and global news, sport, culture and entertainment, plus live broadcasts and on-demand programmes.'],
+  '/education': ['Education News, Learning & Programmes in Uganda | CAT CPN TV', 'Education news and learning features from Uganda and beyond, covering schools, skills, science, technology and CAT CPN TV programmes.'],
+  '/world-news': ['World News & International Updates | CAT CPN TV', 'Follow verified news from Uganda, Africa and around the world, with regional context and international reports from CAT CPN TV.'],
   '/entertainment': ['Entertainment News, Music & Culture | CAT CPN TV', 'Explore entertainment news, music, film, television, arts, culture and creator stories, plus available CAT CPN TV programmes.'],
   '/vod': ['Watch TV Programmes On Demand | CAT CPN TV', 'Browse CAT CPN TV recorded programmes and available catch-up episodes. Search the video library by programme title or category and watch on demand.'],
   '/privacy': ['Privacy Policy | CAT CPN TV', 'Read how CAT CPN TV handles visitor information, staff administration sessions, media services, analytics and privacy enquiries.'],
@@ -32,7 +32,9 @@ const sections = {
     paragraphs: [
       'The CAT CPN TV education desk covers developments that matter to learners, families, teachers and education communities in Uganda, Africa and beyond.',
       'This section is intended for reporting on schools and universities, education policy, learning opportunities, skills development, science, technology and educational programmes. Coverage should identify the location and date of a development and attribute claims to reliable sources.',
-      'When new education reports or programmes are published, they are presented through the CAT CPN TV newsroom and video library. Check the programme guide for scheduled broadcasts and the on-demand section for recordings that are available to watch.'
+      'When new education reports or programmes are published, they are presented through the CAT CPN TV newsroom and video library. Check the programme guide for scheduled broadcasts and the on-demand section for recordings that are available to watch.',
+      'Education coverage can help readers understand changes to school calendars, examinations, admissions, scholarships, vocational training and digital learning. Each report should state who is affected, where a change applies and when it takes effect. Readers should confirm application deadlines and eligibility directly with the responsible school, university or public agency before making decisions.',
+      'The desk also welcomes thoughtful explainers about classroom practice, teacher development, inclusive education and access to learning resources. CAT CPN TV does not promise admissions, jobs, grants or scholarships; published opportunities should link to or name the organisation responsible so readers can verify the details independently.'
     ],
     links: [['CAT CPN TV Home', '/'], ['World News', '/world-news'], ['Watch On Demand', '/vod'], ['Editorial Policy', '/editorial']]
   },
@@ -41,7 +43,9 @@ const sections = {
     paragraphs: [
       'The CAT CPN TV world-news desk follows significant developments in Uganda, across Africa and internationally. Coverage may include public affairs, communities, science, technology, education, business, culture and major global events.',
       'News items should be checked against reliable reporting and official statements where appropriate. Reports should distinguish confirmed information from allegations, explain relevant context and identify the source of material that was not originally produced by CAT CPN TV.',
-      'This page is updated as the newsroom publishes new verified coverage. Readers can also explore education and entertainment reporting or return to the station homepage for live television and the latest programme guide.'
+      'This page is updated as the newsroom publishes new verified coverage. Readers can also explore education and entertainment reporting or return to the station homepage for live television and the latest programme guide.',
+      'International stories are grouped by the place and subject that matter most to the report. A regional story may affect neighbouring countries, trade, travel, public services or communities beyond the country where it began. The newsroom should explain that connection rather than assume readers already know the background.',
+      'For developing events, the first available information can change. Articles should show their publication or update date, identify what is confirmed, and make clear when an official statement or independent report is still awaited. Readers can use the named sources in each story to compare accounts and follow later corrections.'
     ],
     links: [['CAT CPN TV Home', '/'], ['Education', '/education'], ['Entertainment', '/entertainment'], ['Editorial Policy', '/editorial']]
   },
@@ -50,7 +54,9 @@ const sections = {
     paragraphs: [
       'CAT CPN TV entertainment coverage explores music, film, television, arts, culture, creative communities and notable stories about performers and creators in Uganda and around the world.',
       'The section may include interviews, programme highlights, event coverage, reviews and features. Dates, venues, names and other important details should be verified before publication, and images or video should be used with appropriate permission and attribution.',
-      'Explore the on-demand library for recorded programmes and catch-up videos that have been published by the station. The programme guide lists upcoming broadcasts when a schedule has been added.'
+      'Explore the on-demand library for recorded programmes and catch-up videos that have been published by the station. The programme guide lists upcoming broadcasts when a schedule has been added.',
+      'Entertainment reporting can include artist interviews, new releases, film and television projects, cultural events, creative-business developments and profiles of people working behind the scenes. A useful feature gives readers more than a headline: it explains the work, identifies the people involved and provides relevant dates or background.',
+      'Reviews and commentary should be recognisable as opinion, while factual claims about performers, productions or events should be checked. The station should not imply that a creator endorses a programme or product without permission. Music, photographs, clips and artwork must be owned, licensed or otherwise cleared for the intended use.'
     ],
     links: [['CAT CPN TV Home', '/'], ['World News', '/world-news'], ['Education', '/education'], ['Watch On Demand', '/vod']]
   },
@@ -59,7 +65,9 @@ const sections = {
     paragraphs: [
       'The CAT CPN TV on-demand library brings together recorded programmes, catch-up episodes, interviews, features and other videos published by the station.',
       'Available videos may be organised by programme or category. A programme appears here when station staff have published its video and supporting information. Some scheduled broadcasts may not yet have a recording available.',
-      'For live broadcasts, return to the homepage and check the live player. For future broadcasts, consult the channel guide, where published programme times are shown in East Africa Time (Uganda, UTC+3).'
+      'For live broadcasts, return to the homepage and check the live player. For future broadcasts, consult the channel guide, where published programme times are shown in East Africa Time (Uganda, UTC+3).',
+      'The library is designed for programmes that have been published with a playable video and supporting details. Listings may include a title, category, series or episode information, a short description and a thumbnail. Search and category filters help viewers find material without needing to know the exact programme schedule.',
+      'A programme may be removed or become temporarily unavailable if its hosting provider changes access or if the station needs to review its rights. Availability on this page does not mean that every live broadcast has a recording. CAT CPN TV aims to publish clear programme descriptions and use only video and promotional images it is authorised to share.'
     ],
     links: [['CAT CPN TV Home', '/'], ['Entertainment', '/entertainment'], ['Education', '/education'], ['World News', '/world-news']]
   },
@@ -104,7 +112,9 @@ const sections = {
     paragraphs: [
       'Contact CAT CPN TV about general enquiries, programme suggestions, advertising, corrections, privacy, copyright or complaints by emailing catphoenix6@gmail.com.',
       'For a correction request, include the relevant page or programme link, explain which detail you believe is inaccurate and provide a reliable source where possible. For programme suggestions, include the subject and any useful dates or background.',
-      'Only share information needed to handle your enquiry. Do not email passwords, payment-card details, private stream keys or other account secrets. The station may need time to review enquiries and verify information before responding.'
+      'Only share information needed to handle your enquiry. Do not email passwords, payment-card details, private stream keys or other account secrets. The station may need time to review enquiries and verify information before responding.',
+      'To help the team route a message, use a clear subject such as Programme Suggestion, News Correction, Copyright Concern or General Enquiry. Include the page or programme title and the relevant date. If you are reporting an error, explain the specific wording that needs review and provide a dependable source or document where possible.',
+      'Messages are reviewed according to their subject and the information supplied. Sending an enquiry does not guarantee publication, a particular response time or a change to an editorial decision. Urgent public-safety matters should be directed to the appropriate local emergency or public authority rather than relying on a website contact form or newsroom email.'
     ],
     links: [['CAT CPN TV Home', '/'], ['Privacy Policy', '/privacy'], ['Terms of Use', '/terms'], ['Editorial Policy', '/editorial'], ['Copyright & Media Policy', '/copyright']]
   }
