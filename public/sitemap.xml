@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://tv.catcpn.cc.cd/</loc><changefreq>daily</changefreq><priority>1.0</priority></url>
-  <url><loc>https://tv.catcpn.cc.cd/education</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://tv.catcpn.cc.cd/world-news</loc><changefreq>daily</changefreq><priority>0.8</priority></url>
-  <url><loc>https://tv.catcpn.cc.cd/entertainment</loc><changefreq>daily</changefreq><priority>0.7</priority></url>
-  <url><loc>https://tv.catcpn.cc.cd/vod</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://tv.catcpn.cc.cd/privacy</loc><changefreq>yearly</changefreq><priority>0.3</priority></url>
-  <url><loc>https://tv.catcpn.cc.cd/terms</loc><changefreq>yearly</changefreq><priority>0.3</priority></url>
-  <url><loc>https://tv.catcpn.cc.cd/copyright</loc><changefreq>yearly</changefreq><priority>0.3</priority></url>
-  <url><loc>https://tv.catcpn.cc.cd/editorial</loc><changefreq>yearly</changefreq><priority>0.4</priority></url>
-  <url><loc>https://tv.catcpn.cc.cd/contact-policy</loc><changefreq>yearly</changefreq><priority>0.3</priority></url>
+  <url><loc>https://tv.catcpn.cc.cd/</loc></url>
+  <url><loc>https://tv.catcpn.cc.cd/education</loc></url>
+  <url><loc>https://tv.catcpn.cc.cd/world-news</loc></url>
+  <url><loc>https://tv.catcpn.cc.cd/entertainment</loc></url>
+  <url><loc>https://tv.catcpn.cc.cd/vod</loc></url>
+  <url><loc>https://tv.catcpn.cc.cd/privacy</loc></url>
+  <url><loc>https://tv.catcpn.cc.cd/terms</loc></url>
+  <url><loc>https://tv.catcpn.cc.cd/copyright</loc></url>
+  <url><loc>https://tv.catcpn.cc.cd/editorial</loc></url>
+  <url><loc>https://tv.catcpn.cc.cd/contact-policy</loc></url>
 </urlset>
