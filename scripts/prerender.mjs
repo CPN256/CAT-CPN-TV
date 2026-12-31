@@ -6,47 +6,112 @@ const site = 'https://tv.catcpn.cc.cd';
 
 const pages = {
   '/': ['CAT CPN TV | Live TV, News, Sport & Entertainment', 'Watch CAT CPN TV for news, sport, culture, education and entertainment from Uganda for a worldwide audience. Explore live broadcasts, programmes and on-demand videos.'],
-  '/education': ['Education News & Programmes | CAT CPN TV', 'Discover education stories, learning features and educational programmes from CAT CPN TV.'],
-  '/world-news': ['World News | CAT CPN TV', 'Read international news and global stories covered by the CAT CPN TV newsroom.'],
-  '/entertainment': ['Entertainment News & Programmes | CAT CPN TV', 'Discover entertainment news, music, culture and programme highlights from CAT CPN TV.'],
-  '/vod': ['Watch On Demand | CAT CPN TV', 'Browse recorded programmes and catch-up videos from CAT CPN TV and watch when it suits you.'],
-  '/privacy': ['Privacy Policy | CAT CPN TV', 'Read how CAT CPN TV handles information when visitors use its website and services.'],
-  '/terms': ['Terms of Use | CAT CPN TV', 'Read the terms that apply when using the CAT CPN TV website, programmes and services.'],
-  '/copyright': ['Copyright & Media Policy | CAT CPN TV', 'Learn about CAT CPN TV copyright, media permissions, attribution and content submission policies.'],
-  '/editorial': ['Editorial Policy | CAT CPN TV', 'Read the CAT CPN TV editorial standards for accuracy, fairness, sourcing and corrections.'],
-  '/contact-policy': ['Contact Policy | CAT CPN TV', 'Find information about contacting CAT CPN TV and sending appropriate enquiries.']
+  '/education': ['Education News, Learning & Programmes in Uganda | CAT CPN TV', 'Read education news and learning features from Uganda and beyond. Explore school and university developments, skills, science, technology and educational programmes from CAT CPN TV.'],
+  '/world-news': ['World News & International Updates | CAT CPN TV', 'Follow news and current affairs from Uganda, Africa and around the world. Explore regional developments, international reports and global stories selected by the CAT CPN TV newsroom.'],
+  '/entertainment': ['Entertainment News, Music & Culture | CAT CPN TV', 'Explore entertainment news, music, film, television, arts, culture and creator stories, plus available CAT CPN TV programmes.'],
+  '/vod': ['Watch TV Programmes On Demand | CAT CPN TV', 'Browse CAT CPN TV recorded programmes and available catch-up episodes. Search the video library by programme title or category and watch on demand.'],
+  '/privacy': ['Privacy Policy | CAT CPN TV', 'Read how CAT CPN TV handles visitor information, staff administration sessions, media services, analytics and privacy enquiries.'],
+  '/terms': ['Terms of Use | CAT CPN TV', 'Read the terms for using CAT CPN TV news, programmes, schedules, media and online services.'],
+  '/copyright': ['Copyright & Media Policy | CAT CPN TV', 'Learn how CAT CPN TV handles copyright permissions, creator attribution, viewer submissions and media complaints.'],
+  '/editorial': ['Editorial Policy | CAT CPN TV', 'Read CAT CPN TV standards for accuracy, verification, fairness, sourcing, imagery, sponsored material and corrections.'],
+  '/contact-policy': ['Contact & Complaints Policy | CAT CPN TV', 'Find how to contact CAT CPN TV about general enquiries, programmes, corrections, privacy, copyright and complaints.']
 };
 
-const seoFallbacks = {
+const sections = {
   '/': {
-    heading: 'CAT CPN TV — Live television, news and programmes',
-    text: 'CAT CPN TV is an online television station based in Uganda, bringing together live broadcasts, news, education, culture, sport, entertainment and recorded programmes for viewers in Uganda and around the world.',
-    links: [['World News', '/world-news'], ['Education', '/education'], ['Entertainment', '/entertainment'], ['Watch On Demand', '/vod']]
+    heading: 'CAT CPN TV — television, news and programmes from Uganda',
+    paragraphs: [
+      'CAT CPN TV is an online television station based in Uganda, bringing together live broadcasts, newsroom coverage, educational features, entertainment, sport, culture and recorded programmes for viewers in Uganda and around the world.',
+      'The station website brings its main services together: watch the live channel when a broadcast is on air, explore the latest newsroom stories, check upcoming programme times in East Africa Time, and browse available on-demand videos. Programme availability and live status are updated as station content is published.',
+      'CAT CPN TV aims to present useful, clearly attributed reporting. Imported or source-reported stories should be distinguished from original station reporting, and illustrative artwork should not be mistaken for documentary photographs.'
+    ],
+    links: [['World News', '/world-news'], ['Education', '/education'], ['Entertainment', '/entertainment'], ['Watch On Demand', '/vod'], ['Editorial Policy', '/editorial']]
   },
   '/education': {
-    heading: 'Education news and programmes',
-    text: 'Explore education coverage and learning-related programmes from CAT CPN TV. This section brings together education stories and features for viewers in Uganda and beyond.',
-    links: [['CAT CPN TV home', '/'], ['World News', '/world-news'], ['Watch On Demand', '/vod']]
+    heading: 'Education news and learning programmes',
+    paragraphs: [
+      'The CAT CPN TV education desk covers developments that matter to learners, families, teachers and education communities in Uganda, Africa and beyond.',
+      'This section is intended for reporting on schools and universities, education policy, learning opportunities, skills development, science, technology and educational programmes. Coverage should identify the location and date of a development and attribute claims to reliable sources.',
+      'When new education reports or programmes are published, they are presented through the CAT CPN TV newsroom and video library. Check the programme guide for scheduled broadcasts and the on-demand section for recordings that are available to watch.'
+    ],
+    links: [['CAT CPN TV Home', '/'], ['World News', '/world-news'], ['Watch On Demand', '/vod'], ['Editorial Policy', '/editorial']]
   },
   '/world-news': {
-    heading: 'World news and global stories',
-    text: 'Follow international developments and global stories covered by the CAT CPN TV newsroom. News coverage is presented with source attribution and updates as newsroom material becomes available.',
-    links: [['CAT CPN TV home', '/'], ['Education', '/education'], ['Entertainment', '/entertainment']]
+    heading: 'World news and international coverage',
+    paragraphs: [
+      'The CAT CPN TV world-news desk follows significant developments in Uganda, across Africa and internationally. Coverage may include public affairs, communities, science, technology, education, business, culture and major global events.',
+      'News items should be checked against reliable reporting and official statements where appropriate. Reports should distinguish confirmed information from allegations, explain relevant context and identify the source of material that was not originally produced by CAT CPN TV.',
+      'This page is updated as the newsroom publishes new verified coverage. Readers can also explore education and entertainment reporting or return to the station homepage for live television and the latest programme guide.'
+    ],
+    links: [['CAT CPN TV Home', '/'], ['Education', '/education'], ['Entertainment', '/entertainment'], ['Editorial Policy', '/editorial']]
   },
   '/entertainment': {
-    heading: 'Entertainment, music and culture',
-    text: 'Discover entertainment coverage, music, culture and programme highlights from CAT CPN TV, with a focus on stories and creative work from Uganda and the wider world.',
-    links: [['CAT CPN TV home', '/'], ['World News', '/world-news'], ['Watch On Demand', '/vod']]
+    heading: 'Entertainment, music, film and culture',
+    paragraphs: [
+      'CAT CPN TV entertainment coverage explores music, film, television, arts, culture, creative communities and notable stories about performers and creators in Uganda and around the world.',
+      'The section may include interviews, programme highlights, event coverage, reviews and features. Dates, venues, names and other important details should be verified before publication, and images or video should be used with appropriate permission and attribution.',
+      'Explore the on-demand library for recorded programmes and catch-up videos that have been published by the station. The programme guide lists upcoming broadcasts when a schedule has been added.'
+    ],
+    links: [['CAT CPN TV Home', '/'], ['World News', '/world-news'], ['Education', '/education'], ['Watch On Demand', '/vod']]
   },
   '/vod': {
-    heading: 'Watch CAT CPN TV on demand',
-    text: 'Browse recorded programmes and catch-up videos from CAT CPN TV. On-demand availability depends on the programmes published to the station library.',
-    links: [['CAT CPN TV home', '/'], ['Entertainment', '/entertainment'], ['Education', '/education']]
+    heading: 'Watch CAT CPN TV programmes on demand',
+    paragraphs: [
+      'The CAT CPN TV on-demand library brings together recorded programmes, catch-up episodes, interviews, features and other videos published by the station.',
+      'Available videos may be organised by programme or category. A programme appears here when station staff have published its video and supporting information. Some scheduled broadcasts may not yet have a recording available.',
+      'For live broadcasts, return to the homepage and check the live player. For future broadcasts, consult the channel guide, where published programme times are shown in East Africa Time (Uganda, UTC+3).'
+    ],
+    links: [['CAT CPN TV Home', '/'], ['Entertainment', '/entertainment'], ['Education', '/education'], ['World News', '/world-news']]
+  },
+  '/privacy': {
+    heading: 'Privacy policy',
+    paragraphs: [
+      'CAT CPN TV aims to handle visitor and staff information responsibly. Public visitors can browse published news, programmes and broadcast information without creating an account.',
+      'The website may send content identifiers and titles to the station service to calculate aggregate viewing totals. Authorised staff administration uses account credentials and session controls. Media uploaded by authorised staff may be stored by service providers such as Cloudinary, while embedded video providers may process information under their own policies.',
+      'Information is used to operate the station, publish content, protect staff access and understand overall audience activity. Privacy questions or requests relating to information supplied to the station can be sent to catphoenix6@gmail.com. Do not send passwords or other secret login information by email.'
+    ],
+    links: [['CAT CPN TV Home', '/'], ['Terms of Use', '/terms'], ['Copyright & Media Policy', '/copyright'], ['Contact & Complaints', '/contact-policy']]
+  },
+  '/terms': {
+    heading: 'Terms of use',
+    paragraphs: [
+      'The CAT CPN TV website provides access to station news, programmes, schedules, videos and broadcast information. Features and availability may change, and streams may be unavailable during maintenance or third-party service interruptions.',
+      'Visitors must use the service lawfully and respectfully. Do not attempt to disrupt the website, bypass staff-only access, upload malicious files, impersonate another person or submit material that is unlawful, misleading, abusive or infringing.',
+      'Content is provided for general information and entertainment and should not be treated as professional legal, medical or financial advice. Links and embedded media may be governed by the terms of their own providers. Questions can be sent to catphoenix6@gmail.com.'
+    ],
+    links: [['CAT CPN TV Home', '/'], ['Privacy Policy', '/privacy'], ['Copyright & Media Policy', '/copyright'], ['Contact & Complaints', '/contact-policy']]
+  },
+  '/copyright': {
+    heading: 'Copyright and media policy',
+    paragraphs: [
+      'CAT CPN TV respects creators and expects contributors to respect copyright and other content rights. Only publish photographs, video, music, graphics, articles and other material that the station owns, has permission to use or is otherwise legally entitled to publish.',
+      'Where a licence or creator requires attribution, include clear and accurate credit. A credit does not replace permission when permission is required. Viewer submissions should not infringe another person’s rights or disclose private information without appropriate permission.',
+      'To report a possible copyright concern, email catphoenix6@gmail.com with the relevant page or programme, a description of the work and an explanation of your rights. Do not include passwords or other account secrets.'
+    ],
+    links: [['CAT CPN TV Home', '/'], ['Privacy Policy', '/privacy'], ['Terms of Use', '/terms'], ['Contact & Complaints', '/contact-policy']]
+  },
+  '/editorial': {
+    heading: 'Editorial policy and reporting standards',
+    paragraphs: [
+      'CAT CPN TV aims to publish useful, fair and responsible reporting for audiences in Uganda and around the world. Editors and contributors should check important claims against reliable sources and distinguish confirmed facts from allegations or opinion.',
+      'Coverage should be fair and provide relevant context. Where practical, people or organisations facing significant criticism should have a reasonable opportunity to respond. Sources should be identified clearly where appropriate.',
+      'Images must be represented honestly: illustrative, archival or AI-generated artwork must not be presented as documentary evidence of a real event. Sponsored material should be labelled clearly. Corrections and editorial complaints can be sent to catphoenix6@gmail.com.'
+    ],
+    links: [['CAT CPN TV Home', '/'], ['World News', '/world-news'], ['Copyright & Media Policy', '/copyright'], ['Contact & Complaints', '/contact-policy']]
+  },
+  '/contact-policy': {
+    heading: 'Contact CAT CPN TV',
+    paragraphs: [
+      'Contact CAT CPN TV about general enquiries, programme suggestions, advertising, corrections, privacy, copyright or complaints by emailing catphoenix6@gmail.com.',
+      'For a correction request, include the relevant page or programme link, explain which detail you believe is inaccurate and provide a reliable source where possible. For programme suggestions, include the subject and any useful dates or background.',
+      'Only share information needed to handle your enquiry. Do not email passwords, payment-card details, private stream keys or other account secrets. The station may need time to review enquiries and verify information before responding.'
+    ],
+    links: [['CAT CPN TV Home', '/'], ['Privacy Policy', '/privacy'], ['Terms of Use', '/terms'], ['Editorial Policy', '/editorial'], ['Copyright & Media Policy', '/copyright']]
   }
 };
 
 const privateRoutes = ['/admin', '/reporter', '/newsroom', '/graphics', '/control-room', '/collaboration', '/editorial-desk', '/embed'];
-const escapeHtml = value => value.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
+const escapeHtml = value => String(value).replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
 
 async function writeRoute(route, title, description, noindex = false) {
   const canonical = site + (route === '/' ? '/' : route);
@@ -59,9 +124,12 @@ async function writeRoute(route, title, description, noindex = false) {
   html = html.replace(/<meta property="og:description" content="[^"]*" \/>/, '<meta property="og:description" content="' + escapeHtml(description) + '" />');
   html = html.replace(/<meta property="og:url" content="[^"]*" \/>/, '<meta property="og:url" content="' + canonical + '" />');
   html = html.replace(/<meta name="twitter:card" content="[^"]*" \/>/, '<meta name="twitter:card" content="summary_large_image" />\n    <meta name="twitter:title" content="' + escapeHtml(title) + '" />\n    <meta name="twitter:description" content="' + escapeHtml(description) + '" />');
-  const fallback = seoFallbacks[route];
-  const fallbackHtml = fallback
-    ? '<main class="seo-fallback" aria-label="CAT CPN TV page information"><h1>' + escapeHtml(fallback.heading) + '</h1><p>' + escapeHtml(fallback.text) + '</p><nav aria-label="CAT CPN TV sections"><ul>' + fallback.links.map(([label, href]) => '<li><a href="' + href + '">' + escapeHtml(label) + '</a></li>').join('') + '</ul></nav></main>'
+
+  const section = sections[route];
+  const fallbackHtml = section
+    ? '<main class="seo-fallback" aria-label="CAT CPN TV page information"><h1>' + escapeHtml(section.heading) + '</h1>' +
+      section.paragraphs.map(paragraph => '<p>' + escapeHtml(paragraph) + '</p>').join('') +
+      '<nav aria-label="Related CAT CPN TV pages"><ul>' + section.links.map(([label, href]) => '<li><a href="' + href + '">' + escapeHtml(label) + '</a></li>').join('') + '</ul></nav></main>'
     : '<main class="seo-fallback"><h1>' + escapeHtml(title) + '</h1><p>' + escapeHtml(description) + '</p></main>';
   html = html.replace('<div id="root"></div>', '<div id="root">' + fallbackHtml + '</div>');
   const output = route === '/' ? new URL('../dist/index.html', import.meta.url) : new URL('../dist' + route + '/index.html', import.meta.url);
@@ -75,4 +143,4 @@ for (const [route, [title, description]] of Object.entries(pages)) {
 for (const route of privateRoutes) {
   await writeRoute(route, 'Staff Portal | CAT CPN TV', 'Restricted staff area for CAT CPN TV.', true);
 }
-console.log('Prerendered ' + (Object.keys(pages).length + privateRoutes.length) + ' CAT CPN TV routes with route-specific metadata.');
+console.log('Prerendered ' + (Object.keys(pages).length + privateRoutes.length) + ' CAT CPN TV routes with substantial route-specific text, metadata and crawlable internal links.');
