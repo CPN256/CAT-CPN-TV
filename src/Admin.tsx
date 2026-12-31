@@ -3,6 +3,7 @@ import UniversalVideoPlayer from './UniversalVideoPlayer';
 import ThemeToggle from './ThemeToggle';
 import StationOperations from './StationOperations';
 import AnalyticsDashboard from './AnalyticsDashboard';
+import AdminOverview from './AdminOverview';
 import AdvertisingManager from './AdvertisingManager';
 import MediaLibrary from './MediaLibrary';
 import FootballVideoManager from './FootballVideoManager';
@@ -282,6 +283,7 @@ export default function Admin() {
         {notice && <div className="admin-success">{notice}<button onClick={() => setNotice('')} aria-label="Dismiss"><X size={15}/></button></div>}
         {error && <div className="admin-error">{error}<button onClick={() => setError('')} aria-label="Dismiss"><X size={15}/></button></div>}
         <div className="admin-notice"><Activity size={17}/><span><b>Secure session active.</b> Changes are sent to the CAT CPN TV API. Keep your staff password private and sign out on shared devices.</span></div>
+        <AdminOverview programmes={items} news={newsItems} live={liveSettings.status === 'live'} onAddProgramme={() => setShowForm(true)} onAddNews={() => setShowNewsForm(true)} />
         <StationOperations />
          {(staff.role === 'admin' || staff.role === 'producer') && <><AnalyticsDashboard /><AdvertisingManager /></>}
         {['admin','editor','producer'].includes(staff.role) && <MediaLibrary programmes={items} staffRole={staff.role as 'admin' | 'editor' | 'producer' | 'presenter'} />}{['admin','editor','producer'].includes(staff.role) && <FootballVideoManager />}
