@@ -5,10 +5,6 @@ import NewsroomDashboard from './NewsroomDashboard';
 import GraphicsStudio from './GraphicsStudio';
 import BroadcastControlRoom from './BroadcastControlRoom';
 import CollaborationCentre from './CollaborationCentre';
-import VideoOnDemand from './VideoOnDemand';
-import EducationDesk from './EducationDesk';
-import WorldNewsDesk from './WorldNewsDesk';
-import EntertainmentDesk from './EntertainmentDesk';
 import LegalPages from './LegalPages';
 import EditorialSections from './EditorialSections';
 import CatchUpLibrary from './CatchUpLibrary';
@@ -82,12 +78,8 @@ export default function App() {
   if (window.location.pathname === '/graphics') return <><RouteSeo path="/graphics" /><GraphicsStudio /></>;
   if (window.location.pathname === '/control-room') return <><RouteSeo path="/control-room" /><BroadcastControlRoom /></>;
   if (window.location.pathname === '/collaboration') return <><RouteSeo path="/collaboration" /><CollaborationCentre /></>;
-  if (window.location.pathname === '/vod') return <><RouteSeo path="/vod" /><VideoOnDemand /></>;
-  if (window.location.pathname === '/education') return <><RouteSeo path="/education" /><EducationDesk /></>;
-  if (window.location.pathname === '/world-news') return <><RouteSeo path="/world-news" /><WorldNewsDesk /></>;
-  if (window.location.pathname === '/entertainment') return <><RouteSeo path="/entertainment" /><EntertainmentDesk /></>;
   if (window.location.pathname === '/editorial-desk') return <><RouteSeo path="/editorial-desk" /><ReporterPortal reviewOnly /></>;
-  if (['/privacy', '/terms', '/copyright', '/editorial', '/contact-policy'].includes(window.location.pathname)) return <><RouteSeo path={window.location.pathname} /><LegalPages /></>;
+  if (['/about', '/contact', '/privacy', '/terms', '/copyright', '/editorial'].includes(window.location.pathname)) return <><RouteSeo path={window.location.pathname} /><LegalPages /></>;
   const [menuOpen, setMenuOpen] = useState(false);
   const [query, setQuery] = useState('');
   const [categoryFilter, setCategoryFilter] = useState('ALL');
@@ -280,7 +272,7 @@ export default function App() {
       <nav className={menuOpen ? "nav open" : "nav"} aria-label="Main navigation">
         <a href="#shows" onClick={() => setMenuOpen(false)}>Programs</a><a href="#catch-up" onClick={() => setMenuOpen(false)}>Videos</a><a href="#news" onClick={() => setMenuOpen(false)}>News</a><a href="#schedule" onClick={() => setMenuOpen(false)}>Schedule</a>
         <details className="nav-more"><summary>More <ChevronRight size={13}/></summary><div className="nav-more-menu">
-          <a href="/education" onClick={() => setMenuOpen(false)}>Education</a><a href="/world-news" onClick={() => setMenuOpen(false)}>World News</a><a href="/entertainment" onClick={() => setMenuOpen(false)}>Entertainment</a><a href="/vod" onClick={() => setMenuOpen(false)}>On Demand</a>
+          <a href="/about" onClick={() => setMenuOpen(false)}>About</a><a href="/contact" onClick={() => setMenuOpen(false)}>Contact</a>
         </div></details>
       </nav>
     </header>
