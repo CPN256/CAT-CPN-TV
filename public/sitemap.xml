@@ -1,13 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://tv.catcpn.cc.cd/</loc></url>
-  <url><loc>https://tv.catcpn.cc.cd/education</loc></url>
-  <url><loc>https://tv.catcpn.cc.cd/world-news</loc></url>
-  <url><loc>https://tv.catcpn.cc.cd/entertainment</loc></url>
-  <url><loc>https://tv.catcpn.cc.cd/vod</loc></url>
+  <url><loc>https://tv.catcpn.cc.cd/about</loc></url>
+  <url><loc>https://tv.catcpn.cc.cd/contact</loc></url>
   <url><loc>https://tv.catcpn.cc.cd/privacy</loc></url>
   <url><loc>https://tv.catcpn.cc.cd/terms</loc></url>
   <url><loc>https://tv.catcpn.cc.cd/copyright</loc></url>
   <url><loc>https://tv.catcpn.cc.cd/editorial</loc></url>
-  <url><loc>https://tv.catcpn.cc.cd/contact-policy</loc></url>
 </urlset>
