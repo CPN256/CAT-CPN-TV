@@ -44,12 +44,25 @@ const pages = {
       ['Corrections and complaints', 'Send correction requests or editorial complaints to ' + email + '. Include the relevant link, the issue and any supporting information.']
     ]
   },
-  '/contact-policy': {
-    icon: MessageCircle, title: 'Contact & Complaints', intro: 'Contact the CAT CPN TV team about general enquiries, programme suggestions, advertising, corrections, privacy or copyright concerns.',
+  '/about': {
+    icon: Newspaper, title: 'About CAT CPN TV', intro: 'CAT CPN TV is an online television station based in Uganda, bringing programmes and stories to viewers in Uganda and around the world.',
     sections: [
-      ['Email', email],
-      ['What to include', 'Please include the relevant page or programme link and a clear description of your enquiry. For corrections, explain which detail you believe is inaccurate and provide a reliable source where possible.'],
-      ['Personal information', 'Only share information needed to handle your enquiry. Do not email passwords, payment-card details, private stream keys or other account secrets.']
+      ['Who we are', 'CAT CPN TV is a digital television and media project created to connect audiences with live broadcasts, recorded programmes, news coverage, sport, culture and entertainment. Our home is Uganda, and our ambition is to serve an international audience.'],
+      ['Our mission', 'Our mission is to make television and useful information easier to access across devices and locations. We aim to provide a welcoming platform for programmes, community voices, creative work and stories that matter to viewers.'],
+      ['What you can watch', 'The station website brings together the live player when a broadcast is on air, published newsroom stories, scheduled programmes and recorded videos when available. Programme availability depends on what the station has published.'],
+      ['Our standards', 'We aim to identify sources, check important claims, correct significant errors and respect privacy and copyright. Source-reported material should be distinguished from original CAT CPN TV reporting.'],
+      ['Our location and audience', 'CAT CPN TV is based in Uganda and welcomes viewers from across Africa and internationally. Broadcast times shown on the website use East Africa Time unless stated otherwise.']
+    ]
+  },
+  '/contact': {
+    icon: MessageCircle, title: 'Contact CAT CPN TV', intro: 'Reach the CAT CPN TV team about programmes, news tips, partnerships, advertising, corrections or general enquiries.',
+    sections: [
+      ['Email the station', email],
+      ['General enquiries', 'For general questions, programme suggestions or feedback, write a clear message describing what you need and include a relevant programme or page link when possible.'],
+      ['News tips and corrections', 'For a news tip, provide the location, date and reliable information or sources that can help the newsroom verify it. For a correction, identify the page or programme and explain the specific detail that needs review.'],
+      ['Partnerships and advertising', 'For partnership or advertising enquiries, include the organisation name, the type of proposal and a way for the team to reply. Sending a proposal does not guarantee acceptance or publication.'],
+      ['Privacy and copyright', 'For privacy questions or copyright concerns, identify the relevant page or media item and explain your request. Do not send passwords, private stream keys, payment-card details or other account secrets.'],
+      ['Response expectations', 'Messages are reviewed according to their subject and the information provided. A response may take time, and urgent public-safety matters should be directed to the appropriate local public authority rather than relying on newsroom email.']
     ]
   }
 };
@@ -71,7 +84,7 @@ export default function LegalPages() {
         <p style={{ borderTop: '1px solid #e8e8e8', paddingTop: 20, color: '#777', fontSize: 13, lineHeight: 1.6 }}>These are initial website policies, not legal advice. They should be reviewed by a responsible adult and a qualified adviser before the station’s full public launch, especially if the service begins collecting viewer submissions, payments or additional personal information.</p>
       </div>
       <nav aria-label="Station policies" style={{ display: 'flex', flexWrap: 'wrap', gap: 16, marginTop: 22, fontSize: 14 }}>
-        <a href="/privacy" style={{ color: '#222' }}>Privacy</a><a href="/terms" style={{ color: '#222' }}>Terms</a><a href="/copyright" style={{ color: '#222' }}>Copyright</a><a href="/editorial" style={{ color: '#222' }}>Editorial</a><a href="/contact-policy" style={{ color: '#222' }}>Contact & complaints</a>
+        <a href="/privacy" style={{ color: '#222' }}>Privacy</a><a href="/terms" style={{ color: '#222' }}>Terms</a><a href="/copyright" style={{ color: '#222' }}>Copyright</a><a href="/editorial" style={{ color: '#222' }}>Editorial</a><a href="/contact" style={{ color: '#222' }}>Contact</a>
       </nav>
     </div>
   </main>;
