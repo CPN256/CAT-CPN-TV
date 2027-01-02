@@ -3,16 +3,13 @@ import { useEffect } from 'react';
 const SITE = 'https://tv.catcpn.cc.cd';
 
 const pages: Record<string, { title: string; description: string }> = {
-  '/': { title: 'CAT CPN TV | Live TV, News, Sport & Entertainment', description: 'Watch CAT CPN TV for Ugandan and global news, sport, culture and entertainment, plus live broadcasts and on-demand programmes.' },
-  '/education': { title: 'Education News, Learning & Programmes in Uganda | CAT CPN TV', description: 'Education news and learning features from Uganda and beyond, covering schools, skills, science, technology and CAT CPN TV programmes.' },
-  '/world-news': { title: 'World News & International Updates | CAT CPN TV', description: 'Follow verified news from Uganda, Africa and around the world, with regional context and international reports from CAT CPN TV.' },
-  '/entertainment': { title: 'Entertainment News, Music & Culture | CAT CPN TV', description: 'Explore entertainment news, music, film, television, arts, culture and creator stories, plus available CAT CPN TV programmes.' },
-  '/vod': { title: 'Watch TV Programmes On Demand | CAT CPN TV', description: 'Browse CAT CPN TV recorded programmes and available catch-up episodes. Search the video library by programme title or category and watch on demand.' },
-  '/privacy': { title: 'Privacy Policy | CAT CPN TV', description: 'Read how CAT CPN TV handles information when visitors use its website and services.' },
-  '/terms': { title: 'Terms of Use | CAT CPN TV', description: 'Read the terms that apply when using the CAT CPN TV website, programmes and services.' },
-  '/copyright': { title: 'Copyright & Media Policy | CAT CPN TV', description: 'Learn about CAT CPN TV copyright, media permissions, attribution and content submission policies.' },
-  '/editorial': { title: 'Editorial Policy | CAT CPN TV', description: 'Read the CAT CPN TV editorial standards for accuracy, fairness, sourcing and corrections.' },
-  '/contact-policy': { title: 'Contact Policy | CAT CPN TV', description: 'Find information about contacting CAT CPN TV and sending appropriate enquiries.' }
+  '/': { title: 'CAT CPN TV | Live TV, News, Sport & Entertainment', description: 'Watch CAT CPN TV for Ugandan and global news, sport, culture and entertainment, plus live broadcasts and programmes.' },
+  '/about': { title: 'About CAT CPN TV | Our Station & Mission', description: 'Learn about CAT CPN TV, our Ugandan roots, our television programmes and our mission to serve viewers worldwide.' },
+  '/contact': { title: 'Contact CAT CPN TV | Get in Touch', description: 'Contact CAT CPN TV about programmes, news tips, partnerships, advertising, corrections and general enquiries.' },
+  '/privacy': { title: 'Privacy Policy | CAT CPN TV', description: 'Read how CAT CPN TV handles visitor information, staff administration sessions, media services and privacy enquiries.' },
+  '/terms': { title: 'Terms of Use | CAT CPN TV', description: 'Read the terms for using CAT CPN TV news, programmes, schedules, media and online services.' },
+  '/copyright': { title: 'Copyright & Media Policy | CAT CPN TV', description: 'Learn about CAT CPN TV copyright permissions, creator attribution, viewer submissions and media complaints.' },
+  '/editorial': { title: 'Editorial Policy | CAT CPN TV', description: 'Read CAT CPN TV standards for accuracy, verification, fairness, sourcing, imagery and corrections.' }
 };
 
 const privatePaths = ['/admin', '/reporter', '/newsroom', '/graphics', '/control-room', '/collaboration', '/editorial-desk', '/embed'];
